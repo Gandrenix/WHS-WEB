@@ -177,10 +177,10 @@ export default function TerminosServicioPage() {
             <p>
               Si tienes preguntas sobre estos Términos de Servicio, escríbenos a{' '}
               <a
-                href="mailto:wienerhoundstudios@gmail.com"
+                href="mailto:contacto@wienerhound.com"
                 className="text-[#8B2FE0] font-bold hover:underline"
               >
-                wienerhoundstudios@gmail.com
+                contacto@wienerhound.com
               </a>
               .
             </p>

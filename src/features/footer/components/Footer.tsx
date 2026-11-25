@@ -51,12 +51,12 @@ export function Footer({ socialLinks }: FooterProps = {}) {
           {/* Column 2: Contact Info */}
           <div className="md:col-span-4 space-y-3 font-mono text-sm">
             <h3 className="font-bold text-[#0D0A08] uppercase tracking-wider mb-2 text-base">CONTACTO</h3>
-            <p className="text-[#0D0A08] font-bold">wienerhoundstudios@gmail.com</p>
+            <p className="text-[#0D0A08] font-bold">contacto@wienerhound.com</p>
             <p className="text-[#2B1B14] font-medium">
               <VisitorLocalTime />
             </p>
             <a
-              href="mailto:wienerhoundstudios@gmail.com"
+              href="mailto:contacto@wienerhound.com"
               className="inline-block mt-3 px-4 py-2 rounded-lg bg-[#8B2FE0] text-white font-bold hover:bg-[#8B2FE0]/90 transition-all shadow-sm"
             >
               HABLEMOS DE TU PROYECTO &rarr;
