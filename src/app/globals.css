@@ -199,6 +199,13 @@ body {
 /* usePauseWhenOffscreen marca data-inview="false" cuando el bloque sale de pantalla */
 [data-inview='false'] * { animation-play-state: paused !important; }
 
+/* useCalmWhileScrolling marca data-scrolling durante el desplazamiento: los pulsos se
+   detienen porque repintan en el hilo principal. La copia encendida de las isolíneas solo
+   se dibuja mientras el cursor alumbra (data-lit). */
+[data-scrolling] .strata-pulse { animation-play-state: paused; }
+.strata-lit { display: none; }
+[data-lit] .strata-lit { display: block; }
+
 /* En móvil basta con el trazo nítido: el halo duplica el trabajo de pintado de cada pulso */
 @media (max-width: 640px) {
   .strata-pulse-halo { display: none; }

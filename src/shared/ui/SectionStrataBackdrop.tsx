@@ -10,6 +10,7 @@ import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { wavePath } from '@/shared/lib/wave';
 import { usePauseWhenOffscreen } from '@/shared/hooks/usePauseWhenOffscreen';
+import { useCalmWhileScrolling } from '@/shared/hooks/useCalmWhileScrolling';
 import { FlowPulse } from './FlowPulse';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -17,8 +18,6 @@ gsap.registerPlugin(ScrollTrigger);
 const PURPLE = '#8B2FE0';
 const VB_W = 1440;
 
-/** Todo lo que no es el degradado base se desvanece hacia los bordes de la sección. */
-const EDGE_FADE = 'linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%)';
 /** Foco de luz alrededor del cursor (--mx/--my los actualiza el listener de pointermove). */
 const SPOT = 'radial-gradient(circle 230px at var(--mx, -500px) var(--my, -500px), #000 0%, transparent 100%)';
 
@@ -68,6 +67,7 @@ export function SectionStrataBackdrop({ from, to, interactive = false, motes = f
   const nearLitRef = useRef<HTMLDivElement>(null);
 
   usePauseWhenOffscreen(rootRef);
+  useCalmWhileScrolling(rootRef);
 
   useGSAP(
     () => {
@@ -94,17 +94,20 @@ export function SectionStrataBackdrop({ from, to, interactive = false, motes = f
 
       let frame = 0;
       const onMove = (e: PointerEvent) => {
-        if (frame) return;
+        // En táctil no hay cursor que alumbrar, y la capa encendida cuesta pintarla.
+        if (frame || e.pointerType === 'touch') return;
         frame = requestAnimationFrame(() => {
           frame = 0;
           const box = root.getBoundingClientRect();
           root.style.setProperty('--mx', `${e.clientX - box.left}px`);
           root.style.setProperty('--my', `${e.clientY - box.top}px`);
+          root.setAttribute('data-lit', '');
         });
       };
       const onLeave = () => {
-        root.style.setProperty('--mx', '-500px');
-        root.style.setProperty('--my', '-500px');
+        cancelAnimationFrame(frame);
+        frame = 0;
+        root.removeAttribute('data-lit');
       };
       host.addEventListener('pointermove', onMove);
       host.addEventListener('pointerleave', onLeave);
@@ -121,12 +124,11 @@ export function SectionStrataBackdrop({ from, to, interactive = false, motes = f
     <div ref={rootRef} data-inview="true" className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
       <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${from} 0%, ${to} 100%)` }} />
 
-      {/* Todo lo que no es el degradado base se desvanece hacia los bordes: así en la
-          frontera con la sección vecina solo queda el color base (idéntico en ambas)
-          y no se ve ninguna costura de bandas ni punticos cortados en seco. */}
-      <div className="absolute inset-0" style={{ maskImage: EDGE_FADE, WebkitMaskImage: EDGE_FADE }}>
+      {/* Los planos se mueven con transform: cada uno en su propia capa (will-change) para
+          desplazarlos sin volver a pintarlos. */}
+      <div className="absolute inset-0">
         {/* Plano lejano: bandas tenues + isolíneas finas */}
-        <div ref={farRef} className="absolute inset-x-0 -inset-y-[300px]">
+        <div ref={farRef} className="absolute inset-x-0 -inset-y-[300px] will-change-transform">
           <svg className="h-full w-full" viewBox={`0 0 ${VB_W} 1000`} preserveAspectRatio="none">
             {FAR_LINES.map(([y, amp, phase], i) => {
               const d = wave(y, amp, phase);
@@ -141,7 +143,7 @@ export function SectionStrataBackdrop({ from, to, interactive = false, motes = f
         </div>
 
         {/* Plano cercano: isolíneas más marcadas, punticos de grano y pulsos de luz */}
-        <div ref={nearRef} className="absolute inset-x-0 -inset-y-[300px]">
+        <div ref={nearRef} className="absolute inset-x-0 -inset-y-[300px] will-change-transform">
           <div className={`absolute inset-0 opacity-70 ${DOTS}`} />
           <svg className="relative h-full w-full" viewBox={`0 0 ${VB_W} 1000`} preserveAspectRatio="none">
             {NEAR_LINES.map(([y, amp, phase], i) => (
@@ -155,7 +157,7 @@ export function SectionStrataBackdrop({ from, to, interactive = false, motes = f
 
         {/* Copia "encendida" del plano cercano: solo se ve dentro del foco del cursor */}
         {interactive && (
-          <div className="absolute inset-0" style={{ maskImage: SPOT, WebkitMaskImage: SPOT }}>
+          <div className="strata-lit absolute inset-0" style={{ maskImage: SPOT, WebkitMaskImage: SPOT }}>
             <div ref={nearLitRef} className="absolute inset-x-0 -inset-y-[300px]">
               <div className="absolute inset-0 [background-image:radial-gradient(circle_at_1px_1px,rgba(224,170,255,0.75)_1.4px,transparent_0)] [background-size:26px_26px]" />
               <svg className="relative h-full w-full" viewBox={`0 0 ${VB_W} 1000`} preserveAspectRatio="none">
@@ -183,6 +185,12 @@ export function SectionStrataBackdrop({ from, to, interactive = false, motes = f
             />
           ))}
       </div>
+
+      {/* Todo lo que no es el degradado base se funde hacia los bordes: en la frontera con
+          la sección vecina solo queda el color base (idéntico en ambas), sin costuras. Son
+          dos velos de color y no una máscara, que obligaba a recomponer la sección entera. */}
+      <div className="absolute inset-x-0 top-0 h-[16%]" style={{ background: `linear-gradient(180deg, ${from}, transparent)` }} />
+      <div className="absolute inset-x-0 bottom-0 h-[16%]" style={{ background: `linear-gradient(0deg, ${to}, transparent)` }} />
     </div>
   );
 }

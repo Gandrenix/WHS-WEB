@@ -11,6 +11,7 @@ import { FlowPulse } from '@/shared/ui/FlowPulse';
 import { NimbusFlight } from '@/shared/ui/mascot/NimbusFlight';
 import { wavePath } from '@/shared/lib/wave';
 import { usePauseWhenOffscreen } from '@/shared/hooks/usePauseWhenOffscreen';
+import { useCalmWhileScrolling } from '@/shared/hooks/useCalmWhileScrolling';
 
 const VB_W = 1440;
 const VB_H = 460;
@@ -51,6 +52,7 @@ const CLOUDS: ReadonlyArray<Cloud> = [
 export function ResurfaceSky() {
   const rootRef = useRef<HTMLDivElement>(null);
   usePauseWhenOffscreen(rootRef);
+  useCalmWhileScrolling(rootRef);
 
   return (
     <div ref={rootRef} data-inview="true" className="relative -mt-px h-[460px] overflow-hidden" aria-hidden="true">
