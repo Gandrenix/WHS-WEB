@@ -1,8 +1,8 @@
 'use client';
 // Client: la selección del espécimen y el disparo de la óptica son locales al observatorio.
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import type { SpecimenCard } from '@/entities/specimen-card';
+import { SpecimenSlide } from './SpecimenSlide';
 
 const illustrations: Record<string, { src: string; alt: string }> = {
   'SC-001': { src: '/images/estrato/somacore.webp', alt: 'Calibre de latón midiendo un busto formado por capas de papel' },
@@ -13,6 +13,7 @@ function MicroMapLens() {
   const view = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState(false);
+  const [finished, setFinished] = useState(false);
 
   useEffect(() => {
     const video = view.current;
@@ -34,6 +35,7 @@ function MicroMapLens() {
     try {
       setError(false);
       if (video.ended) video.currentTime = 0;
+      setFinished(false);
       await video.play();
     } catch {
       setError(true);
@@ -44,10 +46,10 @@ function MicroMapLens() {
     <div className="optical-view">
       <video ref={view} muted playsInline preload="none" poster="/images/estrato/optica.webp"
         aria-label="Ilustración de la óptica de MicroMap inspeccionando una placa"
-        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}>
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setFinished(true); }}>
         <source src="/images/estrato/optica.mp4" type="video/mp4" />
       </video>
-      <button type="button" onClick={inspect} className="lens-action">{playing ? 'Pausar inspección' : 'Inspeccionar placa'}</button>
+      <button type="button" onClick={inspect} className="lens-action">{playing ? 'Pausar inspección' : finished ? 'Repetir inspección' : 'Inspeccionar placa'}</button>
       {error && <span role="status">La animación no se pudo reproducir.</span>}
     </div>
   );
@@ -78,11 +80,9 @@ export function SpecimenObservatory({ cards }: { cards: SpecimenCard[] }) {
           ))}</dl>
         </div>
         {isMicroMap(selected) ? <MicroMapLens /> : (
-          <div className="specimen-slide">
-            {image ? <Image src={image} fill sizes="(max-width: 740px) 92vw, 540px"
-              unoptimized={!selected.image_url} alt={selected.image_url ? selected.title : illustration.alt}
-              className={selected.image_url ? 'object-contain p-4' : 'object-cover'} /> : <span aria-hidden="true">{selected.icon}</span>}
-          </div>
+          // La clave reinicia la animación al cambiar de pestaña.
+          <SpecimenSlide key={selected.id} card={selected} image={image}
+            alt={selected.image_url ? selected.title : illustration?.alt ?? selected.title} />
         )}
       </article>
     </div>

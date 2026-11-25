@@ -1,22 +1,15 @@
 'use client';
 
 import { EstratoScenery } from '@/shared/ui/EstratoScenery';
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
+import { useReducedMotion } from '@/shared/hooks/useReducedMotion';
 import Image from 'next/image';
 import { Play, Pause } from 'lucide-react';
 import logoImg from '@/shared/assets/whs-marca.webp';
 import { MrnaAsciiAnimation } from '@/shared/ui/MrnaAsciiAnimation';
 
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
-
-function subscribeMotion(update: () => void) {
-  const media = window.matchMedia(REDUCED_MOTION);
-  media.addEventListener('change', update);
-  return () => media.removeEventListener('change', update);
-}
-
 export function InstinctSection() {
-  const reducedMotion = useSyncExternalStore(subscribeMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => false);
+  const reducedMotion = useReducedMotion();
   // Sin elección propia manda la preferencia del sistema; el botón siempre puede cambiarlo.
   const [userPaused, setUserPaused] = useState<boolean | null>(null);
   const isAnimationPaused = userPaused ?? reducedMotion;

@@ -1,0 +1,47 @@
+/* Láminas del observatorio: la ilustración y, encima, el instrumento de cada espécimen. */
+/* Dos clases: gana a las reglas base de estrato.css sin depender del orden de carga. */
+.specimen-drawer .specimen-slide { grid-template-rows: 1fr auto; align-content: stretch; justify-items: stretch; }
+.specimen-view { position: relative; display: grid; place-items: center; min-height: 17rem; }
+.specimen-slide .specimen-icon { font-size: 4rem; }
+.specimen-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; padding: .6rem .75rem .9rem; }
+.specimen-controls .lens-action { margin: 0; }
+.lens-action.lens-action-quiet { background: transparent; color: var(--color-hueso); }
+
+.specimen-live {
+  position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .8rem;
+  padding: .9rem .9rem 1.7rem; container-type: inline-size; background: #231a2ef2; color: var(--color-hueso); font-family: var(--font-mono);
+}
+.specimen-live p { font-size: .78rem; letter-spacing: .08em; overflow-wrap: anywhere; text-align: center; }
+.specimen-live p b { margin-right: .5rem; color: var(--color-purpura-glow); font-weight: 600; text-transform: uppercase; }
+.specimen-live small { position: absolute; right: .75rem; bottom: .4rem; font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; color: #ffffff73; }
+.specimen-instrument { display: grid; place-items: center; width: 100%; }
+
+.specimen-signal { margin: 0; font: min(3.5cqw, .95rem)/1.12 var(--font-mono); color: #9fe27f; white-space: pre; }
+
+.specimen-drum { display: flex; gap: .45rem; padding: .8rem; border: 2px solid #c9a46a; border-radius: .5rem; background: #120d18; box-shadow: inset 0 0 1.6rem #000c; }
+.specimen-wheel { position: relative; width: min(11cqw, 3.4rem); height: 6.6rem; overflow: hidden; border-radius: .25rem; background: var(--color-hueso); color: var(--color-negro-tierra); }
+.specimen-wheel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#120d18e6, transparent 34% 66%, #120d18e6); box-shadow: inset 0 2.2rem 0 -2.15rem #8b2fe0, inset 0 -2.2rem 0 -2.15rem #8b2fe0; }
+.specimen-wheel span { display: grid; place-items: center; height: 2.2rem; font-size: 1.55rem; font-weight: 700; }
+
+.specimen-lattice { display: grid; grid-template-columns: repeat(5, 1fr); gap: .7rem; width: min(78cqw, 21rem); }
+.specimen-lattice span { position: relative; aspect-ratio: 1.15; border: 1px solid #8a7398; border-radius: .25rem; background: #3a2c4a; }
+.specimen-lattice span::after { content: ''; position: absolute; left: 100%; top: 50%; width: .7rem; height: 2px; background: #8a7398; }
+.specimen-lattice span:nth-child(5n)::after { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .specimen-wheel > div { animation: specimen-wheel var(--turn) linear var(--from) infinite paused; }
+  .specimen-lattice span { animation: specimen-module 3.4s ease-in-out calc(var(--step) * .26s) infinite both paused; }
+  .specimen-live[data-running] :is(.specimen-wheel > div, .specimen-lattice span) { animation-play-state: running; }
+}
+/* Sin movimiento, cada instrumento queda en un estado legible. */
+@media (prefers-reduced-motion: reduce) {
+  .specimen-wheel:nth-child(even) > div { transform: translateY(-15%); }
+  .specimen-wheel:nth-child(3n) > div { transform: translateY(-30%); }
+  .specimen-lattice span:nth-child(3n + 1), .specimen-lattice span:nth-child(7n + 3) { background: var(--color-purpura-wiener); border-color: #e8d4ff; }
+}
+@keyframes specimen-wheel { to { transform: translateY(-50%); } }
+@keyframes specimen-module {
+  0%, 100% { background: #3a2c4a; border-color: #8a7398; transform: scale(.94); }
+  18%, 40% { background: var(--color-purpura-wiener); border-color: #e8d4ff; transform: scale(1); }
+  60% { background: #3a2c4a; border-color: #8a7398; transform: scale(.94); }
+}

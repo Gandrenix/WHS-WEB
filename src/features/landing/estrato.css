@@ -129,7 +129,6 @@
 .specimen-copy dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; padding: .35rem 0; }
 .specimen-copy dd { font-weight: 650; overflow-wrap: anywhere; }
 .optical-view,.specimen-slide { position: relative; background: #342b3e; color: var(--color-hueso); display: grid; align-content: center; justify-items: center; min-height: 240px; }
-.specimen-slide span { font-size: 4rem; }
 .optical-view video { width: 100%; height: auto; aspect-ratio: 776 / 512; display: block; }
 .lens-action,.stage-switch { padding: .7rem 1.1rem; border: 1px solid #d1bddf; border-radius: 3px; font-family: var(--font-mono); font-size: .85rem; font-weight: 650; cursor: pointer; }
 .lens-action { margin: .5rem 0 1rem; color: var(--color-negro-tierra); background: var(--color-hueso); }
