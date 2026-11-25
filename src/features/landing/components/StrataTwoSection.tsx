@@ -1,8 +1,11 @@
 'use client';
+// Client: elige el taller visible en pantallas estrechas y refleja el reproductor común.
 
-import Image from 'next/image';
-import { useRef } from 'react';
-import { AtelierPlate } from './AtelierPlate';
+import { useEffect, useRef, useState } from 'react';
+import { OutpostPlate } from './OutpostPlate';
+import { EchoesDoor } from './EchoesDoor';
+import { ReelDeck } from './ReelDeck';
+import '../talleres.css';
 import { Palette, Gamepad2, Volume2, VolumeX, Play, Pause } from 'lucide-react';
 import { SectionStrataBackdrop } from '@/shared/ui/SectionStrataBackdrop';
 import { useAudioPlayer } from '@/shared/ui/AudioPlayerProvider';
@@ -10,6 +13,16 @@ import { useAudioBars } from '@/shared/hooks/useAudioBars';
 
 /** Cuántas barras dibuja el visualizador de esta tarjeta (el header usa solo 3, acá hay más espacio). */
 const BAR_COUNT = 18;
+
+const WORKSHOPS = [
+  { id: 'outpost', label: 'Outpost', Icon: Palette },
+  { id: 'echoes', label: 'Echoes', Icon: Gamepad2 },
+  { id: 'ambient', label: 'Ambient', Icon: Volume2 },
+] as const;
+
+type WorkshopId = (typeof WORKSHOPS)[number]['id'];
+
+const CARD = 'workshop-card group bg-[#0F0C17] border-2 border-white/15 hover:border-[#C084FC] flex flex-col transition-colors';
 
 function formatDuration(seconds: number | null): string {
   if (seconds === null || !Number.isFinite(seconds)) return '--:--';
@@ -24,7 +37,18 @@ export function StrataTwoSection() {
   // tocar play acá también lo refleja allá, y viceversa — nunca hay dos canciones sonando
   // a la vez por accidente.
   const { songs, currentIndex, isPlaying, isMuted, duration, toggle, toggleMute, selectTrack } = useAudioPlayer();
-  useAudioBars(BAR_COUNT, barRefs);
+  const [workshop, setWorkshop] = useState<WorkshopId>('outpost');
+  const soundRef = useRef<HTMLDivElement>(null);
+  const [soundInView, setSoundInView] = useState(false);
+  useEffect(() => {
+    const card = soundRef.current;
+    if (!card) return;
+    const observer = new IntersectionObserver(([entry]) => setSoundInView(entry.isIntersecting));
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, []);
+  useAudioBars(BAR_COUNT, barRefs, soundInView);
+  const cardState = (id: WorkshopId) => ({ 'data-workshop': id, 'data-active': workshop === id || undefined });
 
   return (
     <section
@@ -52,12 +76,27 @@ export function StrataTwoSection() {
           </p>
         </div>
 
+        <div className="workshop-tabs" role="group" aria-label="Elegir taller">
+          {WORKSHOPS.map(({ id, label, Icon }) => (
+            <button key={id} type="button" aria-pressed={workshop === id} onClick={() => setWorkshop(id)}>
+              <Icon size={17} aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </div>
+        {isPlaying && workshop !== 'ambient' && (
+          <button type="button" className="workshop-playing" onClick={toggle}>
+            <Pause size={13} fill="currentColor" aria-hidden="true" />
+            <span>Sonando: {songs[currentIndex]?.title}</span>
+            Pausar
+          </button>
+        )}
+
         {/* 3 Columns Grid: Blender 3D, Gameplay, Sound Design */}
-        <div className="atelier-folios grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
-          {/* Column 1: Blender Works — marco de galería, la imagen sangra hasta el borde del cuadro */}
-          <div className="fade-up group bg-[#0F0C17] border-2 border-white/15 hover:border-[#C084FC] flex flex-col transition-colors">
-            <AtelierPlate title="Subterranean Outpost" image="/images/estrato/taller-outpost.webp" caption="Fig. 01 · Entorno 3D" />
-            <div className="p-6 md:p-8">
+        <div className="atelier-folios fade-up grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+          {/* Column 1: Blender Works */}
+          <div className={CARD} {...cardState('outpost')}>
+            <OutpostPlate>
               <div className="flex justify-between items-center font-mono text-xs text-[#C084FC] font-bold mb-4">
                 <span>BLENDER / 3D ART</span>
                 <Palette size={18} strokeWidth={2.25} />
@@ -68,13 +107,12 @@ export function StrataTwoSection() {
               <p className="font-sans text-sm text-[#F2EDE4]/80 leading-relaxed">
                 Modelado de entornos detallados, mapas de texturas PBR e iluminación atmosférica.
               </p>
-            </div>
+            </OutpostPlate>
           </div>
 
           {/* Column 2: Gameplay Prototypes */}
-          <div className="fade-up group bg-[#0F0C17] border-2 border-white/15 hover:border-[#C084FC] flex flex-col transition-colors">
-            <AtelierPlate title="Echoes Beneath" image="/images/estrato/taller-echoes.webp" caption="Fig. 02 · Prototipo jugable" />
-            <div className="p-6 md:p-8">
+          <div className={CARD} {...cardState('echoes')}>
+            <EchoesDoor>
               <div className="flex justify-between items-center font-mono text-xs text-[#C084FC] font-bold mb-4">
                 <span>UNITY / ROBLOX GAMEPLAY</span>
                 <Gamepad2 size={18} strokeWidth={2.25} />
@@ -85,17 +123,13 @@ export function StrataTwoSection() {
               <p className="font-sans text-sm text-[#F2EDE4]/80 leading-relaxed">
                 Desarrollo de prototipos interactivos con mecánicas de exploración y sistemas narrativos.
               </p>
-            </div>
+            </EchoesDoor>
           </div>
 
           {/* Column 3: Integrated Ambient Audio Player */}
-          <div className="fade-up bg-[#0F0C17] border-2 border-white/15 hover:border-[#C084FC] flex flex-col transition-colors">
-            <div className="relative h-52 overflow-hidden border-b-2 border-white/15 bg-gradient-to-br from-[#241E32] to-[#0D0A08] flex items-center justify-center">
-              <Image src="/images/estrato/fonoteca.webp" alt="Magnetófono de bobinas violetas en la mesa del taller" fill
-                sizes="(min-width: 1024px) 340px, 90vw" unoptimized className="object-cover" />
-              <span className="absolute bottom-0 left-0 bg-[#0D0A08] text-[#C084FC] font-mono text-[10px] font-bold tracking-widest px-2 py-1">
-                FIG. 03 &mdash; DISEÑO SONORO
-              </span>
+          <div ref={soundRef} className={CARD} {...cardState('ambient')}>
+            <div className="border-b-2 border-white/15">
+              <ReelDeck playing={isPlaying} />
             </div>
             <div className="p-6 md:p-8">
               <div className="flex justify-between items-center font-mono text-xs text-[#C084FC] font-bold mb-4">

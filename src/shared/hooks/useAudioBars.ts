@@ -23,11 +23,12 @@ function bandFor(barCount: number, i: number): readonly [number, number] {
   return [from, to];
 }
 
-export function useAudioBars(barCount: number, barRefs: RefObject<Array<HTMLElement | null>>) {
+export function useAudioBars(barCount: number, barRefs: RefObject<Array<HTMLElement | null>>, enabled = true) {
   const { isPlaying, dataRef, isFallbackRef } = useAudioPlayer();
 
   useEffect(() => {
-    if (!isPlaying) return;
+    // `enabled` permite dejar de dibujar cuando las barras no se ven; el audio sigue igual.
+    if (!isPlaying || !enabled) return;
     // A propósito NO se respeta prefers-reduced-motion acá: el ecualizador solo se mueve
     // mientras el usuario tiene música sonando porque él mismo le dio play — no es
     // decoración ambiental de fondo (esas sí lo respetan: nubes, paralaje, HUD). Suprimirlo
@@ -64,5 +65,5 @@ export function useAudioBars(barCount: number, barRefs: RefObject<Array<HTMLElem
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [isPlaying, barCount, barRefs, dataRef, isFallbackRef]);
+  }, [isPlaying, enabled, barCount, barRefs, dataRef, isFallbackRef]);
 }

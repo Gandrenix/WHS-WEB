@@ -1,0 +1,56 @@
+/* Strata II: tres talleres que solo responden cuando se les elige. */
+.workshop-stage { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; background: #2f1030; container-type: size; }
+.workshop-stage .stage-art { object-fit: cover; opacity: 0; transition: opacity .6s ease; }
+.workshop-stage .stage-art[data-active] { opacity: 1; }
+.workshop-card:is(:hover, :focus-within) .workshop-stage .echoes-open { opacity: 1; }
+.stage-caption, .stage-zoom { position: absolute; bottom: .75rem; z-index: 5; color: var(--color-hueso); background: #211a2c; border: 1px solid #a393ac; }
+.stage-caption { left: .75rem; padding: .35rem .5rem; font: .72rem var(--font-mono); }
+.stage-zoom { right: .75rem; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; cursor: zoom-in; }
+.outpost-stage[data-split] .stage-caption { display: none; }
+
+/* Los tres planos: parten unidos y se separan en vertical. */
+.outpost-planes { position: absolute; inset: 0; z-index: 4; background: radial-gradient(120% 90% at 35% 20%, #512150, #2a0d2c 70%); opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
+.outpost-stage[data-split] .outpost-planes { opacity: 1; visibility: visible; }
+.outpost-plane { position: absolute; left: 3%; width: 62%; translate: 0 var(--joined); transition: translate .8s cubic-bezier(.3, .05, .15, 1); }
+.outpost-plane img { display: block; width: 100%; height: auto; }
+.outpost-plane:nth-child(1) { top: 1.5cqh; z-index: 3; --joined: 19cqh; }
+.outpost-plane:nth-child(2) { top: 35cqh; z-index: 2; --joined: -2cqh; }
+.outpost-plane:nth-child(3) { top: 65cqh; z-index: 1; --joined: -20cqh; }
+.outpost-stage[data-split] .outpost-plane { translate: 0 0; }
+.outpost-plane span { position: absolute; top: 50%; left: 104%; translate: 0 -50%; white-space: nowrap; font: .72rem var(--font-mono); letter-spacing: .06em; color: var(--color-hueso); }
+.outpost-plane b { color: var(--color-purpura-glow); }
+
+.workshop-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.25rem; }
+.workshop-actions .stage-button { padding: .6rem .9rem; border: 1px solid #653980; background: var(--color-negro-tierra); color: var(--color-hueso); font: 600 .78rem var(--font-mono); cursor: pointer; }
+.workshop-actions .stage-button:hover { background: #653980; }
+.stage-button:focus-visible, .stage-zoom:focus-visible, .workshop-tabs button:focus-visible, .workshop-playing:focus-visible { outline: 3px solid var(--color-purpura-glow); outline-offset: 2px; }
+.workshop-file dl > div { display: flex; justify-content: space-between; gap: 1rem; padding-block: .5rem; border-top: 1px solid #ffffff22; }
+.workshop-file dd { text-align: right; }
+
+/* Magnetófono: carretes y cinta solo avanzan mientras suena la música. */
+.reel-deck { position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; background: #2a0d1c; }
+.reel { position: absolute; display: block; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 .2rem .3rem #1c081499; }
+.reel img { border-radius: 50%; }
+.reel-tape { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #ffd9a8; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 6 18; opacity: 0; }
+.reel-deck[data-playing] .reel-tape { opacity: .7; }
+@media (prefers-reduced-motion: no-preference) {
+  .reel img { animation: reel-spin 3.6s linear infinite paused; }
+  .reel-tape { animation: reel-tape 1.1s linear infinite paused; }
+  .reel-deck[data-playing] :is(.reel img, .reel-tape) { animation-play-state: running; }
+}
+@keyframes reel-spin { to { transform: rotate(-360deg); } }
+@keyframes reel-tape { to { stroke-dashoffset: -48; } }
+
+/* En pantallas estrechas se ve un taller a la vez. */
+.workshop-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-bottom: 1rem; }
+.workshop-tabs button { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .65rem .4rem; border: 1px solid #ffffff2e; background: #0f0c17; color: #f2ede4cc; font: 600 .74rem var(--font-mono); cursor: pointer; }
+.workshop-tabs button[aria-pressed="true"] { background: var(--color-hueso); color: var(--color-negro-tierra); border-color: var(--color-hueso); }
+.workshop-playing { display: flex; align-items: center; gap: .6rem; width: 100%; margin-bottom: 1rem; padding: .6rem .8rem; border: 1px solid #8b2fe099; background: #8b2fe026; color: #f2ede4; font: .76rem var(--font-mono); text-align: left; cursor: pointer; }
+.workshop-playing span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (min-width: 1024px) { .workshop-tabs, .workshop-playing { display: none; } }
+@media (max-width: 1023.98px) {
+  .atelier-folios > [data-workshop]:not([data-active]) { display: none; }
+  .atelier-folios, .workshop-tabs, .workshop-playing { max-width: 30rem; margin-inline: auto; }
+  .workshop-tabs, .workshop-playing { margin-bottom: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .workshop-stage .stage-art, .outpost-planes, .outpost-plane { transition: none; } }
