@@ -22,3 +22,6 @@ export interface Project {
   /** Enlaces externos de descarga (ej. Google Drive) mostrados al lector final. */
   download_links?: DownloadLink[] | null;
 }
+
+/** Vitrina de obras recientes: solo lo necesario para enlazarlas. */
+export type RecentProject = Pick<Project, 'id' | 'slug' | 'title' | 'category' | 'image_url'>;

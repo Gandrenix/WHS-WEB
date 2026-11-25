@@ -26,6 +26,8 @@ interface HomeClientProps {
   specimenCards: SpecimenCard[];
   /** Enlaces de "ENCUÉNTRANOS" del footer, editables desde /admin/dashboard/footer. */
   socialLinks: FooterSocialLink[];
+  /** Vitrina "Recién excavado" ya resuelta por la página (componente de servidor). */
+  recentDig?: ReactNode;
   /** Botón de contacto ya resuelto por la página (composición vía app). */
   contactButton?: ReactNode;
 }
@@ -33,6 +35,7 @@ interface HomeClientProps {
 export function HomeClient({
   specimenCards,
   socialLinks,
+  recentDig,
   contactButton,
 }: HomeClientProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -49,7 +52,7 @@ export function HomeClient({
         <StrataTwoSection />
         <BedrockSection />
       </main>
-      <ResurfaceSection contactButton={contactButton} socialLinks={socialLinks} />
+      <ResurfaceSection contactButton={contactButton} socialLinks={socialLinks} recentDig={recentDig} />
     </div>
   );
 }

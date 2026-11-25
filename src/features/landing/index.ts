@@ -5,3 +5,4 @@ export { StrataOneSection } from './components/StrataOneSection';
 export { StrataTwoSection } from './components/StrataTwoSection';
 export { BedrockSection } from './components/BedrockSection';
 export { ResurfaceSection } from './components/ResurfaceSection';
+export { RecentDig } from './components/RecentDig';

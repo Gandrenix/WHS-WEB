@@ -15,6 +15,8 @@ export interface ResurfaceSectionProps {
   contactButton?: ReactNode;
   /** Enlaces de "ENCUÉNTRANOS", editables desde /admin/dashboard/footer. */
   socialLinks?: FooterSocialLink[];
+  /** Vitrina "Recién excavado" ya resuelta por la página. */
+  recentDig?: ReactNode;
 }
 
 const DESCENT_MAP = [
@@ -34,7 +36,7 @@ const DEFAULT_SOCIAL_LINKS: Pick<FooterSocialLink, 'label' | 'url'>[] = [
   { label: 'Itch.io', url: 'https://itch.io' },
 ];
 
-export function ResurfaceSection({ contactButton, socialLinks }: ResurfaceSectionProps = {}) {
+export function ResurfaceSection({ contactButton, socialLinks, recentDig }: ResurfaceSectionProps = {}) {
   // Si la tabla footer_social_links todavía no tiene filas (ej. no se corrió
   // el SQL de semilla), cae a los mismos 5 enlaces que antes estaban
   // hardcodeados, para que el footer nunca se vea vacío.
@@ -123,6 +125,8 @@ export function ResurfaceSection({ contactButton, socialLinks }: ResurfaceSectio
           </div>
         </div>
 
+        {recentDig}
+
         {/* Bottom copyright & Legal buttons */}
         <div className="pt-6 flex flex-wrap justify-between items-center text-xs font-mono font-bold text-[#0D0A08] uppercase tracking-wider gap-4">
           <div>&copy; 2026 Wiener Hound Studios &middot; Est. 2024. Todos los derechos excavados.</div>
@@ -147,8 +151,10 @@ export function ResurfaceSection({ contactButton, socialLinks }: ResurfaceSectio
           <a className="surface-return" href="#superficie">Volver a superficie <span aria-hidden="true">↑</span></a>
         </div>
       </div>
-      {/* Colofón: el nombre del estudio emerge del suelo con sus capas de estrato. */}
-      <p className="strata-wordmark font-mono" aria-hidden="true">WIENER HOUND</p>
+      {/* Colofón: el nombre vuelve a la superficie entre las mismas sierras de papel de la portada. */}
+      <div className="footer-horizon" aria-hidden="true">
+        <p className="strata-wordmark font-mono">WIENER HOUND</p>
+      </div>
       </div>
     </footer>
   );

@@ -110,7 +110,7 @@
     @keyframes atlas-unfold { from { transform: perspective(1000px) rotateY(-11deg); } to { transform: perspective(1000px) rotateY(0); } }
   }
 }
-.observatory { margin: 0 auto 4rem; }
+.observatory { position: relative; z-index: 2; margin: 0 auto; }
 .specimen-index { display: flex; gap: .35rem; flex-wrap: wrap; align-items: end; }
 .specimen-index button {
   padding: .85rem 1.2rem; background: #d5c7de; color: var(--color-negro-tierra);
@@ -258,71 +258,90 @@
 }
 @keyframes phone-ring { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-4deg); } 40% { transform: rotate(3.5deg); } 60% { transform: rotate(-2.5deg); } 80% { transform: rotate(1.5deg); } }
 
-/* Strata I: el pipeline como registro de sondeo — columna estratigráfica + ficha de muestra. */
+/* Strata I: el pipeline es una ficha en papel verde agar metida bajo el observatorio;
+   asoma su pestaña y al tirar de ella se despliega en vertical. */
 .excavation-log {
-  --log-ink: #20192c; --log-serial: #684e83; --log-rule: #b3aab3;
-  position: relative; padding: clamp(1.25rem, 3vw, 2.5rem); color: var(--log-ink);
-  background-color: var(--color-hueso);
-  background-image: linear-gradient(#20192c0f 1px, transparent 1px), linear-gradient(90deg, #20192c0f 1px, transparent 1px);
-  background-size: 24px 24px; border: 1px solid var(--log-ink); box-shadow: 6px 8px 0 #0b0812;
+  --agar: #e2ead4; --log-ink: #1f2619; --log-accent: #3d6b2a; --log-serial: #4f6b3f; --log-rule: #a6b596;
+  position: relative; z-index: 1; width: min(100%, 44rem); margin: -.55rem auto 4rem; color: var(--log-ink);
+  background-color: var(--agar);
+  background-image: linear-gradient(#1f26191a 1px, transparent 1px), linear-gradient(90deg, #1f26191a 1px, transparent 1px);
+  background-size: 22px 22px; border: 1px solid var(--log-ink); border-top: 0; border-radius: 0 0 .7rem .7rem;
+  box-shadow: 5px 7px 0 #0b0812; transition: transform .25s ease;
 }
-.excavation-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--log-ink); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .excavation-log:not([data-open]):hover { transform: translateY(5px); }
+}
+.excavation-tab {
+  display: grid; grid-template-columns: 1fr auto; grid-template-areas: "copy stamp" "pull pull"; gap: .5rem 1rem;
+  width: 100%; padding: 1.5rem clamp(1rem, 3vw, 1.75rem) .85rem; text-align: left; cursor: pointer; color: inherit;
+}
+.excavation-tab:focus-visible { outline: 3px solid var(--color-purpura-glow); outline-offset: -3px; }
+.excavation-tab-copy { grid-area: copy; display: flex; flex-direction: column; }
 .excavation-serial { font: .7rem/1.4 var(--font-mono); letter-spacing: .13em; text-transform: uppercase; color: var(--log-serial); }
-.excavation-title { margin-top: .35rem; font-family: var(--font-fraunces); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.6rem); line-height: 1.05; letter-spacing: -.03em; }
+.excavation-title { margin-top: .3rem; font-family: var(--font-fraunces); font-weight: 400; font-size: clamp(1.45rem, 2.6vw, 2.1rem); line-height: 1.08; letter-spacing: -.03em; }
 .excavation-stamp {
-  display: inline-flex; flex-direction: column; align-items: center; padding: .35rem .8rem .3rem;
-  color: #6f35a3; border: 3px double currentColor; transform: rotate(-4deg); mix-blend-mode: multiply;
-  font: 700 .82rem/1.2 var(--font-mono); letter-spacing: .16em; text-transform: uppercase;
+  grid-area: stamp; align-self: center; display: inline-flex; flex-direction: column; align-items: center; padding: .35rem .75rem .3rem;
+  color: var(--log-accent); border: 3px double currentColor; transform: rotate(-4deg); mix-blend-mode: multiply;
+  font: 700 .78rem/1.2 var(--font-mono); letter-spacing: .16em; text-transform: uppercase;
 }
-.excavation-stamp small { font-size: .58rem; font-weight: 600; letter-spacing: .2em; opacity: .8; }
-
-.excavation-body { display: grid; gap: 1.75rem; margin-top: 1.5rem; }
-@media (min-width: 1024px) { .excavation-body { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: start; } }
-
-.excavation-column { list-style: none; margin: 0; padding: 0; }
-.excavation-layer {
-  display: grid; grid-template-columns: 5.4rem 3.25rem 1fr; align-items: stretch; width: 100%; min-height: 3.35rem;
-  text-align: left; cursor: pointer; border-bottom: 1px dashed var(--log-rule); transition: background-color .2s;
+.excavation-stamp small { font-size: .56rem; font-weight: 600; letter-spacing: .2em; opacity: .8; }
+.excavation-pull {
+  grid-area: pull; padding-top: .55rem; border-top: 1px dashed var(--log-rule); text-align: center;
+  font: 700 .7rem var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--log-accent);
 }
-.excavation-column li:first-child .excavation-band { border-top: 1.5px solid var(--log-ink); }
-.excavation-column li:last-child .excavation-band { border-bottom: 1.5px solid var(--log-ink); }
-.excavation-layer:hover { background-color: #20192c0a; }
+
+.excavation-sheet { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .55s cubic-bezier(.22, .8, .28, 1); }
+.excavation-log[data-open] .excavation-sheet { grid-template-rows: 1fr; }
+.excavation-sheet > div { overflow: hidden; min-height: 0; }
+
+.excavation-column { list-style: none; margin: .25rem clamp(1rem, 3vw, 1.75rem) 0; padding: 0; }
+.excavation-layer, .excavation-sample > div { display: grid; grid-template-columns: 5.4rem 3rem 1fr; }
+.excavation-layer { align-items: stretch; width: 100%; min-height: 3.2rem; text-align: left; cursor: pointer; color: inherit; border-bottom: 1px dashed var(--log-rule); transition: background-color .2s; }
+.excavation-layer:hover { background-color: #1f26190d; }
 .excavation-layer:focus-visible { outline: 3px solid var(--color-purpura-glow); outline-offset: -3px; }
-.excavation-cota { align-self: center; padding-right: .6rem; font: .72rem var(--font-mono); font-variant-numeric: tabular-nums; color: #594e62; text-align: right; }
-.excavation-band { border-inline: 1.5px solid var(--log-ink); transition: box-shadow .2s; }
+.excavation-cota { align-self: center; padding-right: .6rem; font: .72rem var(--font-mono); font-variant-numeric: tabular-nums; color: #4b5843; text-align: right; }
+.excavation-band { border-inline: 1.5px solid var(--log-ink); }
+.excavation-column li:first-child .excavation-layer .excavation-band { border-top: 1.5px solid var(--log-ink); }
+.excavation-column li:last-child:not([data-active]) .excavation-layer .excavation-band,
+.excavation-column li:last-child .excavation-sample .excavation-band { border-bottom: 1.5px solid var(--log-ink); }
 .excavation-name { align-self: center; padding-left: .85rem; font-family: var(--font-fraunces); font-size: 1.05rem; line-height: 1.2; }
 .excavation-index { margin-right: .3rem; font: .68rem var(--font-mono); color: var(--log-serial); }
-.excavation-layer[aria-pressed="true"] { background-color: #8b2fe014; }
-.excavation-layer[aria-pressed="true"] .excavation-band { box-shadow: inset 0 0 0 2px var(--color-purpura-wiener); }
-.excavation-layer[aria-pressed="true"] .excavation-cota { color: var(--log-ink); font-weight: 700; }
-.excavation-layer[aria-pressed="true"] .excavation-name { color: #5b2496; font-weight: 600; }
-.excavation-layer[aria-pressed="true"] .excavation-name::after { content: ' ◂'; color: var(--color-purpura-wiener); }
+.excavation-column li[data-active] .excavation-layer { background-color: #3d6b2a17; border-bottom-color: transparent; }
+.excavation-column li[data-active] .excavation-cota { color: var(--log-ink); font-weight: 700; }
+.excavation-column li[data-active] .excavation-name { color: var(--log-accent); font-weight: 600; }
 
-:is(.excavation-layer[data-layer="0"] .excavation-band, .excavation-core [data-layer="0"]) { background: radial-gradient(#20192c66 1px, transparent 1.4px) 0 0 / 7px 7px, #efe6dc; }
-:is(.excavation-layer[data-layer="1"] .excavation-band, .excavation-core [data-layer="1"]) { background: repeating-linear-gradient(0deg, transparent 0 5px, #20192c40 5px 6px), #dacbe0; }
-:is(.excavation-layer[data-layer="2"] .excavation-band, .excavation-core [data-layer="2"]) { background: repeating-linear-gradient(45deg, transparent 0 5px, #20192c40 5px 6px), #bca8ca; }
-:is(.excavation-layer[data-layer="3"] .excavation-band, .excavation-core [data-layer="3"]) { background: repeating-linear-gradient(45deg, transparent 0 5px, #ffffff4d 5px 6px), repeating-linear-gradient(-45deg, transparent 0 5px, #ffffff4d 5px 6px), #8e7aa6; }
-:is(.excavation-layer[data-layer="4"] .excavation-band, .excavation-core [data-layer="4"]) { background: repeating-linear-gradient(90deg, transparent 0 6px, #ffffff38 6px 7px), #5b4b70; }
-:is(.excavation-layer[data-layer="5"] .excavation-band, .excavation-core [data-layer="5"]) { background: radial-gradient(#ffffff5c 1px, transparent 1.4px) 0 0 / 6px 6px, #2c2238; }
+.excavation-sample { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+.excavation-column li[data-active] .excavation-sample { grid-template-rows: 1fr; background-color: #3d6b2a17; border-bottom: 1px dashed var(--log-rule); }
+.excavation-sample > div { overflow: hidden; min-height: 0; }
+.excavation-sample-body { padding: .1rem .5rem 1rem .85rem; }
+.excavation-note { line-height: 1.55; color: #343c2e; }
+.excavation-sample dl { display: grid; gap: .4rem; margin-top: .75rem; }
+.excavation-sample dl div { display: grid; grid-template-columns: 3.4rem 1fr; gap: .6rem; align-items: baseline; }
+.excavation-sample dt { font: 700 .66rem var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--log-serial); }
+.excavation-sample dd { margin: 0; font-size: .93rem; }
 
-.excavation-sample { padding: clamp(1rem, 2.4vw, 1.6rem); background: #faf5ec; border: 1px solid var(--log-ink); box-shadow: 4px 6px 0 #c9bccd; }
-.excavation-sample h4 { margin: .45rem 0 .6rem; font-family: var(--font-fraunces); font-weight: 400; font-size: clamp(1.7rem, 2.6vw, 2.3rem); line-height: 1.05; letter-spacing: -.03em; }
-.excavation-note { color: var(--color-grafito); line-height: 1.55; }
-.excavation-sample dl { display: grid; gap: .6rem; margin: 1.1rem 0; padding: .9rem 0; border-block: 1px solid var(--log-rule); }
-.excavation-sample dl div { display: grid; grid-template-columns: 3.6rem 1fr; gap: .75rem; align-items: baseline; }
-.excavation-sample dt { font: 700 .68rem var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--log-serial); }
-.excavation-sample dd { margin: 0; font-size: .95rem; }
-.excavation-core { display: grid; grid-template-columns: repeat(6, 1fr); height: 1.1rem; border: 1.5px solid var(--log-ink); }
+:is(.excavation-column li[data-layer="0"] .excavation-band, .excavation-core [data-layer="0"]) { background: radial-gradient(#20192c66 1px, transparent 1.4px) 0 0 / 7px 7px, #efe6dc; }
+:is(.excavation-column li[data-layer="1"] .excavation-band, .excavation-core [data-layer="1"]) { background: repeating-linear-gradient(0deg, transparent 0 5px, #20192c40 5px 6px), #dacbe0; }
+:is(.excavation-column li[data-layer="2"] .excavation-band, .excavation-core [data-layer="2"]) { background: repeating-linear-gradient(45deg, transparent 0 5px, #20192c40 5px 6px), #bca8ca; }
+:is(.excavation-column li[data-layer="3"] .excavation-band, .excavation-core [data-layer="3"]) { background: repeating-linear-gradient(45deg, transparent 0 5px, #ffffff4d 5px 6px), repeating-linear-gradient(-45deg, transparent 0 5px, #ffffff4d 5px 6px), #8e7aa6; }
+:is(.excavation-column li[data-layer="4"] .excavation-band, .excavation-core [data-layer="4"]) { background: repeating-linear-gradient(90deg, transparent 0 6px, #ffffff38 6px 7px), #5b4b70; }
+:is(.excavation-column li[data-layer="5"] .excavation-band, .excavation-core [data-layer="5"]) { background: radial-gradient(#ffffff5c 1px, transparent 1.4px) 0 0 / 6px 6px, #2c2238; }
+
+.excavation-foot { margin: 1.1rem clamp(1rem, 3vw, 1.75rem) 1.5rem; }
+.excavation-core { display: grid; grid-template-columns: repeat(6, 1fr); height: 1rem; border: 1.5px solid var(--log-ink); }
 .excavation-core span { opacity: .22; transition: opacity .3s; }
 .excavation-core span + span { border-left: 1px solid var(--log-ink); }
 .excavation-core [data-reached] { opacity: 1; }
-.excavation-legend { margin-top: .6rem; font: .7rem/1.5 var(--font-mono); color: #594e62; }
+.excavation-foot p { margin-top: .55rem; font: .7rem/1.5 var(--font-mono); color: #4b5843; }
 @media (max-width: 540px) {
-  .excavation-layer { grid-template-columns: 4.3rem 2.4rem 1fr; }
+  .excavation-tab { grid-template-areas: "copy" "stamp" "pull"; grid-template-columns: 1fr; }
+  .excavation-stamp { justify-self: start; transform: rotate(-3deg); }
+  .excavation-layer, .excavation-sample > div { grid-template-columns: 4.3rem 2.3rem 1fr; }
   .excavation-name { font-size: .95rem; padding-left: .6rem; }
-  .excavation-stamp { transform: rotate(-3deg); }
 }
-@media (prefers-reduced-motion: reduce) { .excavation-layer, .excavation-band, .excavation-core span { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .excavation-log, .excavation-sheet, .excavation-sample, .excavation-layer, .excavation-core span { transition: none; }
+}
 
 /* Resurfaced: índice de cotas con guías de puntos. */
 .descent-map ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
@@ -332,14 +351,45 @@
 .descent-map a:hover span, .descent-map a:focus-visible span { color: var(--color-purpura-wiener); text-decoration: underline; text-underline-offset: 3px; }
 .descent-map a:focus-visible { outline: 3px solid var(--color-purpura-glow); outline-offset: 2px; }
 
-/* Colofón: el nombre emerge del suelo, relleno con las mismas capas del descenso. */
+/* Vitrina "Recién excavado": las últimas obras como etiquetas de espécimen. */
+.recent-dig { padding: 2rem 0 2.25rem; border-bottom: 1px solid #3a353233; }
+.recent-dig header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 1rem; }
+.recent-dig h3 { font-size: 1rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.recent-dig header a { font: 600 .78rem var(--font-mono); color: #5b2496; text-decoration: underline; text-underline-offset: 4px; }
+.recent-dig ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+@media (min-width: 768px) { .recent-dig ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.recent-dig-item {
+  display: flex; align-items: center; gap: .9rem; height: 100%; padding: .6rem; color: var(--color-negro-tierra);
+  background: #faf3e6; border: 1px solid #20192c; box-shadow: 3px 4px 0 #c9bccd; transition: transform .2s, box-shadow .2s;
+}
+.recent-dig-item:hover, .recent-dig-item:focus-visible { box-shadow: 3px 4px 0 var(--color-purpura-wiener); }
+.recent-dig-item:focus-visible { outline: 3px solid var(--color-purpura-glow); outline-offset: 2px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .recent-dig-item:hover { transform: translate(-1px, -3px); } }
+.recent-dig-thumb { position: relative; flex: none; width: 4.5rem; height: 4.5rem; overflow: hidden; background: #1c1723; border: 1px solid #20192c; }
+.recent-dig-item small { display: block; font: .66rem var(--font-mono); letter-spacing: .13em; text-transform: uppercase; color: #684e83; }
+.recent-dig-item strong { display: block; margin-top: .2rem; font-family: var(--font-fraunces); font-weight: 500; font-size: 1.2rem; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; }
+
+/* Colofón: el nombre vuelve a la superficie entre las sierras de papel de la portada
+   (mismas capas del hero, ya en caché): la lejana detrás, la cresta cercana delante. */
+.footer-horizon { position: relative; isolation: isolate; height: 39vw; margin-top: -2vw; }
+.footer-horizon::before, .footer-horizon::after { content: ''; position: absolute; inset-inline: 0; pointer-events: none; background-repeat: no-repeat; background-position: center bottom; background-size: 100% auto; }
+.footer-horizon::before { z-index: -1; top: 0; bottom: 12vw; background-image: url('/images/estrato/sierra-lejana.webp'); opacity: .55; }
+/* La cresta cercana (proporción 1536x399 = 26vw) va delante: su hondonada central deja ver
+   el nombre y sus laderas tapan la base de las letras de los extremos. */
+.footer-horizon::after { z-index: 1; bottom: -1px; height: 26.1vw; background-image: url('/images/estrato/cresta-cercana.webp'); }
 .strata-wordmark {
-  --wm: clamp(3rem, 12.5vw, 12rem);
-  height: calc(var(--wm) * .66); margin-top: clamp(2.5rem, 5vw, 4.5rem); overflow: hidden;
-  font-size: var(--wm); font-weight: 800; line-height: .82; letter-spacing: -.07em;
+  position: absolute; inset-inline: 0; bottom: 17.5vw; margin: 0;
+  font-size: 12.5vw; font-weight: 800; line-height: .9; letter-spacing: -.07em;
   text-align: center; white-space: nowrap; user-select: none;
   color: transparent; -webkit-background-clip: text; background-clip: text;
-  background-image: linear-gradient(180deg,
-    #e6dbe9 0 16%, #cdbbd8 16% 32%, #a993bf 32% 48%, #7c679a 48% 63%, #4f3f66 63% 78%, #2c2238 78% 100%);
+  background-image:
+    url('/images/estrato/lomas-medias.webp'),
+    linear-gradient(180deg, #e2d6ea 0%, #b9a3cf 30%, #8a71a8 55%, #5a4776 78%, #33284a 100%);
+  background-size: 140% auto, 100% 100%; background-position: center 35%, center;
+  filter: drop-shadow(0 2px 0 #fffaf2) drop-shadow(0 .6rem 1rem #2c223840);
+}
+@media (max-width: 767px) {
+  .footer-horizon::before { background-image: url('/images/estrato/sierra-lejana-720.webp'); }
+  .footer-horizon::after { background-image: url('/images/estrato/cresta-cercana-720.webp'); }
 }
 .descent-map a span { white-space: nowrap; }

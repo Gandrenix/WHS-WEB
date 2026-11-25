@@ -1,7 +1,7 @@
 import 'server-only';
 import { createClient } from '@/shared/lib/supabase/server';
 import { env } from '@/shared/config/env';
-import type { Project } from '../types';
+import type { Project, RecentProject } from '../types';
 import { parseYamlFrontmatter } from '@/features/document-reader/components/MarkdownEngine/MarkdownParser';
 
 const TIMEOUT_MS = 2000;
@@ -87,24 +87,6 @@ export async function generateUniqueProjectSlug(title: string): Promise<string> 
   }
 }
 
-export async function getRecentProjects(limit = 6): Promise<Project[]> {
-  if (!isConfigured) return [];
-  try {
-    const supabase = await createClient();
-    const result = await withTimeout(
-      supabase
-        .from('projects')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(limit)
-    );
-    if (result.error) return [];
-    return ((result.data as Project[]) ?? []).map(normalizeProjectMedia);
-  } catch {
-    return [];
-  }
-}
-
 export async function getAllProjects(): Promise<Project[]> {
   if (!isConfigured) return [];
   try {
@@ -117,6 +99,25 @@ export async function getAllProjects(): Promise<Project[]> {
     );
     if (result.error) return [];
     return ((result.data as Project[]) ?? []).map(normalizeProjectMedia);
+  } catch {
+    return [];
+  }
+}
+
+/** Últimas obras con solo los campos de una vitrina: sin manuscritos ni medios pesados. */
+export async function getRecentProjects(limit = 3): Promise<RecentProject[]> {
+  if (!isConfigured) return [];
+  try {
+    const supabase = await createClient();
+    const result = await withTimeout(
+      supabase
+        .from('projects')
+        .select('id, slug, title, category, image_url')
+        .order('created_at', { ascending: false })
+        .limit(limit)
+    );
+    if (result.error) return [];
+    return (result.data as RecentProject[]) ?? [];
   } catch {
     return [];
   }
