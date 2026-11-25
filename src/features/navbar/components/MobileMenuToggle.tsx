@@ -1,8 +1,9 @@
 'use client';
 // Client: isla pequeña para el botón hamburguesa y el panel móvil condicional (Fix Bugs A y B)
 
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import Link from 'next/link';
+import { CategoryAnchor } from './CategoryAnchor';
 import { useMobileMenu } from '../hooks/useMobileMenu';
 import { AccountButton } from './AccountButton';
 import type { Profile } from '@/entities/profile';
@@ -28,27 +29,37 @@ export function MobileMenuToggle({
   profile = null,
   notificationBell = null,
 }: MobileMenuToggleProps) {
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const { isOpen, isCategoriesOpen, toggleMenu, toggleCategories, closeMenu } =
     useMobileMenu();
 
   return (
-    <div className="xl:hidden">
+    <div className="xl:hidden" onBlur={(event) => {
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeMenu();
+    }} onKeyDown={(event) => {
+      if (isOpen && event.key === 'Escape') {
+        closeMenu();
+        toggleRef.current?.focus();
+      }
+    }}>
       {/* Botón hamburguesa animado: dos líneas que giran en X */}
       <button
         type="button"
-        className="relative w-10 h-10 flex flex-col items-center justify-center gap-[6px] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#8B2FE0] rounded-lg z-[2001]"
+        className="masthead-menu relative w-11 h-11 flex flex-col items-center justify-center gap-[6px] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#8B2FE0] rounded-lg z-[2001]"
+        ref={toggleRef}
+        aria-controls="studio-mobile-panel"
         onClick={toggleMenu}
         aria-expanded={isOpen}
         aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
       >
         <span
           className={`block h-[2px] w-6 rounded-full transition-all duration-300 ${
-            isDark || isOpen ? 'bg-[#F2EDE4]' : 'bg-[#0D0A08]'
+            isDark ? 'bg-[#F2EDE4]' : 'bg-[#0D0A08]'
           } ${isOpen ? 'translate-y-[4px] rotate-45' : ''}`}
         />
         <span
           className={`block h-[2px] w-6 rounded-full transition-all duration-300 ${
-            isDark || isOpen ? 'bg-[#F2EDE4]' : 'bg-[#0D0A08]'
+            isDark ? 'bg-[#F2EDE4]' : 'bg-[#0D0A08]'
           } ${isOpen ? '-translate-y-[4px] -rotate-45' : ''}`}
         />
       </button>
@@ -64,7 +75,7 @@ export function MobileMenuToggle({
       />
 
       {/* Panel del menú */}
-      <div
+      <div id="studio-mobile-panel" data-lenis-prevent inert={!isOpen}
         style={{ top: 'var(--header-height, 88px)' }}
         className={`fixed inset-x-0 bg-[#0D0A08]/98 border-b border-[#8B2FE0]/30 py-6 px-6 z-[2000] shadow-2xl backdrop-blur-md transition-all duration-300 ease-out ${
           isOpen
@@ -124,36 +135,36 @@ export function MobileMenuToggle({
                   isCategoriesOpen ? 'grid-rows-[1fr] opacity-100 mb-3' : 'grid-rows-[0fr] opacity-0'
                 }`}
               >
-                <div className="overflow-hidden">
+                <div className="overflow-hidden" inert={!isCategoriesOpen}>
                   <div className="flex flex-col gap-1 bg-white/5 rounded-xl p-2">
-                    <Link
+                    <CategoryAnchor
                       href="/categorias#apps"
                       onClick={closeMenu}
                       className="px-3 py-2.5 text-sm text-[#7ED957] hover:bg-[#7ED957]/15 rounded-lg transition-colors"
                     >
                       &bull; Apps &amp; BioTech
-                    </Link>
-                    <Link
+                    </CategoryAnchor>
+                    <CategoryAnchor
                       href="/categorias#animaciones"
                       onClick={closeMenu}
                       className="px-3 py-2.5 text-sm text-[#F2EDE4]/80 hover:bg-[#8B2FE0]/20 hover:text-[#C084FC] rounded-lg transition-colors"
                     >
                       &bull; Animaciones
-                    </Link>
-                    <Link
+                    </CategoryAnchor>
+                    <CategoryAnchor
                       href="/categorias#visual-novel"
                       onClick={closeMenu}
                       className="px-3 py-2.5 text-sm text-[#F2EDE4]/80 hover:bg-[#8B2FE0]/20 hover:text-[#C084FC] rounded-lg transition-colors"
                     >
                       &bull; Visual Novels
-                    </Link>
-                    <Link
+                    </CategoryAnchor>
+                    <CategoryAnchor
                       href="/categorias#games"
                       onClick={closeMenu}
                       className="px-3 py-2.5 text-sm text-[#F2EDE4]/80 hover:bg-[#8B2FE0]/20 hover:text-[#C084FC] rounded-lg transition-colors"
                     >
                       &bull; Games
-                    </Link>
+                    </CategoryAnchor>
                   </div>
                 </div>
               </div>

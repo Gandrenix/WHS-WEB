@@ -1,0 +1,35 @@
+.estrato-layout { --gauge-width: 118px; padding-inline-start: var(--gauge-width); }
+.estrato-layout :is(#strata-1, #strata-2, #bedrock, #resurface, #superficie) { scroll-margin-top: var(--header-height, 76px); }
+.depth-gauge {
+  position: fixed; left: 0; top: var(--header-height, 76px); bottom: 0; z-index: 65;
+  width: var(--gauge-width); display: flex; flex-direction: column;
+  color: #f7efd9; background: linear-gradient(90deg,#251d30,#322939 90%,#221c28);
+  border-right: 1px solid #57485d; font-family: var(--font-mono);
+}
+.gauge-readout { margin: 1rem 10px 0; padding: .45rem .6rem; border: 1px solid #61546b; background: #201c26; box-shadow: inset 0 1px 3px #110f16; }
+.gauge-readout > span { display: block; font-size: .6rem; text-transform: uppercase; letter-spacing: .17em; color: #d6c9df; }
+.gauge-readout strong { display: block; color: #d0edaf; font-size: .98rem; font-variant-numeric: tabular-nums; }
+.gauge-track { position: relative; flex: 1; margin: 42px 0 36px; }
+.gauge-core {
+  position: absolute; inset: 0 auto 0 10px; width: 15px; border: 1px solid #c9bbcea3; border-radius: 2px;
+  background: repeating-linear-gradient(162deg,transparent 0 9px,#e4d3df55 10px,transparent 11px 14px,#24132955 15px 18px,transparent 19px 23px),
+    linear-gradient(#e2d9c7,#ab94ba 28%,#746080 52%,#332539 75%,#cebccd);
+  box-shadow: inset 3px 0 3px #45394a55, 2px 0 #18151c;
+}
+.gauge-core::before { content: ''; position: absolute; top: 0; bottom: 0; left: -7px; width: 4px; background: repeating-linear-gradient(#b7a6bc 0 1px,transparent 1px 9px); }
+.gauge-probe { position: absolute; z-index: 1; top: -4px; left: 7px; width: 23px; height: 9px; border: 1px solid #2b2034; border-radius: 2px; background: #dbb3ff; box-shadow: 0 1px 2px #1a111e; }
+.gauge-probe::after { content: ''; position: absolute; left: 3px; right: 3px; top: 3px; border-top: 1px solid #51365d; }
+.gauge-stations a { position: absolute; inset-inline: 28px 2px; transform: translateY(-50%); display: grid; align-content: center; min-height: 44px; padding-left: 6px; line-height: 1.3; }
+.gauge-stations strong { font-size: .67rem; font-weight: 600; }
+.gauge-stations small { color: #bfb2c4; font-size: .59rem; }
+.gauge-stations a[aria-current], .gauge-stations a:hover { color: #dfb9ff; }
+.gauge-stations a[aria-current]::before { content: ''; position: absolute; left: 0; top: calc(50% - 3px); border-left: 4px solid currentColor; border-block: 3px solid transparent; }
+.gauge-stations a:focus-visible { outline: 2px solid #d5b2f2; outline-offset: -2px; }
+@media (max-width: 760px), (max-height: 425px) {
+  .estrato-layout { --gauge-width: 7px; }
+  .gauge-readout,.gauge-stations { display: none; }
+  .gauge-track { margin: 0; }
+  .gauge-core { left: 0; width: 100%; border: 0; border-radius: 0; }
+  .gauge-probe { left: 0; width: 100%; border: 0; height: 7px; top: -3px; background: #7b269e; }
+  .gauge-probe::after { display: none; }
+}

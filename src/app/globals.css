@@ -77,11 +77,6 @@ body {
   -webkit-mask-image: radial-gradient(circle 220px at var(--mouse-x, 50%) var(--mouse-y, 50%), black 0%, transparent 100%);
 }
 
-/* GSAP Animations */
-.fade-up {
-  opacity: 0;
-  transform: translateY(30px);
-}
 
 /* Proyección de Sombra 3D Estrato (Anclada y Ligera Elevación) */
 .estrato-3d-shadow {

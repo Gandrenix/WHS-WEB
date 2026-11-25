@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CategoryAnchor } from './CategoryAnchor';
 
 export function CategoriesDropdown({
   isDark = false,
@@ -34,38 +35,38 @@ export function CategoriesDropdown({
         />
       </Link>
       {/* Dropdown escritorio en fondo oscuro #0D0A08 de alto contraste */}
-      <ul className="absolute top-[calc(100%+10px)] left-1/2 -translate-x-1/2 bg-[#0D0A08] border border-white/20 p-2 rounded-xl shadow-2xl opacity-0 invisible group-hover/cat:opacity-100 group-hover/cat:visible group-hover/cat:translate-y-0 focus-within:opacity-100 focus-within:visible focus-within:translate-y-0 translate-y-[10px] transition-all duration-300 hidden md:flex flex-col min-w-[220px] z-[100]">
+      <ul className="absolute top-[calc(100%+10px)] left-1/2 -translate-x-1/2 bg-[#0D0A08] border border-white/20 p-2 rounded-xl shadow-2xl opacity-0 invisible group-hover/cat:opacity-100 group-hover/cat:visible group-hover/cat:translate-y-0 group-focus-within/cat:opacity-100 group-focus-within/cat:visible group-focus-within/cat:translate-y-0 translate-y-[10px] transition-all duration-300 hidden md:flex flex-col min-w-[220px] z-[100]">
         <li>
-          <Link
+          <CategoryAnchor
             href="/categorias#apps"
             className="block px-5 py-3 font-mono text-xs font-bold text-[#7ED957] hover:bg-[#7ED957]/20 rounded-lg transition-all text-left"
           >
             &bull; Apps &amp; BioTech
-          </Link>
+          </CategoryAnchor>
         </li>
         <li>
-          <Link
+          <CategoryAnchor
             href="/categorias#animaciones"
             className="block px-5 py-3 font-mono text-xs font-bold text-[#F2EDE4] hover:bg-[#8B2FE0]/25 hover:text-[#C084FC] rounded-lg transition-all text-left"
           >
             &bull; Animaciones
-          </Link>
+          </CategoryAnchor>
         </li>
         <li>
-          <Link
+          <CategoryAnchor
             href="/categorias#visual-novel"
             className="block px-5 py-3 font-mono text-xs font-bold text-[#F2EDE4] hover:bg-[#8B2FE0]/25 hover:text-[#C084FC] rounded-lg transition-all text-left"
           >
             &bull; Visual Novels
-          </Link>
+          </CategoryAnchor>
         </li>
         <li>
-          <Link
+          <CategoryAnchor
             href="/categorias#games"
             className="block px-5 py-3 font-mono text-xs font-bold text-[#F2EDE4] hover:bg-[#8B2FE0]/25 hover:text-[#C084FC] rounded-lg transition-all text-left"
           >
             &bull; Games
-          </Link>
+          </CategoryAnchor>
         </li>
       </ul>
     </li>

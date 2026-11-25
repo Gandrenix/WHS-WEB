@@ -1,0 +1,19 @@
+.games-stage { isolation: isolate; background: #211a2c; overflow: hidden; }
+.games-scenery {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  opacity: .76;
+}
+.games-stage:focus-within .games-scenery { filter: brightness(1.15); }
+.games-stage h2 { text-shadow: 2px 3px #24152e; }
+.games-shadow {
+  position: absolute; right: 12%; bottom: 12px; pointer-events: none;
+  width: 82px; height: 64px; background: #160e1e;
+  mask: url('../../../shared/assets/logo-playing-384.webp') center / contain no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .games-shadow { transform: translateX(-52px) rotate(-5deg); transition: transform .65s cubic-bezier(.22,.82,.28,1.16); }
+  .games-stage:focus-within .games-shadow, .games-stage:has(a:hover) .games-shadow { transform: translateX(0) rotate(3deg); }
+}
+
+
+:is(#catalogo,#apps,#animaciones,#visual-novel,#games) { scroll-margin-top: var(--header-height, 76px); }

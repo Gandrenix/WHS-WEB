@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import './masthead.css';
 import { LogoAudioPlayer } from './LogoAudioPlayer';
 import { CategoriesDropdown } from './CategoriesDropdown';
 import { MobileMenuToggle } from './MobileMenuToggle';
@@ -33,6 +34,7 @@ function NavItem({ href, label, code, isActive, textStyles }: NavItemProps) {
   return (
     <Link
       href={href}
+      aria-current={isActive ? 'location' : undefined}
       className={`group relative inline-flex items-center gap-1.5 py-1 transition-colors ${textStyles}`}
     >
       <span
@@ -132,42 +134,24 @@ export function Navbar({ profile, notificationBell }: NavbarProps) {
   return (
     <header
       ref={headerRef}
-      className={`sticky top-0 z-[80] py-2 border-b transition-all duration-300 relative ${headerStyles}`}
+      data-ink={isCategoriesRoute ? 'dark' : 'light'}
+      className={`studio-masthead sticky top-0 z-[80] ${headerStyles}`}
     >
-      <div className="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+      <div className="masthead-strip">
+        <div className="masthead-brand">
           <LogoAudioPlayer isDark={isCategoriesRoute} />
 
-          {/* Lectura de profundidad en vivo: eco del DepthIndicator lateral, solo en Home.
-              El texto cambia de longitud según la sección ("SUPERFICIE" vs "BEDROCK" vs
-              "STRATA II"...) — sin un ancho reservado, esa diferencia de longitud
-              empuja horizontalmente todo lo que está a la derecha (el nav, la cuenta),
-              haciendo que el header entero "salte" de posición al cambiar de sección.
-              min-w fija el hueco al tamaño de la etiqueta más larga para que el resto
-              del header no se mueva nunca, sin importar cuál sección esté activa. */}
           {isHome && (
-            <div
-              className={`hidden lg:flex items-center gap-2 pl-4 border-l ${
-                isCategoriesRoute ? 'border-white/15' : 'border-[#3A3532]/20'
-              }`}
-            >
-              <span className="relative flex h-1.5 w-1.5 shrink-0">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-[#7ED957] opacity-75 animate-ping" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#7ED957]" />
-              </span>
-              <span
-                key={readout.code}
-                className="font-mono text-[10px] uppercase tracking-widest text-[#7ED957] whitespace-nowrap min-w-[130px]"
-              >
-                {readout.code} &middot; {readout.name}
-              </span>
+            <div className="masthead-station font-mono">
+              <span>Sistema Estrato</span>
+              <strong>{readout.code} · {readout.name}</strong>
             </div>
           )}
         </div>
 
         <div className="nav-wrapper flex items-center">
           <nav className="main-nav hidden xl:block font-mono text-xs uppercase tracking-wider">
-            <ul className="flex gap-8 items-center font-bold">
+            <ul className="masthead-nav flex items-center font-bold">
               <li>
                 <NavItem
                   href="/"
@@ -225,7 +209,8 @@ export function Navbar({ profile, notificationBell }: NavbarProps) {
 
       {/* Barra de progreso de excavación: cuánto se ha recorrido de la página */}
       <div
-        className={`absolute bottom-0 left-0 right-0 h-[2px] ${
+        aria-hidden="true"
+        className={`masthead-ruler absolute bottom-0 left-0 right-0 ${
           isCategoriesRoute ? 'bg-white/10' : 'bg-[#3A3532]/10'
         }`}
       >

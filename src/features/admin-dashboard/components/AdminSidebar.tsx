@@ -7,7 +7,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import logoPlayingImg from '@/shared/assets/logo-playing.png';
+import studioMark from '@/shared/assets/whs-marca.webp';
 
 export type AdminSection = 'publicaciones' | 'nueva-obra' | 'comunidad' | 'especimenes' | 'footer' | 'musica';
 
@@ -35,7 +35,7 @@ export function AdminSidebar({ activeSection, userEmail, signOutButton, projectC
         <Link href="/" className="flex flex-col items-center group text-center">
           <div className="relative w-44 h-28 shrink-0">
             <Image
-              src={logoPlayingImg}
+              src={studioMark}
               alt="WHS Logo"
               fill
               className="object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_0_15px_rgba(139,47,224,0.4)]"

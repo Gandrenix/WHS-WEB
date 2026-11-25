@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import logoPlayingImg from '@/shared/assets/logo-playing.png';
+import studioMark from '@/shared/assets/whs-marca.webp';
 import { VisitorLocalTime } from '@/shared';
 import type { FooterSocialLink } from '@/entities/footer-social-link';
 
@@ -37,8 +37,8 @@ export function Footer({ socialLinks }: FooterProps = {}) {
             </div>
             <div className="relative w-36 h-36">
               <Image
-                src={logoPlayingImg}
-                alt="Wiener Hound Lab Coat Mascot"
+                src={studioMark}
+                alt="Wiener Hound Studios"
                 fill
                 className="object-contain"
               />

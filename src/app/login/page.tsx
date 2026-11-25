@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import logoPlayingImg from '@/shared/assets/logo-playing.png';
+import studioMark from '@/shared/assets/whs-marca.webp';
 import { AuthForm } from '@/features/auth';
 
 export const metadata: Metadata = {
@@ -85,7 +85,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
           <div className="relative w-32 h-24 my-4 drop-shadow-2xl">
             <Image
-              src={logoPlayingImg}
+              src={studioMark}
               alt="Wiener Hound Dachshund Mascot"
               fill
               className="object-contain"

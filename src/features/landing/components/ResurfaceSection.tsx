@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import logoPlayingImg from '@/shared/assets/logo-playing.png';
+import studioMark from '@/shared/assets/whs-marca.webp';
 import { VisitorLocalTime } from '@/shared';
 import type { FooterSocialLink } from '@/entities/footer-social-link';
 import { ResurfaceSky } from './ResurfaceSky';
@@ -47,13 +47,13 @@ export function ResurfaceSection({ contactButton, socialLinks }: ResurfaceSectio
           {/* Column 1: Lab Coat Mascot & Tagline */}
           <div className="md:col-span-4 flex flex-col items-start gap-4">
             <div className="flex items-center gap-3 font-mono text-xs text-[#8B2FE0] font-bold">
-              <span className="px-2 py-0.5 bg-[#8B2FE0] text-white rounded">05</span>
+              <span className="px-2 py-0.5 bg-[#8B2FE0] text-white rounded">04</span>
               <span className="uppercase tracking-widest text-[#0D0A08] font-bold">RESURFACED</span>
             </div>
             <div className="relative w-36 h-36">
               <Image
-                src={logoPlayingImg}
-                alt="Wiener Hound Lab Coat Mascot"
+                src={studioMark}
+                alt="Wiener Hound Studios"
                 fill
                 className="object-contain"
               />
@@ -64,7 +64,7 @@ export function ResurfaceSection({ contactButton, socialLinks }: ResurfaceSectio
           </div>
 
           {/* Column 2: Contact Info */}
-          <div className="md:col-span-4 space-y-3 font-mono text-sm">
+          <div className="atlas-contact md:col-span-4 space-y-3 font-mono text-sm">
             <h3 className="font-bold text-[#0D0A08] uppercase tracking-wider mb-2 text-base">CONTACTO</h3>
             <p className="text-[#0D0A08] font-bold">wienerhoundstudios@gmail.com</p>
             <p className="text-[#2B1B14] font-medium">
@@ -130,7 +130,7 @@ export function ResurfaceSection({ contactButton, socialLinks }: ResurfaceSectio
             </Link>
           </div>
 
-          <div className="text-[#8B2FE0]">EXCAVAMOS EN TODOS LOS ESTRATOS 🐾</div>
+          <a className="surface-return" href="#superficie">Volver a superficie <span aria-hidden="true">↑</span></a>
         </div>
       </div>
       </div>

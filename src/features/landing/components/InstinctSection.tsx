@@ -1,30 +1,30 @@
 'use client';
 
+import { EstratoScenery } from '@/shared/ui/EstratoScenery';
 import { useState } from 'react';
 import Image from 'next/image';
 import { Play, Pause } from 'lucide-react';
-import logoImg from '@/shared/assets/logo.png';
+import logoImg from '@/shared/assets/whs-marca.webp';
 import { MrnaAsciiAnimation } from '@/shared/ui/MrnaAsciiAnimation';
-import { SectionStrataBackdrop } from '@/shared/ui/SectionStrataBackdrop';
 
 export function InstinctSection() {
   const [isAnimationPaused, setIsAnimationPaused] = useState(false);
 
   return (
-    <section id="instinct" className="py-14 bg-[#24202F] text-[#F2EDE4] relative">
-      <SectionStrataBackdrop from="#24202F" to="#1D1A28" interactive />
+    <section id="instinct" tabIndex={-1} className="atlas-chapter relative">
+      <EstratoScenery scene="atlas" className="atlas-scenery" />
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
           {/* Left Column: Main Manifesto Card — cita editorial con barra de acento, no ficha técnica */}
-          <div className="lg:col-span-7 bg-[#0F0C17]/85 border-2 border-white/15 border-l-8 border-l-[#8B2FE0] p-5 sm:p-8 flex flex-col justify-between">
+          <div className="atlas-leaf lg:col-span-7 p-5 sm:p-8 flex flex-col justify-between">
             {/* Card Header */}
-            <div className="flex items-center justify-between border-b border-white/15 pb-3.5 mb-4 font-mono">
+            <div className="flex items-center justify-between border-b border-grafito/25 pb-3.5 mb-4 font-mono">
               <div className="flex items-center gap-2">
                 <span className="px-2 py-0.5 bg-[#8B2FE0] text-white text-[11px] font-bold rounded">
-                  01
+                  00
                 </span>
-                <h2 className="text-[11px] uppercase tracking-widest text-[#F2EDE4] font-bold">
-                  EL INSTINTO &bull; MANIFIESTO
+                <h2 className="atlas-title font-fraunces">
+                  El Instinto
                 </h2>
               </div>
               <span className="text-[11px] text-[#8B2FE0] font-bold tracking-wider">WIENER HOUND</span>
@@ -32,7 +32,7 @@ export function InstinctSection() {
 
             {/* Card Body & Text Layout */}
             <div className="flex-1 flex flex-col justify-between my-auto space-y-4">
-              <div className="font-fraunces text-sm sm:text-base italic leading-relaxed text-[#F2EDE4] font-medium pr-1 sm:columns-2 sm:gap-8">
+              <div className="font-fraunces text-sm sm:text-base italic leading-relaxed text-negro-tierra font-medium pr-1 sm:columns-2 sm:gap-8">
                 <p className="break-inside-avoid mb-3">
                   Arriba, <br />
                   la superficie se embriaga de luz <br />
@@ -69,9 +69,9 @@ export function InstinctSection() {
 
               {/* Bottom Card Row: Dachshund Image + Tunnel Motto */}
               <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3 mt-auto">
-                <div className="font-mono text-xs font-bold text-[#C084FC] tracking-wide leading-tight">
+                <div className="font-mono text-xs font-bold text-purpura-wiener tracking-wide leading-tight">
                   No buscamos caminos abiertos. <br />
-                  <span className="text-[#F2EDE4]">Seguimos el túnel.</span>
+                  <span className="text-negro-tierra">Seguimos el túnel.</span>
                 </div>
 
                 <div className="relative w-14 h-14 sm:w-16 sm:h-16 shrink-0 transform hover:scale-105 transition-transform duration-300">
@@ -88,7 +88,7 @@ export function InstinctSection() {
           </div>
 
           {/* Right Column: mRNA BioTech ASCII Animation Card */}
-          <div className="lg:col-span-5 bg-[#0A0810] text-[#F2EDE4] p-5 sm:p-6 border-2 border-[#7ED957]/30 flex flex-col justify-between min-h-[380px]">
+          <div className="atlas-window lg:col-span-5 bg-[#0A0810] text-hueso p-5 sm:p-6 border-2 border-[#7ED957]/30 flex flex-col justify-between min-h-[380px]">
             {/* Box Header */}
             <div className="flex items-center justify-between border-b border-white/15 pb-3.5 mb-4 font-mono">
               <div className="flex items-center gap-2.5">

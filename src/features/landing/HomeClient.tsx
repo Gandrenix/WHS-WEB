@@ -10,6 +10,7 @@
 import { useRef, type ReactNode } from 'react';
 import { DepthIndicator } from '@/shared/ui/DepthIndicator';
 import { useSmoothScroll } from '@/shared/hooks/useSmoothScroll';
+import './estrato.css';
 import { HeroEstrato } from './components/HeroEstrato';
 import { InstinctSection } from './components/InstinctSection';
 import { StrataOneSection } from './components/StrataOneSection';
@@ -17,12 +18,10 @@ import { StrataTwoSection } from './components/StrataTwoSection';
 import { BedrockSection } from './components/BedrockSection';
 import { ResurfaceSection } from './components/ResurfaceSection';
 import { useLandingAnimations } from './hooks/useLandingAnimations';
-import type { Project } from '@/entities/project';
 import type { SpecimenCard } from '@/entities/specimen-card';
 import type { FooterSocialLink } from '@/entities/footer-social-link';
 
 interface HomeClientProps {
-  recentProjects?: Project[];
   /** Fichas de STRATA I, editables desde /admin/dashboard/especimenes. */
   specimenCards: SpecimenCard[];
   /** Enlaces de "ENCUÉNTRANOS" del footer, editables desde /admin/dashboard/footer. */
@@ -32,7 +31,6 @@ interface HomeClientProps {
 }
 
 export function HomeClient({
-  recentProjects: _recentProjects,
   specimenCards,
   socialLinks,
   contactButton,
@@ -42,7 +40,7 @@ export function HomeClient({
   useLandingAnimations(containerRef);
 
   return (
-    <div ref={containerRef} className="relative pr-[50px] md:pr-[130px] bg-[#0D0A08]">
+    <div ref={containerRef} className="estrato-layout relative bg-[#0D0A08]">
       <DepthIndicator />
       <main>
         <HeroEstrato />

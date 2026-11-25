@@ -1,13 +1,12 @@
 'use client';
 
+import { EstratoScenery } from '@/shared/ui/EstratoScenery';
 import { useState } from 'react';
-import Image from 'next/image';
+// Client: los nodos del pipeline responden a la selección.
+import { SpecimenObservatory } from './SpecimenObservatory';
 import { Database, Sparkles, ScanSearch, Cpu, ShieldCheck, FileBarChart, ChevronRight } from 'lucide-react';
 import type { SpecimenCard } from '@/entities/specimen-card';
 import { SectionStrataBackdrop } from '@/shared/ui/SectionStrataBackdrop';
-
-/** Esquinas cortadas en diagonal — ficha de laboratorio, no tarjeta redondeada genérica. */
-const TICKET_CLIP = 'polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px))';
 
 export interface StrataOneSectionProps {
   /** Fichas editables desde /admin/dashboard/especimenes (ver app/page.tsx). */
@@ -32,12 +31,13 @@ export function StrataOneSection({ specimenCards }: StrataOneSectionProps) {
       className="py-24 bg-[#1D1A28] text-[#F2EDE4] relative font-sans"
     >
       <SectionStrataBackdrop from="#1D1A28" to="#161320" interactive />
+      <EstratoScenery scene="observatorio" className="observatory-ceiling" />
       <div className="relative z-10 max-w-6xl mx-auto px-4 md:px-8">
         {/* Section Header */}
-        <div className="mb-16">
+        <div className="observatory-heading mb-16">
           <div className="flex items-center gap-3 mb-3 font-mono text-sm">
             <span className="px-2.5 py-0.5 bg-[#8B2FE0] text-white font-bold rounded text-xs">
-              02
+              01
             </span>
             <span className="text-[#7ED957] font-bold tracking-wider uppercase text-xs">
               STRATA I &bull; -120 m
@@ -52,63 +52,7 @@ export function StrataOneSection({ specimenCards }: StrataOneSectionProps) {
           </p>
         </div>
 
-        {/* Specimen Fichas Grid — fichas de requisición de laboratorio, no cards genéricas */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10 mb-16">
-          {specimenCards.map((card, idx) => (
-            <div
-              key={card.id}
-              className="fade-up relative bg-[#F2EDE4] border-2 border-[#3A3532]/30 hover:border-[#8B2FE0] flex flex-col justify-between transition-colors"
-              style={{ clipPath: TICKET_CLIP, filter: 'drop-shadow(4px 5px 0px rgba(139,47,224,0.45))' }}
-            >
-              <div className="p-5 pb-4">
-                <div className="flex justify-between items-center font-mono text-[10px] text-[#3A3532]/70 mb-3">
-                  <span className="font-bold tracking-widest">
-                    ESPÉCIMEN N.&#176;{String(idx + 1).padStart(2, '0')} &mdash; {card.cat}
-                  </span>
-                  {card.image_url ? (
-                    <div className="relative w-9 h-9 overflow-hidden border border-[#3A3532]/20 shrink-0">
-                      <Image src={card.image_url} alt={card.title} fill className="object-cover" />
-                    </div>
-                  ) : (
-                    <span className="text-2xl">{card.icon}</span>
-                  )}
-                </div>
-                <h3 className="font-mono text-xl font-extrabold text-[#0D0A08] mb-3">{card.title}</h3>
-                <p className="font-sans text-xs text-[#3A3532] leading-relaxed">
-                  {card.description}
-                </p>
-              </div>
-
-              {/* Línea de perforación — separa el encabezado del talón de datos, como un ticket real */}
-              <div
-                className="mx-5 h-0 border-t-2 border-dashed border-[#3A3532]/30"
-                aria-hidden="true"
-              />
-
-              {/* Talón de datos */}
-              <div className="font-mono text-xs space-y-2 p-5 pt-4">
-                <div className="flex justify-between">
-                  <span className="text-[#3A3532]/70">INPUT:</span>
-                  <span className="font-bold text-[#0D0A08]">{card.input_label}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#3A3532]/70">OUTPUT:</span>
-                  <span className="font-bold text-[#0D0A08]">{card.output_label}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#3A3532]/70">LANG:</span>
-                  <span className="font-bold text-[#0D0A08]">{card.lang_label}</span>
-                </div>
-                <div className="flex justify-between items-center pt-1">
-                  <span className="text-[#3A3532]/70">STATUS:</span>
-                  <span className="px-2 py-0.5 text-[10px] font-bold bg-[#7ED957]/30 text-[#2b6b15] border border-[#7ED957]/60">
-                    {card.status}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+        <SpecimenObservatory cards={specimenCards} />
 
         {/* Exocortex AI Workflow Diagram */}
         <div className="fade-up relative bg-[#0D0A08] text-[#F2EDE4] p-6 md:p-10 border-2 border-[#7ED957]/40">

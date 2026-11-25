@@ -1,6 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { EstratoScenery } from '@/shared/ui/EstratoScenery';
+import './games-stage.css';
+import { useEffect, useSyncExternalStore } from 'react';
 import { ProjectCard, type Project } from '@/entities/project';
 import { DeepStrataBackground } from '@/shared/ui/DeepStrataBackground';
 
@@ -8,8 +10,24 @@ export interface CategoriesClientProps {
   initialProjects: Project[];
 }
 
+const filters = ['apps', 'animaciones', 'visual-novel', 'games'];
+
+function readFilter() {
+  const hash = window.location.hash.slice(1);
+  return filters.includes(hash) ? hash : 'all';
+}
+
+function subscribeFilter(update: () => void) {
+  window.addEventListener('hashchange', update);
+  return () => window.removeEventListener('hashchange', update);
+}
+
 export function CategoriesClient({ initialProjects }: CategoriesClientProps) {
-  const [selectedFilter, setSelectedFilter] = useState<'all' | 'apps' | 'animaciones' | 'visual-novel' | 'games'>('all');
+  const selectedFilter = useSyncExternalStore(subscribeFilter, readFilter, () => 'all');
+  useEffect(() => {
+    // Al cambiar de filtro, el navegador puede buscar el ancla antes de que React monte su sección.
+    if (selectedFilter !== 'all') document.getElementById(selectedFilter)?.scrollIntoView({ block: 'start' });
+  }, [selectedFilter]);
 
   // Sin fallback de proyectos demo: el catálogo refleja el estado real de
   // Supabase, incluyendo el caso legítimo de "no hay obras todavía".
@@ -44,7 +62,7 @@ export function CategoriesClient({ initialProjects }: CategoriesClientProps) {
   return (
     <DeepStrataBackground className="min-h-screen bg-[#0A0810] text-[#F2EDE4] font-sans">
       {/* Hero Header */}
-      <section className="py-24 bg-transparent border-b border-white/10 text-center relative z-10">
+      <section id="catalogo" className="py-24 bg-transparent border-b border-white/10 text-center relative z-10">
         <div className="max-w-5xl mx-auto px-6">
           {/* Antes cada letra de "SISTEMA ESTRATO" llevaba su propio espacio literal (para
               simular letter-spacing "a mano") — el navegador trata cada letra suelta como su
@@ -64,8 +82,8 @@ export function CategoriesClient({ initialProjects }: CategoriesClientProps) {
 
           {/* Filter Bar */}
           <div className="flex flex-wrap justify-center gap-3 font-mono text-xs">
-            <button
-              onClick={() => setSelectedFilter('all')}
+            <a href="#catalogo"
+              aria-current={selectedFilter === 'all' ? 'true' : undefined}
               className={`px-5 py-2.5 rounded-xl font-bold transition-all cursor-pointer ${
                 selectedFilter === 'all'
                   ? 'bg-[#8B2FE0] text-white shadow-xl scale-105'
@@ -73,11 +91,11 @@ export function CategoriesClient({ initialProjects }: CategoriesClientProps) {
               }`}
             >
               TODAS LAS OBRAS ({projectsToUse.length})
-            </button>
+            </a>
 
             <a
               href="#apps"
-              onClick={() => setSelectedFilter('apps')}
+              aria-current={selectedFilter === 'apps' ? 'true' : undefined}
               className={`px-5 py-2.5 rounded-xl font-bold transition-all cursor-pointer border ${
                 selectedFilter === 'apps'
                   ? 'bg-[#7ED957] text-[#0D0A08] border-[#7ED957] shadow-xl scale-105'
@@ -89,7 +107,7 @@ export function CategoriesClient({ initialProjects }: CategoriesClientProps) {
 
             <a
               href="#animaciones"
-              onClick={() => setSelectedFilter('animaciones')}
+              aria-current={selectedFilter === 'animaciones' ? 'true' : undefined}
               className={`px-5 py-2.5 rounded-xl font-bold transition-all cursor-pointer border ${
                 selectedFilter === 'animaciones'
                   ? 'bg-[#8B2FE0] text-white border-[#8B2FE0] shadow-xl scale-105'
@@ -101,7 +119,7 @@ export function CategoriesClient({ initialProjects }: CategoriesClientProps) {
 
             <a
               href="#visual-novel"
-              onClick={() => setSelectedFilter('visual-novel')}
+              aria-current={selectedFilter === 'visual-novel' ? 'true' : undefined}
               className={`px-5 py-2.5 rounded-xl font-bold transition-all cursor-pointer border ${
                 selectedFilter === 'visual-novel'
                   ? 'bg-[#C084FC] text-[#0D0A08] border-[#C084FC] shadow-xl scale-105'
@@ -113,7 +131,7 @@ export function CategoriesClient({ initialProjects }: CategoriesClientProps) {
 
             <a
               href="#games"
-              onClick={() => setSelectedFilter('games')}
+              aria-current={selectedFilter === 'games' ? 'true' : undefined}
               className={`px-5 py-2.5 rounded-xl font-bold transition-all cursor-pointer border ${
                 selectedFilter === 'games'
                   ? 'bg-[#FFD700] text-[#0D0A08] border-[#FFD700] shadow-xl scale-105'
@@ -212,7 +230,9 @@ export function CategoriesClient({ initialProjects }: CategoriesClientProps) {
 
       {/* SECTION 3: GAMES */}
       {(selectedFilter === 'all' || selectedFilter === 'games') && (
-        <section id="games" className="py-20 bg-transparent relative z-10">
+        <section id="games" className="games-stage py-20 relative z-10">
+          <EstratoScenery scene="teatro" className="games-scenery" />
+          {gamesProjects.length > 0 && <div className="games-shadow" aria-hidden="true" />}
           <div className="max-w-6xl mx-auto px-6 md:px-12">
             <div className="flex items-center gap-3 mb-8 pb-4 border-b border-white/15">
               <span className="px-3 py-1 bg-[#FFD700] text-[#0D0A08] font-mono text-xs font-bold rounded">
