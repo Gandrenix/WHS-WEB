@@ -1,0 +1,63 @@
+/* Pale Veil: linterna y hallazgos sobre la ilustración. La escena conserva la proporción de la
+   foto (3:2) y cubre la ventana, así que las posiciones en % coinciden con el dibujo. */
+.shadow-stage .veil-window { container-type: inline-size; }
+.veil-scene { position: absolute; left: 50%; top: 50%; width: var(--veil-cover, 100%); aspect-ratio: 3 / 2; translate: -50% -50%; }
+@media (max-width: 740px) {
+  .shadow-stage .veil-window { aspect-ratio: 4 / 3; --veil-cover: 112.5%; }
+}
+
+/* Una sola capa tres veces mayor que la escena: la luz se mueve con transform, sin repintar. */
+.veil-lamp {
+  /* Oculta del todo mientras está apagada: así no se pinta durante el scroll. */
+  position: absolute; inset: -100%; pointer-events: none; opacity: 0; visibility: hidden;
+  background: radial-gradient(ellipse 7.5% 11.25% at center, #ffe3a845, #ffd98a24 34%, transparent 56%, #03020861 80%, #030208a8 100%);
+  transform: translate(calc((var(--lx, 50) - 50) / 3 * 1%), calc((var(--ly, 50) - 50) / 3 * 1%));
+  transition: opacity .4s, visibility .4s, transform .12s linear;
+}
+.shadow-stage:is([data-finding], [data-pointer]) .veil-lamp { opacity: 1; visibility: visible; }
+.shadow-stage[data-finding] .veil-lamp { transition: opacity .4s, visibility .4s, transform .7s cubic-bezier(.3, .05, .15, 1); }
+
+/* Hallazgo 1: la ventana se acerca como una lente desde su sitio en la calle. */
+.veil-lens {
+  position: absolute; left: 57%; top: 52%; width: 29%; aspect-ratio: 1; translate: -50% -50%;
+  overflow: hidden; border: 2px solid #d9c3a0; border-radius: 50%;
+  box-shadow: 0 0 0 4px #1b1420, 0 0 2.5rem #f2b45a66; pointer-events: none;
+}
+.veil-lens img { object-fit: cover; }
+.veil-lens .veil-fog { inset: 20% auto auto 0; width: 180%; height: auto; opacity: 0; }
+
+/* Hallazgo 2: la inscripción aparece sobre la ciudad. */
+.veil-inscription {
+  position: absolute; left: 69%; top: 22%; translate: -50% -50%; width: 46%; text-align: center;
+  font: italic 500 3.2cqw/1.25 var(--font-fraunces); color: #f9ecd4;
+  text-shadow: 0 0 .9em #e9a95bb3, 0 .1em .2em #000; opacity: 0; transition: opacity .35s; pointer-events: none;
+}
+.veil-inscription span { display: block; font-style: normal; font-size: .85em; letter-spacing: .42em; text-transform: uppercase; }
+.shadow-stage[data-finding="inscripcion"] .veil-inscription { opacity: 1; transition: opacity 1.1s .45s; }
+
+.veil-point {
+  position: absolute; translate: -50% -50%; display: flex; align-items: center; gap: .4rem;
+  padding: .22rem .6rem .22rem .22rem; white-space: nowrap; border: 1px solid #d9c3a0; border-radius: 99px;
+  background: #130c1bd9; color: #f2ede4; font: 600 .7rem var(--font-mono); cursor: pointer;
+}
+.veil-point b { display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: var(--color-hueso); color: var(--color-negro-tierra); }
+.veil-point[aria-pressed="true"] { background: #6f24b5; }
+.veil-point:focus-visible { outline: 3px solid var(--color-purpura-glow); outline-offset: 2px; }
+@media (max-width: 740px) {
+  .veil-point { padding: .22rem; }
+  .veil-point span { display: none; }
+}
+.veil-transcript { flex-basis: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .veil-lens { animation: veil-lens .75s cubic-bezier(.3, .05, .15, 1) both; }
+  .veil-lens .veil-silhouette { animation: veil-silhouette 4.8s ease-in-out both; }
+  .veil-lens .veil-fog { animation: veil-fog 4.8s ease-in-out both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .veil-lamp, .veil-inscription, .shadow-stage[data-finding] .veil-lamp, .shadow-stage[data-finding="inscripcion"] .veil-inscription { transition: none; }
+}
+/* Desde la ventana (85,2 % · 76 %) hasta el centro de la lente, en medidas de la propia lente. */
+@keyframes veil-lens { from { translate: 47% 5%; scale: .14; opacity: 0; } to { translate: -50% -50%; scale: 1; opacity: 1; } }
+@keyframes veil-silhouette { 0%, 14% { opacity: 0; } 26%, 64% { opacity: 1; } 82%, 100% { opacity: 0; } }
+@keyframes veil-fog { 0%, 50% { translate: -100% 0; opacity: 0; } 64% { opacity: .9; } 88% { opacity: .65; } 100% { translate: 45% 0; opacity: 0; } }
