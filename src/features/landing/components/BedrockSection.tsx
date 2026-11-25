@@ -5,24 +5,23 @@ import { EstratoScenery } from '@/shared/ui/EstratoScenery';
 import { usePauseWhenOffscreen } from '@/shared/hooks/usePauseWhenOffscreen';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Image from 'next/image';
-import fog from '@/shared/assets/clouds/wisp-dusk.webp';
 import '../velo.css';
 
 /** `light` y `point` van en % de la ilustración: dónde alumbra la linterna y dónde está el botón. */
 const FINDINGS = [
   {
-    id: 'ventana',
-    name: 'La ventana',
-    light: { x: 85.2, y: 76 },
-    point: { x: 83, y: 64 },
-    transcript: 'La luz encuentra una silueta tras una ventana, mirando la calle. Pasa la niebla y la ventana queda vacía.',
+    id: 'aguja',
+    name: 'La aguja',
+    light: { x: 79.5, y: 31 },
+    point: { x: 66, y: 22 },
+    transcript: 'Un medidor viejo de latón, sin marca. Si la aguja salta, la línea lleva carga, diga lo que diga la pantalla.',
   },
   {
-    id: 'inscripcion',
-    name: 'La inscripción',
-    light: { x: 69, y: 22 },
-    point: { x: 80, y: 37 },
-    transcript: 'Sobre la ciudad aparece una inscripción: «No es tu corazón. Recuerda».',
+    id: 'herencia',
+    name: 'La herencia',
+    light: { x: 62, y: 62 },
+    point: { x: 45, y: 76 },
+    transcript: 'Su padre se lo lanza antes del primer turno: «Confía en la aguja».',
   },
 ] as const;
 
@@ -146,11 +145,11 @@ export function BedrockSection() {
               Pale Veil
             </h2>
             <p className="font-mono text-xs text-[#C084FC] font-bold tracking-wider uppercase bg-[#8B2FE0]/20 px-3 py-1.5 rounded-lg border border-[#8B2FE0]/40 inline-block">
-              NARRATIVA Y EXPERIENCIA INMERSIVA
+              NARRATIVA &bull; HORROR INDUSTRIAL
             </p>
             <p className="font-sans text-sm text-[#F2EDE4]/85 leading-relaxed">
-              Exploración narrativa de mundos oscuros y experiencia de horror psicológico. <br />
-              <span className="text-[#C084FC] font-mono font-bold">{"// busca. no todo debe ser encontrado."}</span>
+              Arriba, cien mil personas cuentan con un desayuno tranquilo. Abajo, a seiscientos metros, algo sin ojos escucha el metal. <br />
+              <span className="text-[#C084FC] font-mono font-bold">{"// la única salida es hacia arriba."}</span>
             </p>
             <div className="flex flex-wrap gap-3">
               <button type="button" className="stage-switch" aria-controls="veil-window" aria-pressed={revealed} onClick={toggleCurtain}>
@@ -166,17 +165,15 @@ export function BedrockSection() {
             <div id="veil-window" className="veil-window">
               <div className="stage-photo">
                 <div ref={sceneRef} className="veil-scene">
-                  <Image src="/images/pale-veil.webp" alt="Una figura de cabello blanco mira la ciudad desde una azotea"
+                  <Image src="/images/estrato/pale-veil-aguja.webp" alt="En la oscuridad, una mano herida sostiene un medidor de latón con la aguja marcando"
                     fill sizes="(min-width: 1024px) 700px, 100vw" className="object-cover" />
                   <div className="veil-lamp" aria-hidden="true" />
-                  {findingId === 'ventana' && (
+                  {findingId === 'aguja' && (
                     <div className="veil-lens" aria-hidden="true">
-                      <Image src="/images/estrato/veil-ventana-vacia.webp" alt="" fill sizes="220px" loading="eager" />
-                      <Image src="/images/estrato/veil-ventana-silueta.webp" alt="" fill sizes="220px" loading="eager" className="veil-silhouette" />
-                      <Image src={fog} alt="" unoptimized className="veil-fog absolute" />
+                      <Image src="/images/estrato/pale-veil-esfera.webp" alt="" fill sizes="240px" loading="eager" />
                     </div>
                   )}
-                  <p className="veil-inscription" aria-hidden="true">No es tu corazón.<span>Recuerda</span></p>
+                  <p className="veil-inscription" aria-hidden="true">Confía en<span>la aguja</span></p>
                   {revealed && FINDINGS.map((item, index) => (
                     <button key={item.id} type="button" className="veil-point"
                       style={{ left: `${item.point.x}%`, top: `${item.point.y}%` }}
@@ -189,16 +186,16 @@ export function BedrockSection() {
               </div>
               <div className="veil-wing veil-wing-left" aria-hidden="true" />
               <div className="veil-wing veil-wing-right" aria-hidden="true" />
-              <h3 className="veil-question font-fraunces">¿Qué queda cuando <em>la memoria</em> se pudre?</h3>
+              <h3 className="veil-question font-fraunces">Cuando las pantallas mientan, confía en <em>la aguja</em>.</h3>
             </div>
             <div className="veil-caption font-mono text-xs text-[#F2EDE4]">
               <p className="italic text-[#C084FC] font-bold">
-                ... el velo respira muy lento.
+                C.R.U.Z. &bull; Sector 04
               </p>
               <p className="veil-transcript font-bold" role="status">
                 {finding
                   ? `${finding.name}. ${finding.transcript}`
-                  : revealed ? 'Hay dos hallazgos en la calle.' : 'Dos hallazgos esperan detrás del telón.'}
+                  : revealed ? 'Hay dos hallazgos en la oscuridad.' : 'Dos hallazgos esperan detrás del telón.'}
               </p>
             </div>
           </div>
