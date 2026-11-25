@@ -116,8 +116,16 @@ export function InstinctSection() {
             {/* Compact ASCII Animation Display */}
             {/* flex sin items-center: el hijo se estira a todo el alto y la propia
                 animación se encarga de centrarse y llenar su caja. */}
-            <div className="flex flex-1 overflow-hidden min-h-[280px] bg-black/50 border border-white/10 shadow-inner">
-              <MrnaAsciiAnimation color="#C084FC" fontSize={8.5} isPaused={isAnimationPaused} />
+            {/* La secuencia vive dentro del aro óptico: el círculo es algo mayor que el
+                hueco del marco para que el bronce tape el borde. */}
+            <div className="flex flex-1 items-center justify-center">
+              <div className="lens-stage">
+                <div className="lens-view">
+                  <MrnaAsciiAnimation color="#C084FC" fontSize={8.5} isPaused={isAnimationPaused} />
+                </div>
+                <Image src="/images/estrato/lente-marco.webp" alt="" width={640} height={640}
+                  sizes="(min-width: 1024px) 416px, 90vw" className="lens-ring" />
+              </div>
             </div>
 
             {/* Box Footer */}

@@ -64,7 +64,8 @@ export function ResurfaceSection({ contactButton, socialLinks }: ResurfaceSectio
           </div>
 
           {/* Column 2: Contact Info */}
-          <div className="atlas-contact md:col-span-4 space-y-3 font-mono text-sm">
+          <div className="atlas-contact relative md:col-span-4 space-y-3 font-mono text-sm">
+            <Image src="/images/estrato/telefono.webp" alt="" width={560} height={438} sizes="136px" className="contact-phone" />
             <h3 className="font-bold text-[#0D0A08] uppercase tracking-wider mb-2 text-base">CONTACTO</h3>
             <p className="text-[#0D0A08] font-bold">wienerhoundstudios@gmail.com</p>
             <p className="text-[#2B1B14] font-medium">

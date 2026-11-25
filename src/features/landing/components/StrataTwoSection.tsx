@@ -56,7 +56,7 @@ export function StrataTwoSection() {
         <div className="atelier-folios grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
           {/* Column 1: Blender Works — marco de galería, la imagen sangra hasta el borde del cuadro */}
           <div className="fade-up group bg-[#0F0C17] border-2 border-white/15 hover:border-[#C084FC] flex flex-col transition-colors">
-            <AtelierPlate title="Subterranean Outpost" image="/images/pale-veil.webp" caption="Fig. 01 · Entorno 3D" />
+            <AtelierPlate title="Subterranean Outpost" image="/images/estrato/taller-outpost.webp" caption="Fig. 01 · Entorno 3D" />
             <div className="p-6 md:p-8">
               <div className="flex justify-between items-center font-mono text-xs text-[#C084FC] font-bold mb-4">
                 <span>BLENDER / 3D ART</span>
@@ -73,7 +73,7 @@ export function StrataTwoSection() {
 
           {/* Column 2: Gameplay Prototypes */}
           <div className="fade-up group bg-[#0F0C17] border-2 border-white/15 hover:border-[#C084FC] flex flex-col transition-colors">
-            <AtelierPlate title="Echoes Beneath" image="/images/umbral.webp" caption="Fig. 02 · Prototipo jugable" />
+            <AtelierPlate title="Echoes Beneath" image="/images/estrato/taller-echoes.webp" caption="Fig. 02 · Prototipo jugable" />
             <div className="p-6 md:p-8">
               <div className="flex justify-between items-center font-mono text-xs text-[#C084FC] font-bold mb-4">
                 <span>UNITY / ROBLOX GAMEPLAY</span>
