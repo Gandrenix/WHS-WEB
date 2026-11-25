@@ -17,6 +17,15 @@ export interface ResurfaceSectionProps {
   socialLinks?: FooterSocialLink[];
 }
 
+const DESCENT_MAP = [
+  { label: 'Superficie', href: '#superficie', cota: '0 m' },
+  { label: 'El Instinto', href: '#instinct', cota: 'manifiesto' },
+  { label: 'Strata I', href: '#strata-1', cota: '−120 m' },
+  { label: 'Strata II', href: '#strata-2', cota: '−420 m' },
+  { label: 'Bedrock', href: '#bedrock', cota: '−666 m' },
+  { label: 'Catálogo', href: '/categorias', cota: 'archivo' },
+];
+
 const DEFAULT_SOCIAL_LINKS: Pick<FooterSocialLink, 'label' | 'url'>[] = [
   { label: 'GitHub', url: 'https://github.com' },
   { label: 'LinkedIn', url: 'https://linkedin.com' },
@@ -41,11 +50,11 @@ export function ResurfaceSection({ contactButton, socialLinks }: ResurfaceSectio
           bloque de contenido: con el footer en crema, el suavizado del borde superior
           del cielo dejaba asomar un hilo claro justo en la unión con Bedrock. */}
       <ResurfaceSky />
-      <div className="bg-[#F2EDE4] pb-20">
+      <div className="bg-[#F2EDE4] overflow-hidden">
       <div className="relative max-w-6xl mx-auto px-6 md:px-12 pt-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-center pb-12 border-b border-[#3A3532]/20">
           {/* Column 1: Lab Coat Mascot & Tagline */}
-          <div className="md:col-span-4 flex flex-col items-start gap-4">
+          <div className="md:col-span-6 lg:col-span-3 flex flex-col items-start gap-4">
             <div className="flex items-center gap-3 font-mono text-xs text-[#8B2FE0] font-bold">
               <span className="px-2 py-0.5 bg-[#8B2FE0] text-white rounded">04</span>
               <span className="uppercase tracking-widest text-[#0D0A08] font-bold">RESURFACED</span>
@@ -64,7 +73,7 @@ export function ResurfaceSection({ contactButton, socialLinks }: ResurfaceSectio
           </div>
 
           {/* Column 2: Contact Info */}
-          <div className="atlas-contact relative md:col-span-4 space-y-3 font-mono text-sm">
+          <div className="atlas-contact relative md:col-span-6 lg:col-span-4 space-y-3 font-mono text-sm">
             <Image src="/images/estrato/telefono.webp" alt="" width={560} height={438} sizes="136px" className="contact-phone" />
             <h3 className="font-bold text-[#0D0A08] uppercase tracking-wider mb-2 text-base">CONTACTO</h3>
             <p className="text-[#0D0A08] font-bold">wienerhoundstudios@gmail.com</p>
@@ -81,12 +90,24 @@ export function ResurfaceSection({ contactButton, socialLinks }: ResurfaceSectio
             )}
           </div>
 
-          {/* Column 3: Social & Signature */}
-          <div className="md:col-span-4 space-y-4">
+          {/* Column 3: índice de cotas, para volver a cualquier estrato sin subir a mano */}
+          <nav aria-label="Mapa del descenso" className="descent-map md:col-span-6 lg:col-span-3">
+            <h3 className="font-mono text-base font-bold text-[#0D0A08] uppercase tracking-wider mb-3">Mapa</h3>
+            <ol>
+              {DESCENT_MAP.map((stop) => (
+                <li key={stop.href}>
+                  <a href={stop.href}><span>{stop.label}</span><i aria-hidden="true" /><small>{stop.cota}</small></a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          {/* Column 4: Social */}
+          <div className="md:col-span-6 lg:col-span-2 space-y-3">
             <h3 className="font-mono text-base font-bold text-[#0D0A08] uppercase tracking-wider">
               ENCUÉNTRANOS
             </h3>
-            <div className="flex flex-wrap gap-4 font-mono text-xs md:text-sm font-bold text-[#0D0A08]">
+            <div className="flex flex-wrap lg:flex-col lg:items-start gap-x-4 gap-y-2 font-mono text-xs md:text-sm font-bold text-[#0D0A08]">
               {linksToRender.map((link, index) => (
                 <a
                   key={`${link.url}-${index}`}
@@ -99,20 +120,12 @@ export function ResurfaceSection({ contactButton, socialLinks }: ResurfaceSectio
                 </a>
               ))}
             </div>
-
-            {/* Signature */}
-            <div className="pt-4 border-t border-[#3A3532]/20 font-fraunces text-2xl italic font-bold text-[#8B2FE0]">
-              Wiener Hound
-              <span className="block font-mono text-xs not-italic text-[#0D0A08] font-bold tracking-widest mt-1">
-                EST. 2024
-              </span>
-            </div>
           </div>
         </div>
 
         {/* Bottom copyright & Legal buttons */}
         <div className="pt-6 flex flex-wrap justify-between items-center text-xs font-mono font-bold text-[#0D0A08] uppercase tracking-wider gap-4">
-          <div>&copy; 2026 Wiener Hound Studios. Todos los derechos excavados.</div>
+          <div>&copy; 2026 Wiener Hound Studios &middot; Est. 2024. Todos los derechos excavados.</div>
           
           {/* Legal Privacy & Terms links */}
           <div className="flex gap-6 items-center">
@@ -134,6 +147,8 @@ export function ResurfaceSection({ contactButton, socialLinks }: ResurfaceSectio
           <a className="surface-return" href="#superficie">Volver a superficie <span aria-hidden="true">↑</span></a>
         </div>
       </div>
+      {/* Colofón: el nombre del estudio emerge del suelo con sus capas de estrato. */}
+      <p className="strata-wordmark font-mono" aria-hidden="true">WIENER HOUND</p>
       </div>
     </footer>
   );

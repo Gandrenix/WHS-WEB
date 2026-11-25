@@ -20,7 +20,9 @@
 }
 .surface-heading .estrato-3d-shadow::before {
   filter: blur(3px);
-  transform: skew(42deg) translateY(-1px) scaleY(.18);
+  /* Las mayúsculas terminan ~0.12em sobre el borde inferior de la caja (line-height 1.04):
+     sin subirla, la sombra quedaba suelta bajo los pies de las letras. */
+  transform: skew(42deg) translateY(-.12em) scaleY(.18);
   opacity: .55;
 }
 .surface-studios {
@@ -255,3 +257,89 @@
   .atlas-contact:hover .contact-phone, .atlas-contact:focus-within .contact-phone { animation: phone-ring .6s ease-in-out 2; }
 }
 @keyframes phone-ring { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-4deg); } 40% { transform: rotate(3.5deg); } 60% { transform: rotate(-2.5deg); } 80% { transform: rotate(1.5deg); } }
+
+/* Strata I: el pipeline como registro de sondeo — columna estratigráfica + ficha de muestra. */
+.excavation-log {
+  --log-ink: #20192c; --log-serial: #684e83; --log-rule: #b3aab3;
+  position: relative; padding: clamp(1.25rem, 3vw, 2.5rem); color: var(--log-ink);
+  background-color: var(--color-hueso);
+  background-image: linear-gradient(#20192c0f 1px, transparent 1px), linear-gradient(90deg, #20192c0f 1px, transparent 1px);
+  background-size: 24px 24px; border: 1px solid var(--log-ink); box-shadow: 6px 8px 0 #0b0812;
+}
+.excavation-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--log-ink); }
+.excavation-serial { font: .7rem/1.4 var(--font-mono); letter-spacing: .13em; text-transform: uppercase; color: var(--log-serial); }
+.excavation-title { margin-top: .35rem; font-family: var(--font-fraunces); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.6rem); line-height: 1.05; letter-spacing: -.03em; }
+.excavation-stamp {
+  display: inline-flex; flex-direction: column; align-items: center; padding: .35rem .8rem .3rem;
+  color: #6f35a3; border: 3px double currentColor; transform: rotate(-4deg); mix-blend-mode: multiply;
+  font: 700 .82rem/1.2 var(--font-mono); letter-spacing: .16em; text-transform: uppercase;
+}
+.excavation-stamp small { font-size: .58rem; font-weight: 600; letter-spacing: .2em; opacity: .8; }
+
+.excavation-body { display: grid; gap: 1.75rem; margin-top: 1.5rem; }
+@media (min-width: 1024px) { .excavation-body { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: start; } }
+
+.excavation-column { list-style: none; margin: 0; padding: 0; }
+.excavation-layer {
+  display: grid; grid-template-columns: 5.4rem 3.25rem 1fr; align-items: stretch; width: 100%; min-height: 3.35rem;
+  text-align: left; cursor: pointer; border-bottom: 1px dashed var(--log-rule); transition: background-color .2s;
+}
+.excavation-column li:first-child .excavation-band { border-top: 1.5px solid var(--log-ink); }
+.excavation-column li:last-child .excavation-band { border-bottom: 1.5px solid var(--log-ink); }
+.excavation-layer:hover { background-color: #20192c0a; }
+.excavation-layer:focus-visible { outline: 3px solid var(--color-purpura-glow); outline-offset: -3px; }
+.excavation-cota { align-self: center; padding-right: .6rem; font: .72rem var(--font-mono); font-variant-numeric: tabular-nums; color: #594e62; text-align: right; }
+.excavation-band { border-inline: 1.5px solid var(--log-ink); transition: box-shadow .2s; }
+.excavation-name { align-self: center; padding-left: .85rem; font-family: var(--font-fraunces); font-size: 1.05rem; line-height: 1.2; }
+.excavation-index { margin-right: .3rem; font: .68rem var(--font-mono); color: var(--log-serial); }
+.excavation-layer[aria-pressed="true"] { background-color: #8b2fe014; }
+.excavation-layer[aria-pressed="true"] .excavation-band { box-shadow: inset 0 0 0 2px var(--color-purpura-wiener); }
+.excavation-layer[aria-pressed="true"] .excavation-cota { color: var(--log-ink); font-weight: 700; }
+.excavation-layer[aria-pressed="true"] .excavation-name { color: #5b2496; font-weight: 600; }
+.excavation-layer[aria-pressed="true"] .excavation-name::after { content: ' ◂'; color: var(--color-purpura-wiener); }
+
+:is(.excavation-layer[data-layer="0"] .excavation-band, .excavation-core [data-layer="0"]) { background: radial-gradient(#20192c66 1px, transparent 1.4px) 0 0 / 7px 7px, #efe6dc; }
+:is(.excavation-layer[data-layer="1"] .excavation-band, .excavation-core [data-layer="1"]) { background: repeating-linear-gradient(0deg, transparent 0 5px, #20192c40 5px 6px), #dacbe0; }
+:is(.excavation-layer[data-layer="2"] .excavation-band, .excavation-core [data-layer="2"]) { background: repeating-linear-gradient(45deg, transparent 0 5px, #20192c40 5px 6px), #bca8ca; }
+:is(.excavation-layer[data-layer="3"] .excavation-band, .excavation-core [data-layer="3"]) { background: repeating-linear-gradient(45deg, transparent 0 5px, #ffffff4d 5px 6px), repeating-linear-gradient(-45deg, transparent 0 5px, #ffffff4d 5px 6px), #8e7aa6; }
+:is(.excavation-layer[data-layer="4"] .excavation-band, .excavation-core [data-layer="4"]) { background: repeating-linear-gradient(90deg, transparent 0 6px, #ffffff38 6px 7px), #5b4b70; }
+:is(.excavation-layer[data-layer="5"] .excavation-band, .excavation-core [data-layer="5"]) { background: radial-gradient(#ffffff5c 1px, transparent 1.4px) 0 0 / 6px 6px, #2c2238; }
+
+.excavation-sample { padding: clamp(1rem, 2.4vw, 1.6rem); background: #faf5ec; border: 1px solid var(--log-ink); box-shadow: 4px 6px 0 #c9bccd; }
+.excavation-sample h4 { margin: .45rem 0 .6rem; font-family: var(--font-fraunces); font-weight: 400; font-size: clamp(1.7rem, 2.6vw, 2.3rem); line-height: 1.05; letter-spacing: -.03em; }
+.excavation-note { color: var(--color-grafito); line-height: 1.55; }
+.excavation-sample dl { display: grid; gap: .6rem; margin: 1.1rem 0; padding: .9rem 0; border-block: 1px solid var(--log-rule); }
+.excavation-sample dl div { display: grid; grid-template-columns: 3.6rem 1fr; gap: .75rem; align-items: baseline; }
+.excavation-sample dt { font: 700 .68rem var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--log-serial); }
+.excavation-sample dd { margin: 0; font-size: .95rem; }
+.excavation-core { display: grid; grid-template-columns: repeat(6, 1fr); height: 1.1rem; border: 1.5px solid var(--log-ink); }
+.excavation-core span { opacity: .22; transition: opacity .3s; }
+.excavation-core span + span { border-left: 1px solid var(--log-ink); }
+.excavation-core [data-reached] { opacity: 1; }
+.excavation-legend { margin-top: .6rem; font: .7rem/1.5 var(--font-mono); color: #594e62; }
+@media (max-width: 540px) {
+  .excavation-layer { grid-template-columns: 4.3rem 2.4rem 1fr; }
+  .excavation-name { font-size: .95rem; padding-left: .6rem; }
+  .excavation-stamp { transform: rotate(-3deg); }
+}
+@media (prefers-reduced-motion: reduce) { .excavation-layer, .excavation-band, .excavation-core span { transition: none; } }
+
+/* Resurfaced: índice de cotas con guías de puntos. */
+.descent-map ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.descent-map a { display: flex; align-items: baseline; gap: .45rem; font: 600 .82rem var(--font-mono); color: var(--color-negro-tierra); }
+.descent-map a i { flex: 1; min-width: .75rem; border-bottom: 1px dotted #8f8295; transform: translateY(-.2rem); }
+.descent-map a small { font-size: .68rem; color: #6c5a7c; font-variant-numeric: tabular-nums; }
+.descent-map a:hover span, .descent-map a:focus-visible span { color: var(--color-purpura-wiener); text-decoration: underline; text-underline-offset: 3px; }
+.descent-map a:focus-visible { outline: 3px solid var(--color-purpura-glow); outline-offset: 2px; }
+
+/* Colofón: el nombre emerge del suelo, relleno con las mismas capas del descenso. */
+.strata-wordmark {
+  --wm: clamp(3rem, 12.5vw, 12rem);
+  height: calc(var(--wm) * .66); margin-top: clamp(2.5rem, 5vw, 4.5rem); overflow: hidden;
+  font-size: var(--wm); font-weight: 800; line-height: .82; letter-spacing: -.07em;
+  text-align: center; white-space: nowrap; user-select: none;
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(180deg,
+    #e6dbe9 0 16%, #cdbbd8 16% 32%, #a993bf 32% 48%, #7c679a 48% 63%, #4f3f66 63% 78%, #2c2238 78% 100%);
+}
+.descent-map a span { white-space: nowrap; }
