@@ -54,7 +54,7 @@ export function ResurfaceSection({ contactButton, socialLinks }: ResurfaceSectio
               <Image
                 src={studioMark}
                 alt="Wiener Hound Studios"
-                fill
+                fill sizes="144px"
                 className="object-contain"
               />
             </div>

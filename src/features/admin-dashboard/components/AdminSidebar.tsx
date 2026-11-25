@@ -37,7 +37,7 @@ export function AdminSidebar({ activeSection, userEmail, signOutButton, projectC
             <Image
               src={studioMark}
               alt="WHS Logo"
-              fill
+              fill sizes="176px"
               className="object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_0_15px_rgba(139,47,224,0.4)]"
             />
           </div>

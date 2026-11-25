@@ -462,7 +462,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                   <Image
                     src={preview}
                     alt="Vista previa"
-                    fill
+                    fill sizes="(min-width: 768px) 50vw, 100vw"
                     className="object-cover opacity-75 group-hover:opacity-40 transition-opacity"
                   />
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
@@ -743,7 +743,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                       <Image
                         src={preview}
                         alt="Portada actual"
-                        fill
+                        fill sizes="(min-width: 768px) 50vw, 100vw"
                         className="object-cover opacity-75 group-hover:opacity-40 transition-opacity"
                       />
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">

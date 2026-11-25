@@ -300,7 +300,7 @@ export function DocumentReaderContainer({
             <Image
               src={project.image_url || '/images/WIP.png'}
               alt={project.title}
-              fill
+              fill sizes="(min-width: 1024px) 1024px, 100vw"
               className="object-cover opacity-80"
             />
             <div className="absolute top-4 left-4">

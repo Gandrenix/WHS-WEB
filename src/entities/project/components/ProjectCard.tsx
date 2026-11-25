@@ -81,6 +81,7 @@ export function ProjectCard({ project, variant = 'light' }: ProjectCardProps) {
             src={project.image_url || '/images/WIP.png'}
             alt={project.title}
             fill
+            sizes="(min-width: 1024px) 384px, (min-width: 640px) 50vw, 100vw"
             className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
           {/* Category Badge */}

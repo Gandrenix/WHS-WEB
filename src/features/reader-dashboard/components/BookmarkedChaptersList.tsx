@@ -16,7 +16,7 @@ export function BookmarkedChaptersList({ items }: { items: BookmarkedChapterWith
             <Image
               src={item.project.image_url || '/images/WIP.png'}
               alt={item.project.title}
-              fill
+              fill sizes="48px"
               className="object-cover"
             />
           </div>

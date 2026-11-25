@@ -26,7 +26,7 @@ export function TeamSection() {
                 <Image
                   src={member.img}
                   alt={member.name}
-                  fill
+                  fill sizes="140px"
                   className="rounded-full object-cover border-4 border-bg-dark-primary shadow-[0_0_0_2px_var(--color-primary,#9d2ec5)]"
                 />
               </div>

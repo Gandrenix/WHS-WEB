@@ -95,7 +95,7 @@ export function ProjectDescriptionModal({
           <div className="flex gap-4 items-center">
             {imageUrl && (
               <div className="relative w-20 h-28 rounded-xl overflow-hidden border border-white/20 shrink-0">
-                <Image src={imageUrl} alt={title} fill className="object-cover" />
+                <Image src={imageUrl} alt={title} fill sizes="80px" className="object-cover" />
               </div>
             )}
             <div className="space-y-1 min-w-0">

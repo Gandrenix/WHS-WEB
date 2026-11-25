@@ -87,7 +87,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             <Image
               src={studioMark}
               alt="Wiener Hound Dachshund Mascot"
-              fill
+              fill sizes="128px"
               className="object-contain"
               priority
             />

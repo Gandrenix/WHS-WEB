@@ -21,7 +21,7 @@ export function LoginForm() {
           <Image
             src={studioMark}
             alt="WHS Logo"
-            fill
+            fill sizes="64px"
             className="object-contain drop-shadow-md"
           />
         </div>

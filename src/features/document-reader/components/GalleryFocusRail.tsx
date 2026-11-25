@@ -62,7 +62,6 @@ export function GalleryFocusRail({ images, activeIndex, onSelect, title }: Galle
               fill
               sizes="110px"
               className="object-cover pointer-events-none"
-              unoptimized
             />
           </button>
         );

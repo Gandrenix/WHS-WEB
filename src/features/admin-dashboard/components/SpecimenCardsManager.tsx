@@ -103,7 +103,7 @@ export function SpecimenCardsManager({ cards }: SpecimenCardsManagerProps) {
             <div key={card.id} className="bg-[#160E0A] border border-white/15 rounded-2xl p-5 flex gap-4">
               <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-black/60 border border-white/15 shrink-0 flex items-center justify-center text-3xl">
                 {card.image_url ? (
-                  <Image src={card.image_url} alt={card.title} fill className="object-cover" />
+                  <Image src={card.image_url} alt={card.title} fill sizes="64px" className="object-cover" />
                 ) : (
                   <span>{card.icon || '❔'}</span>
                 )}
@@ -345,7 +345,7 @@ export function SpecimenCardsManager({ cards }: SpecimenCardsManagerProps) {
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                 />
                 {imagePreview ? (
-                  <Image src={imagePreview} alt="Vista previa" fill className="object-cover opacity-80" />
+                  <Image src={imagePreview} alt="Vista previa" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover opacity-80" />
                 ) : (
                   <div className="flex flex-col items-center text-center p-4">
                     <ImageIcon className="w-8 h-8 text-[#C084FC] mb-2" />

@@ -39,7 +39,7 @@ export function Footer({ socialLinks }: FooterProps = {}) {
               <Image
                 src={studioMark}
                 alt="Wiener Hound Studios"
-                fill
+                fill sizes="144px"
                 className="object-contain"
               />
             </div>

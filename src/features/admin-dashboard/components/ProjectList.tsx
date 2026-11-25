@@ -118,7 +118,7 @@ export function ProjectList({ projects }: ProjectListProps) {
                   <Image
                     src={project.image_url}
                     alt={project.title}
-                    fill
+                    fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     className="object-cover opacity-80 group-hover:opacity-100 transition-opacity"
                   />
                 ) : (
@@ -264,7 +264,7 @@ export function ProjectList({ projects }: ProjectListProps) {
                   <Image
                     src={coverPreview}
                     alt="Portada previa"
-                    fill
+                    fill sizes="(min-width: 768px) 50vw, 100vw"
                     className="object-cover opacity-80"
                   />
                 ) : (
@@ -353,7 +353,7 @@ export function ProjectList({ projects }: ProjectListProps) {
                   <Image
                     src={deleteModalProject.image_url}
                     alt={deleteModalProject.title}
-                    fill
+                    fill sizes="56px"
                     className="object-cover"
                   />
                 </div>

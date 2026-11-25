@@ -23,7 +23,7 @@ export function StoryDialogue({ speaker, content, avatar, side = 'left', color, 
         style={{ borderColor: accentColor }}
       >
         {avatar ? (
-          <Image src={avatar} alt={speaker} fill className="object-cover" />
+          <Image src={avatar} alt={speaker} fill sizes="48px" className="object-cover" />
         ) : (
           <span>{speaker.slice(0, 2).toUpperCase()}</span>
         )}

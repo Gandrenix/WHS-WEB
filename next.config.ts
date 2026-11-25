@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    loader: "custom",
+    loaderFile: "./src/shared/lib/image-loader.ts",
     remotePatterns: [
       {
         protocol: "https",

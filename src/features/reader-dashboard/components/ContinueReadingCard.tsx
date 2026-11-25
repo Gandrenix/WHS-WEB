@@ -20,7 +20,7 @@ export function ContinueReadingCard({ item }: { item: ProgressWithProject }) {
         <Image
           src={project.image_url || '/images/WIP.png'}
           alt={project.title}
-          fill
+          fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover group-hover:scale-105 transition-transform duration-500"
         />
         <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-black/70 border border-white/20 text-white backdrop-blur-md">

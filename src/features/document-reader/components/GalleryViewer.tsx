@@ -69,8 +69,8 @@ export function GalleryViewer({ images, title, favoriteButton }: GalleryViewerPr
             src={currentImage}
             alt={`${title} - Imagen ${activeIndex + 1}`}
             fill
+            sizes="(min-width: 1152px) 1088px, 92vw"
             className="object-contain"
-            unoptimized
           />
 
           {/* Navigation Controls */}
