@@ -215,7 +215,7 @@ export function DocumentReaderContainer({
     return (
       <div className="min-h-screen bg-[#0D0A08]">
         {renderFormatTabs()}
-        <GalleryViewer images={project.gallery_urls} title={project.title} favoriteButton={favoriteButton} />
+        <GalleryViewer images={project.gallery_urls} title={project.title} description={project.description} favoriteButton={favoriteButton} />
         {downloadLinksSection}
         {generalComments}
         {descriptionButton}

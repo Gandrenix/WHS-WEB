@@ -1,0 +1,37 @@
+/* Ficha de archivo: portada en su proporción, canto de tinta y sombra plana. */
+.archive-card {
+  --archive-ink: #20192c;
+  position: relative; display: flex; flex-direction: column;
+  background: var(--color-hueso); color: var(--archive-ink);
+  border: 1px solid var(--archive-ink); box-shadow: 4px 6px 0 #b4a8b5;
+  transition: transform .2s, box-shadow .2s;
+}
+.archive-card:hover, .archive-card:focus-within { box-shadow: 4px 6px 0 var(--color-purpura-wiener); }
+.archive-card:has(.archive-card-link:focus-visible) { outline: 3px solid var(--color-purpura-glow); outline-offset: 3px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .archive-card:hover { transform: translate(-2px, -5px) rotate(-.35deg); box-shadow: 7px 12px 0 var(--color-purpura-wiener); }
+}
+
+.archive-card-art { position: relative; height: clamp(12.5rem, 17vw, 17.5rem); background: #1c1723; }
+.archive-card-status {
+  position: absolute; top: .6rem; right: .6rem; z-index: 1; padding: .2rem .45rem;
+  font: .65rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
+  background: var(--color-hueso); border: 1px solid var(--archive-ink);
+}
+.archive-card-info { display: flex; flex: 1; flex-direction: column; padding: .95rem 1rem 1.15rem; border-top: 1px solid var(--archive-ink); }
+.archive-card-serial { font: .68rem/1.4 var(--font-mono); letter-spacing: .13em; text-transform: uppercase; color: #684e83; }
+.archive-card-title {
+  margin: .45rem 0 .55rem; font-family: var(--font-fraunces); font-weight: 400;
+  font-size: clamp(1.55rem, 2.3vw, 2.4rem); line-height: 1.05; letter-spacing: -.035em;
+}
+.archive-card-desc {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  margin-bottom: 1rem; font-size: .85rem; line-height: 1.5; color: var(--color-grafito);
+}
+.archive-card-folio {
+  display: flex; align-items: center; justify-content: space-between; margin-top: auto;
+  padding-top: .6rem; border-top: 1px solid #b3aab3; font-size: .95rem;
+}
+.archive-card-link { color: inherit; }
+.archive-card-link:focus-visible { outline: none; }
+.archive-card-link::after { content: ''; position: absolute; inset: 0; }

@@ -1,0 +1,30 @@
+/* Galería: ficha de papel + escenario oscuro con líneas de estrato. */
+.gallery-sheet { display: grid; grid-template-columns: 1fr; }
+@media (min-width: 1024px) { .gallery-sheet { grid-template-columns: minmax(18rem, 5fr) minmax(0, 7fr); } }
+
+.gallery-info {
+  padding: clamp(1.5rem, 4vw, 4rem) clamp(1rem, 4vw, 3rem);
+  background: var(--color-hueso); color: #20192c; font-family: var(--font-inter);
+}
+.gallery-serial { font: .72rem/1.4 var(--font-mono); letter-spacing: .13em; text-transform: uppercase; color: #684e83; }
+.gallery-title {
+  margin: .9rem 0 1rem; font-family: var(--font-fraunces); font-weight: 400;
+  font-size: clamp(2.6rem, 5.5vw, 5.4rem); line-height: .95; letter-spacing: -.055em; overflow-wrap: anywhere;
+}
+.gallery-desc {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden;
+  max-width: 32em; color: var(--color-grafito); line-height: 1.55;
+}
+.gallery-hint { margin-top: 1.4rem; padding-top: .8rem; border-top: 1px solid #b3aab3; max-width: 32em; font: .75rem/1.6 var(--font-mono); color: #594e62; }
+
+.gallery-stage {
+  display: flex; flex-direction: column; align-items: center; gap: .5rem;
+  padding: clamp(1rem, 3vw, 2rem); background-color: #241c30;
+  background-image: repeating-linear-gradient(165deg, transparent 0 54px, #382c42 55px, transparent 56px);
+}
+.gallery-frame {
+  position: relative; width: 100%; height: min(72svh, 47rem);
+  display: flex; align-items: center; justify-content: center;
+}
+.gallery-frame img { filter: drop-shadow(7px 10px 0 #130f1a); }
+@media (max-width: 1023px) { .gallery-frame { height: 62svh; } }

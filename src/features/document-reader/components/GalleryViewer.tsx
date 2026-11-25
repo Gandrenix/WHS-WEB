@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Image from 'next/image';
+import './gallery.css';
 import Link from 'next/link';
 import {
   Image as ImageIcon,
@@ -16,10 +17,11 @@ import { GalleryFocusRail } from './GalleryFocusRail';
 export interface GalleryViewerProps {
   images: string[];
   title: string;
+  description?: string | null;
   favoriteButton?: ReactNode;
 }
 
-export function GalleryViewer({ images, title, favoriteButton }: GalleryViewerProps) {
+export function GalleryViewer({ images, title, description, favoriteButton }: GalleryViewerProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
@@ -32,6 +34,19 @@ export function GalleryViewer({ images, title, favoriteButton }: GalleryViewerPr
   const prevImage = () => {
     setActiveIndex((prev) => (prev - 1 + images.length) % images.length);
   };
+
+  useEffect(() => {
+    const count = images.length;
+    const onKey = (e: KeyboardEvent) => {
+      // Sin secuestrar las flechas mientras se escribe un comentario más abajo.
+      if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (e.key === 'Escape') setIsLightboxOpen(false);
+      else if (e.key === 'ArrowRight' && count > 1) setActiveIndex((prev) => (prev + 1) % count);
+      else if (e.key === 'ArrowLeft' && count > 1) setActiveIndex((prev) => (prev - 1 + count) % count);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [images.length]);
 
   return (
     <div className="w-full min-h-screen bg-[#0D0A08] text-[#F2EDE4] flex flex-col font-mono">
@@ -62,14 +77,26 @@ export function GalleryViewer({ images, title, favoriteButton }: GalleryViewerPr
         </div>
       </header>
 
-      {/* Main Showcase Stage */}
-      <main className="flex-1 w-full max-w-6xl mx-auto p-4 sm:p-8 flex flex-col items-center justify-center gap-6">
-        <div className="relative w-full h-[550px] sm:h-[650px] bg-black/80 border border-[#FF69B4]/30 rounded-3xl overflow-hidden shadow-2xl group flex items-center justify-center">
+      {/* Ficha en papel a la izquierda y escenario alto a la derecha: las capturas
+          verticales (apps móviles) se ven en su proporción en vez de flotar en una caja ancha. */}
+      <main className="gallery-sheet flex-1">
+        <aside className="gallery-info">
+          <p className="gallery-serial">Galería &middot; {images.length} {images.length === 1 ? 'vista' : 'vistas'}</p>
+          <h1 className="gallery-title">{title}</h1>
+          {description && <p className="gallery-desc">{description}</p>}
+          <p className="gallery-hint">
+            {images.length > 1 ? 'Usa las flechas ← → del teclado o toca una miniatura. ' : ''}
+            Amplía cualquier vista con Pantalla completa.
+          </p>
+        </aside>
+
+        <section className="gallery-stage" aria-label={`Galería de ${title}`}>
+        <div className="gallery-frame group">
           <Image
             src={currentImage}
             alt={`${title} - Imagen ${activeIndex + 1}`}
             fill
-            sizes="(min-width: 1152px) 1088px, 92vw"
+            sizes="(min-width: 1024px) 720px, 92vw"
             className="object-contain"
           />
 
@@ -79,6 +106,7 @@ export function GalleryViewer({ images, title, favoriteButton }: GalleryViewerPr
               <button
                 type="button"
                 onClick={prevImage}
+                aria-label="Vista anterior"
                 className="absolute left-4 top-1/2 -translate-y-1/2 p-3 bg-black/70 hover:bg-[#8B2FE0] text-white rounded-full border border-white/20 transition-all cursor-pointer shadow-xl"
               >
                 <ChevronLeft className="w-6 h-6" />
@@ -86,6 +114,7 @@ export function GalleryViewer({ images, title, favoriteButton }: GalleryViewerPr
               <button
                 type="button"
                 onClick={nextImage}
+                aria-label="Vista siguiente"
                 className="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-black/70 hover:bg-[#8B2FE0] text-white rounded-full border border-white/20 transition-all cursor-pointer shadow-xl"
               >
                 <ChevronRight className="w-6 h-6" />
@@ -105,7 +134,7 @@ export function GalleryViewer({ images, title, favoriteButton }: GalleryViewerPr
 
         {/* Riel de miniaturas con perspectiva 3D */}
         {images.length > 1 && (
-          <div className="w-full max-w-2xl bg-black/60 rounded-2xl border border-white/15 px-4">
+          <div className="w-full max-w-xl px-4">
             <GalleryFocusRail
               images={images}
               activeIndex={activeIndex}
@@ -114,6 +143,7 @@ export function GalleryViewer({ images, title, favoriteButton }: GalleryViewerPr
             />
           </div>
         )}
+        </section>
       </main>
 
       {/* Lightbox Overlay */}

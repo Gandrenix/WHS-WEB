@@ -119,13 +119,14 @@ export function Navbar({ profile, notificationBell }: NavbarProps) {
   }
 
   const isCategoriesRoute = pathname.startsWith('/categorias');
+  // Las fichas de obra (/categorias/[slug]) siguen en tinta oscura; el catálogo es papel claro.
+  const isDarkRoute = pathname.startsWith('/categorias/');
 
-  // Styling based on route: Dark theme for /categorias, light theme for Home / default
-  const headerStyles = isCategoriesRoute
+  const headerStyles = isDarkRoute
     ? 'bg-[#0D0A08] border-white/15 text-[#F2EDE4] shadow-2xl'
     : 'bg-[#F2EDE4] border-[#3A3532]/15 text-[#0D0A08] shadow-sm';
 
-  const textStyles = isCategoriesRoute
+  const textStyles = isDarkRoute
     ? 'text-[#F2EDE4] hover:text-[#C084FC]'
     : 'text-[#0D0A08] hover:text-[#8B2FE0]';
 
@@ -134,12 +135,12 @@ export function Navbar({ profile, notificationBell }: NavbarProps) {
   return (
     <header
       ref={headerRef}
-      data-ink={isCategoriesRoute ? 'dark' : 'light'}
+      data-ink={isDarkRoute ? 'dark' : 'light'}
       className={`studio-masthead sticky top-0 z-[80] ${headerStyles}`}
     >
       <div className="masthead-strip">
         <div className="masthead-brand">
-          <LogoAudioPlayer isDark={isCategoriesRoute} />
+          <LogoAudioPlayer isDark={isDarkRoute} />
 
           {isHome && (
             <div className="masthead-station font-mono">
@@ -162,7 +163,7 @@ export function Navbar({ profile, notificationBell }: NavbarProps) {
                 />
               </li>
 
-              <CategoriesDropdown isDark={isCategoriesRoute} isActive={isCategoriesRoute} />
+              <CategoriesDropdown isDark={isDarkRoute} isActive={isCategoriesRoute} />
 
               <li>
                 <NavItem
@@ -199,7 +200,7 @@ export function Navbar({ profile, notificationBell }: NavbarProps) {
           </nav>
 
           <MobileMenuToggle
-            isDark={isCategoriesRoute}
+            isDark={isDarkRoute}
             activeSection={isHome ? activeSection : null}
             profile={profile}
             notificationBell={notificationBell}
@@ -211,7 +212,7 @@ export function Navbar({ profile, notificationBell }: NavbarProps) {
       <div
         aria-hidden="true"
         className={`masthead-ruler absolute bottom-0 left-0 right-0 ${
-          isCategoriesRoute ? 'bg-white/10' : 'bg-[#3A3532]/10'
+          isDarkRoute ? 'bg-white/10' : 'bg-[#3A3532]/10'
         }`}
       >
         <div

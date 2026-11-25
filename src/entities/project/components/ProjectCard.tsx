@@ -6,10 +6,11 @@ import Link from 'next/link';
 import type { Project } from '../types';
 import { MediaBadges } from './MediaBadges';
 import { MediaFormatModal } from './MediaFormatModal';
+import './project-card.css';
 
 export interface ProjectCardProps {
   project: Project;
-  variant?: 'light' | 'dark' | 'bedrock';
+  variant?: 'light' | 'dark' | 'bedrock' | 'archive';
 }
 
 export function ProjectCard({ project, variant = 'light' }: ProjectCardProps) {
@@ -63,6 +64,40 @@ export function ProjectCard({ project, variant = 'light' }: ProjectCardProps) {
       setIsFormatModalOpen(true);
     }
   };
+
+  if (variant === 'archive') {
+    const formatLabel = availableFormatCount > 1
+      ? `${availableFormatCount} formatos`
+      : hasGallery ? 'Galería' : hasPdf ? 'Documento PDF' : hasMarkdown ? 'Lectura' : hasVideo ? 'Video' : hasAudio ? 'Audio' : 'Proyecto';
+    return (
+      <>
+        <article className="archive-card">
+          <div className="archive-card-art">
+            <Image
+              src={project.image_url || '/images/WIP.png'}
+              alt={project.title}
+              fill
+              sizes="(min-width: 1100px) 384px, (min-width: 700px) 50vw, 100vw"
+              className="object-contain"
+            />
+            {project.status && <span className="archive-card-status">{project.status}</span>}
+          </div>
+          <div className="archive-card-info">
+            <p className="archive-card-serial">{currentCategoryLabel} / {formatLabel}</p>
+            <h3 className="archive-card-title">{project.title}</h3>
+            {project.description && <p className="archive-card-desc">{project.description}</p>}
+            <div className="archive-card-folio">
+              <Link href={`/categorias/${project.slug}`} onClick={handleCardActionClick} className="archive-card-link">
+                {availableFormatCount > 1 ? 'Elegir formato' : 'Abrir ficha'}
+              </Link>
+              <span aria-hidden="true">&#8599;</span>
+            </div>
+          </div>
+        </article>
+        <MediaFormatModal project={project} isOpen={isFormatModalOpen} onClose={() => setIsFormatModalOpen(false)} />
+      </>
+    );
+  }
 
   return (
     <>
