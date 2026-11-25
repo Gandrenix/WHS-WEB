@@ -1,14 +1,25 @@
 'use client';
 
 import { EstratoScenery } from '@/shared/ui/EstratoScenery';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { Play, Pause } from 'lucide-react';
 import logoImg from '@/shared/assets/whs-marca.webp';
 import { MrnaAsciiAnimation } from '@/shared/ui/MrnaAsciiAnimation';
 
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
+function subscribeMotion(update: () => void) {
+  const media = window.matchMedia(REDUCED_MOTION);
+  media.addEventListener('change', update);
+  return () => media.removeEventListener('change', update);
+}
+
 export function InstinctSection() {
-  const [isAnimationPaused, setIsAnimationPaused] = useState(false);
+  const reducedMotion = useSyncExternalStore(subscribeMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => false);
+  // Sin elección propia manda la preferencia del sistema; el botón siempre puede cambiarlo.
+  const [userPaused, setUserPaused] = useState<boolean | null>(null);
+  const isAnimationPaused = userPaused ?? reducedMotion;
 
   return (
     <section id="instinct" tabIndex={-1} className="atlas-chapter relative">
@@ -103,13 +114,13 @@ export function InstinctSection() {
 
               {/* Interactive Play/Pause Button */}
               <button
-                onClick={() => setIsAnimationPaused(!isAnimationPaused)}
+                onClick={() => setUserPaused(!isAnimationPaused)}
                 type="button"
                 className="text-xs font-mono font-bold bg-white/10 hover:bg-white/20 active:scale-95 text-white px-2.5 py-1 rounded border border-white/20 transition-all cursor-pointer flex items-center gap-1.5"
-                title={isAnimationPaused ? 'Reanudar secuencia' : 'Pausar secuencia'}
+                title={isAnimationPaused ? 'Reproducir secuencia' : 'Pausar secuencia'}
               >
                 {isAnimationPaused ? <Play size={12} fill="currentColor" /> : <Pause size={12} fill="currentColor" />}
-                <span>{isAnimationPaused ? 'REANUDAR' : '24 FPS'}</span>
+                <span>{!isAnimationPaused ? '24 FPS' : userPaused === null ? 'REPRODUCIR' : 'REANUDAR'}</span>
               </button>
             </div>
 

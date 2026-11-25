@@ -53,6 +53,14 @@ function loadFrames(): Promise<FrameData> {
   return framesPromise;
 }
 
+/** El archivo pesa varios megas: se pide cuando el navegador queda libre, sin competir con la portada. */
+function whenIdle(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(() => resolve(), { timeout: 2000 });
+    else window.setTimeout(resolve, 200);
+  });
+}
+
 function frameAt({ text, offsets }: FrameData, i: number): string {
   const start = offsets[i];
   const end = i + 1 < offsets.length ? offsets[i + 1] - 1 : text.length;
@@ -85,6 +93,8 @@ export function MrnaAsciiAnimation({
   const [status, setStatus] = useState<'idle' | 'loading' | 'error' | 'saveData'>('idle');
   const containerRef = useRef<HTMLDivElement>(null);
   const preRef = useRef<HTMLPreElement>(null);
+  /** Fotograma en pantalla; -1 hasta escribir el primero. Pausar y reanudar continúa desde aquí. */
+  const indexRef = useRef(-1);
 
   // Visible en pantalla (con margen): dispara la descarga y decide si animar.
   useEffect(() => {
@@ -98,29 +108,22 @@ export function MrnaAsciiAnimation({
   const loadStartedRef = useRef(false);
   useEffect(() => {
     if (!visible || frames || loadStartedRef.current) return;
-    if (prefersSavingData()) {
-      setStatus('saveData');
-      return;
-    }
     loadStartedRef.current = true;
-    let cancelled = false;
-    setStatus('loading');
-    loadFrames()
-      .then((f) => {
-        if (cancelled) return;
-        (window as unknown as { __setFramesCalled?: number }).__setFramesCalled =
-          ((window as unknown as { __setFramesCalled?: number }).__setFramesCalled ?? 0) + 1;
-        setFrames(f);
+    // Sin cancelar al salir de pantalla: la descarga termina y queda lista para el regreso.
+    whenIdle()
+      .then(async () => {
+        if (prefersSavingData()) {
+          setStatus('saveData');
+          return;
+        }
+        setStatus('loading');
+        setFrames(await loadFrames());
         setStatus('idle');
       })
       .catch(() => {
-        if (cancelled) return;
         loadStartedRef.current = false; // permite reintentar si vuelve a entrar en pantalla
         setStatus('error');
       });
-    return () => {
-      cancelled = true;
-    };
   }, [visible, frames]);
 
   // Escribe el primer fotograma, mide el tamaño y arranca la animación — las tres cosas en
@@ -137,7 +140,11 @@ export function MrnaAsciiAnimation({
     const container = containerRef.current;
     if (!frames || !pre || !container) return;
 
-    if (!pre.textContent) pre.textContent = frameAt(frames, 0);
+    if (indexRef.current < 0) {
+      // Si arranca detenida (movimiento reducido) muestra un fotograma con dibujo, no el fundido en negro.
+      indexRef.current = isPaused ? Math.floor(frames.offsets.length / 3) : 0;
+      pre.textContent = frameAt(frames, indexRef.current);
+    }
 
     // Escala tipo "contain": el arte se ve completo y centrado en ambos ejes. Calcula un
     // font-size final y lo aplica directo (nada de `transform: scale()`): escalar texto ya
@@ -172,19 +179,18 @@ export function MrnaAsciiAnimation({
     resizeObserver.observe(container);
 
     // Reproducción: escribe el texto directamente, sin pasar por el estado de React.
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // El movimiento reducido lo decide quien la usa, a través de isPaused.
     let raf = 0;
-    if (!isPaused && visible && !reduceMotion) {
+    if (!isPaused && visible) {
       const frameCount = frames.offsets.length;
       let last = 0;
-      let index = 0;
       const step = 1000 / FPS;
       const tick = (time: number) => {
         if (!last) last = time;
         const delta = time - last;
         if (delta >= step) {
-          index = (index + 1) % frameCount;
-          pre.textContent = frameAt(frames, index);
+          indexRef.current = (indexRef.current + 1) % frameCount;
+          pre.textContent = frameAt(frames, indexRef.current);
           last = time - (delta % step);
         }
         raf = requestAnimationFrame(tick);
