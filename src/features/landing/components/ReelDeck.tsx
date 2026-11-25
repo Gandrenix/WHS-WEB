@@ -32,7 +32,7 @@ export function ReelDeck({ playing }: { playing: boolean }) {
       <svg className="reel-tape" viewBox="0 0 840 560" aria-hidden="true">
         <path d="M215 337 C260 352 330 355 392 346 M430 347 C448 344 464 339 478 334 M563 317 C576 320 586 315 595 308 M614 295 C640 282 664 268 678 251" />
       </svg>
-      <span className="stage-caption">Fig. 03 · Diseño sonoro</span>
+      <span className="stage-caption">Diseño sonoro</span>
     </div>
   );
 }

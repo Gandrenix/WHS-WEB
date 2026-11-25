@@ -1,6 +1,7 @@
 import { EstratoScenery } from '@/shared/ui/EstratoScenery';
 import { SpecimenObservatory } from './SpecimenObservatory';
-import { ExcavationLog } from './ExcavationLog';
+import { WorksShelf } from './WorksShelf';
+import { HEALTH_WORKS } from '../data/obras';
 import type { SpecimenCard } from '@/entities/specimen-card';
 import { SectionStrataBackdrop } from '@/shared/ui/SectionStrataBackdrop';
 
@@ -39,7 +40,13 @@ export function StrataOneSection({ specimenCards }: StrataOneSectionProps) {
 
         <SpecimenObservatory cards={specimenCards} />
 
-        <ExcavationLog />
+        <WorksShelf
+          id="health-works"
+          title="Salud y datos"
+          note="Lo publicado, lo que está en producción y lo que viene."
+          works={HEALTH_WORKS}
+          tone="green"
+        />
       </div>
     </section>
   );

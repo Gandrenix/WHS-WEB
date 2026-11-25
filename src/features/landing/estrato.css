@@ -132,7 +132,6 @@
 .optical-view video { width: 100%; height: auto; aspect-ratio: 776 / 512; display: block; }
 .lens-action,.stage-switch { padding: .7rem 1.1rem; border: 1px solid #d1bddf; border-radius: 3px; font-family: var(--font-mono); font-size: .85rem; font-weight: 650; cursor: pointer; }
 .lens-action { margin: .5rem 0 1rem; color: var(--color-negro-tierra); background: var(--color-hueso); }
-.atelier-folios > div { border-top: 4px solid #d2bedb; box-shadow: 3px 4px #544461, 6px 7px #32283a; }
 .shadow-stage { isolation: isolate; }
 .stage-scenery { position: absolute; inset: 0; pointer-events: none; transition: opacity .6s; }
 .veil-playbill { border: 1px solid #a98b8d; background: #1b1420; box-shadow: 0 12px 26px #0c0918aa; }
@@ -184,7 +183,6 @@
 .observatory-heading { min-height: clamp(170px, 17vw, 280px); }
 .observatory-heading h2 { max-width: 17ch; text-wrap: balance; }
 .observatory-heading p { max-width: 52ch; }
-.atelier-folios > div { border-radius: 1px 15px 1px 1px; }
 @media (max-width: 740px) {
   .observatory-heading { padding-top: 48px; }
   .observatory-ceiling { opacity: .55; }
@@ -206,9 +204,6 @@
 .atlas-scenery { clip-path: polygon(0 0, 18% 13px, 42% 27px, 64% 18px, 83% 5px, 100% 0, 100% 100%, 0 100%); }
 .atelier-lightbox { margin: auto; width: min(90vw, 940px); background: #231b2c; color: var(--color-hueso); border: 1px solid #a393ac; }
 .atelier-lightbox::backdrop { background: #100b18d9; }
-.atelier-folios > div:nth-child(-n+2) { background: var(--color-hueso); }
-.atelier-folios > div:nth-child(-n+2) > div:last-child :is(h3,p) { color: var(--color-negro-tierra); }
-.atelier-folios > div:nth-child(-n+2) > div:last-child > div { color: #653980; }
 .atlas-contact { padding: clamp(1rem, 2vw, 1.6rem); background: #faf3e6; border: 1px solid #c3b4c6; box-shadow: 4px 4px #d5c6d9; }
 .atlas-contact p { overflow-wrap: anywhere; }
 
@@ -243,90 +238,6 @@
 }
 @keyframes phone-ring { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-4deg); } 40% { transform: rotate(3.5deg); } 60% { transform: rotate(-2.5deg); } 80% { transform: rotate(1.5deg); } }
 
-/* Strata I: el pipeline es una ficha en papel verde agar metida bajo el observatorio;
-   asoma su pestaña y al tirar de ella se despliega en vertical. */
-.excavation-log {
-  --agar: #e2ead4; --log-ink: #1f2619; --log-accent: #3d6b2a; --log-serial: #4f6b3f; --log-rule: #a6b596;
-  position: relative; z-index: 1; width: min(100%, 44rem); margin: -.55rem auto 4rem; color: var(--log-ink);
-  background-color: var(--agar);
-  background-image: linear-gradient(#1f26191a 1px, transparent 1px), linear-gradient(90deg, #1f26191a 1px, transparent 1px);
-  background-size: 22px 22px; border: 1px solid var(--log-ink); border-top: 0; border-radius: 0 0 .7rem .7rem;
-  box-shadow: 5px 7px 0 #0b0812; transition: transform .25s ease;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .excavation-log:not([data-open]):hover { transform: translateY(5px); }
-}
-.excavation-tab {
-  display: grid; grid-template-columns: 1fr auto; grid-template-areas: "copy stamp" "pull pull"; gap: .5rem 1rem;
-  width: 100%; padding: 1.5rem clamp(1rem, 3vw, 1.75rem) .85rem; text-align: left; cursor: pointer; color: inherit;
-}
-.excavation-tab:focus-visible { outline: 3px solid var(--color-purpura-glow); outline-offset: -3px; }
-.excavation-tab-copy { grid-area: copy; display: flex; flex-direction: column; }
-.excavation-serial { font: .7rem/1.4 var(--font-mono); letter-spacing: .13em; text-transform: uppercase; color: var(--log-serial); }
-.excavation-title { margin-top: .3rem; font-family: var(--font-fraunces); font-weight: 400; font-size: clamp(1.45rem, 2.6vw, 2.1rem); line-height: 1.08; letter-spacing: -.03em; }
-.excavation-stamp {
-  grid-area: stamp; align-self: center; display: inline-flex; flex-direction: column; align-items: center; padding: .35rem .75rem .3rem;
-  color: var(--log-accent); border: 3px double currentColor; transform: rotate(-4deg); mix-blend-mode: multiply;
-  font: 700 .78rem/1.2 var(--font-mono); letter-spacing: .16em; text-transform: uppercase;
-}
-.excavation-stamp small { font-size: .56rem; font-weight: 600; letter-spacing: .2em; opacity: .8; }
-.excavation-pull {
-  grid-area: pull; padding-top: .55rem; border-top: 1px dashed var(--log-rule); text-align: center;
-  font: 700 .7rem var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--log-accent);
-}
-
-.excavation-sheet { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .55s cubic-bezier(.22, .8, .28, 1); }
-.excavation-log[data-open] .excavation-sheet { grid-template-rows: 1fr; }
-.excavation-sheet > div { overflow: hidden; min-height: 0; }
-
-.excavation-column { list-style: none; margin: .25rem clamp(1rem, 3vw, 1.75rem) 0; padding: 0; }
-.excavation-layer, .excavation-sample > div { display: grid; grid-template-columns: 5.4rem 3rem 1fr; }
-.excavation-layer { align-items: stretch; width: 100%; min-height: 3.2rem; text-align: left; cursor: pointer; color: inherit; border-bottom: 1px dashed var(--log-rule); transition: background-color .2s; }
-.excavation-layer:hover { background-color: #1f26190d; }
-.excavation-layer:focus-visible { outline: 3px solid var(--color-purpura-glow); outline-offset: -3px; }
-.excavation-cota { align-self: center; padding-right: .6rem; font: .72rem var(--font-mono); font-variant-numeric: tabular-nums; color: #4b5843; text-align: right; }
-.excavation-band { border-inline: 1.5px solid var(--log-ink); }
-.excavation-column li:first-child .excavation-layer .excavation-band { border-top: 1.5px solid var(--log-ink); }
-.excavation-column li:last-child:not([data-active]) .excavation-layer .excavation-band,
-.excavation-column li:last-child .excavation-sample .excavation-band { border-bottom: 1.5px solid var(--log-ink); }
-.excavation-name { align-self: center; padding-left: .85rem; font-family: var(--font-fraunces); font-size: 1.05rem; line-height: 1.2; }
-.excavation-index { margin-right: .3rem; font: .68rem var(--font-mono); color: var(--log-serial); }
-.excavation-column li[data-active] .excavation-layer { background-color: #3d6b2a17; border-bottom-color: transparent; }
-.excavation-column li[data-active] .excavation-cota { color: var(--log-ink); font-weight: 700; }
-.excavation-column li[data-active] .excavation-name { color: var(--log-accent); font-weight: 600; }
-
-.excavation-sample { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
-.excavation-column li[data-active] .excavation-sample { grid-template-rows: 1fr; background-color: #3d6b2a17; border-bottom: 1px dashed var(--log-rule); }
-.excavation-sample > div { overflow: hidden; min-height: 0; }
-.excavation-sample-body { padding: .1rem .5rem 1rem .85rem; }
-.excavation-note { line-height: 1.55; color: #343c2e; }
-.excavation-sample dl { display: grid; gap: .4rem; margin-top: .75rem; }
-.excavation-sample dl div { display: grid; grid-template-columns: 3.4rem 1fr; gap: .6rem; align-items: baseline; }
-.excavation-sample dt { font: 700 .66rem var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--log-serial); }
-.excavation-sample dd { margin: 0; font-size: .93rem; }
-
-:is(.excavation-column li[data-layer="0"] .excavation-band, .excavation-core [data-layer="0"]) { background: radial-gradient(#20192c66 1px, transparent 1.4px) 0 0 / 7px 7px, #efe6dc; }
-:is(.excavation-column li[data-layer="1"] .excavation-band, .excavation-core [data-layer="1"]) { background: repeating-linear-gradient(0deg, transparent 0 5px, #20192c40 5px 6px), #dacbe0; }
-:is(.excavation-column li[data-layer="2"] .excavation-band, .excavation-core [data-layer="2"]) { background: repeating-linear-gradient(45deg, transparent 0 5px, #20192c40 5px 6px), #bca8ca; }
-:is(.excavation-column li[data-layer="3"] .excavation-band, .excavation-core [data-layer="3"]) { background: repeating-linear-gradient(45deg, transparent 0 5px, #ffffff4d 5px 6px), repeating-linear-gradient(-45deg, transparent 0 5px, #ffffff4d 5px 6px), #8e7aa6; }
-:is(.excavation-column li[data-layer="4"] .excavation-band, .excavation-core [data-layer="4"]) { background: repeating-linear-gradient(90deg, transparent 0 6px, #ffffff38 6px 7px), #5b4b70; }
-:is(.excavation-column li[data-layer="5"] .excavation-band, .excavation-core [data-layer="5"]) { background: radial-gradient(#ffffff5c 1px, transparent 1.4px) 0 0 / 6px 6px, #2c2238; }
-
-.excavation-foot { margin: 1.1rem clamp(1rem, 3vw, 1.75rem) 1.5rem; }
-.excavation-core { display: grid; grid-template-columns: repeat(6, 1fr); height: 1rem; border: 1.5px solid var(--log-ink); }
-.excavation-core span { opacity: .22; transition: opacity .3s; }
-.excavation-core span + span { border-left: 1px solid var(--log-ink); }
-.excavation-core [data-reached] { opacity: 1; }
-.excavation-foot p { margin-top: .55rem; font: .7rem/1.5 var(--font-mono); color: #4b5843; }
-@media (max-width: 540px) {
-  .excavation-tab { grid-template-areas: "copy" "stamp" "pull"; grid-template-columns: 1fr; }
-  .excavation-stamp { justify-self: start; transform: rotate(-3deg); }
-  .excavation-layer, .excavation-sample > div { grid-template-columns: 4.3rem 2.3rem 1fr; }
-  .excavation-name { font-size: .95rem; padding-left: .6rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .excavation-log, .excavation-sheet, .excavation-sample, .excavation-layer, .excavation-core span { transition: none; }
-}
 
 /* Resurfaced: índice de cotas con guías de puntos. */
 .descent-map ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }

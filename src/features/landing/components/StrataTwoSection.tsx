@@ -1,28 +1,18 @@
 'use client';
-// Client: elige el taller visible en pantallas estrechas y refleja el reproductor común.
+// Client: refleja el reproductor de audio común a toda la web.
 
 import { useEffect, useRef, useState } from 'react';
-import { OutpostPlate } from './OutpostPlate';
-import { EchoesDoor } from './EchoesDoor';
+import { WorksShelf } from './WorksShelf';
+import { APP_WORKS, GAME_WORKS } from '../data/obras';
 import { ReelDeck } from './ReelDeck';
 import '../talleres.css';
-import { Palette, Gamepad2, Volume2, VolumeX, Play, Pause } from 'lucide-react';
+import { Volume2, VolumeX, Play, Pause } from 'lucide-react';
 import { SectionStrataBackdrop } from '@/shared/ui/SectionStrataBackdrop';
 import { useAudioPlayer } from '@/shared/ui/AudioPlayerProvider';
 import { useAudioBars } from '@/shared/hooks/useAudioBars';
 
 /** Cuántas barras dibuja el visualizador de esta tarjeta (el header usa solo 3, acá hay más espacio). */
 const BAR_COUNT = 18;
-
-const WORKSHOPS = [
-  { id: 'outpost', label: 'Outpost', Icon: Palette },
-  { id: 'echoes', label: 'Echoes', Icon: Gamepad2 },
-  { id: 'ambient', label: 'Ambient', Icon: Volume2 },
-] as const;
-
-type WorkshopId = (typeof WORKSHOPS)[number]['id'];
-
-const CARD = 'workshop-card group bg-[#0F0C17] border-2 border-white/15 hover:border-[#C084FC] flex flex-col transition-colors';
 
 function formatDuration(seconds: number | null): string {
   if (seconds === null || !Number.isFinite(seconds)) return '--:--';
@@ -37,7 +27,6 @@ export function StrataTwoSection() {
   // tocar play acá también lo refleja allá, y viceversa — nunca hay dos canciones sonando
   // a la vez por accidente.
   const { songs, currentIndex, isPlaying, isMuted, duration, toggle, toggleMute, selectTrack } = useAudioPlayer();
-  const [workshop, setWorkshop] = useState<WorkshopId>('outpost');
   const soundRef = useRef<HTMLDivElement>(null);
   const [soundInView, setSoundInView] = useState(false);
   useEffect(() => {
@@ -48,7 +37,6 @@ export function StrataTwoSection() {
     return () => observer.disconnect();
   }, []);
   useAudioBars(BAR_COUNT, barRefs, soundInView);
-  const cardState = (id: WorkshopId) => ({ 'data-workshop': id, 'data-active': workshop === id || undefined });
 
   return (
     <section
@@ -71,76 +59,41 @@ export function StrataTwoSection() {
             Ingeniería Creativa
           </h2>
           <p className="font-sans text-base text-[#F2EDE4]/80 max-w-3xl leading-relaxed">
-            Diseño de entornos 3D, desarrollo de videojuegos interactivos y composición sonora inmersiva. <br />
+            Videojuegos, mundos en 3D, aplicaciones y sonido hechos en el taller. <br />
             <span className="text-[#C084FC] font-mono font-bold">{"// taller. iteración. expresión."}</span>
           </p>
         </div>
 
-        <div className="workshop-tabs" role="group" aria-label="Elegir taller">
-          {WORKSHOPS.map(({ id, label, Icon }) => (
-            <button key={id} type="button" aria-pressed={workshop === id} onClick={() => setWorkshop(id)}>
-              <Icon size={17} aria-hidden="true" />
-              {label}
-            </button>
-          ))}
-        </div>
-        {isPlaying && workshop !== 'ambient' && (
-          <button type="button" className="workshop-playing" onClick={toggle}>
-            <Pause size={13} fill="currentColor" aria-hidden="true" />
-            <span>Sonando: {songs[currentIndex]?.title}</span>
-            Pausar
-          </button>
-        )}
+        <WorksShelf
+          id="game-works"
+          title="Juegos y mundos"
+          note="Una visual novel publicada y los mundos que se están construyendo."
+          works={GAME_WORKS}
+          layout="wide"
+        />
+        <WorksShelf
+          id="app-works"
+          title="Apps y clientes"
+          note="Herramientas propias y trabajo para otros."
+          works={APP_WORKS}
+        />
 
-        {/* 3 Columns Grid: Blender 3D, Gameplay, Sound Design */}
-        <div className="atelier-folios fade-up grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
-          {/* Column 1: Blender Works */}
-          <div className={CARD} {...cardState('outpost')}>
-            <OutpostPlate>
-              <div className="flex justify-between items-center font-mono text-xs text-[#C084FC] font-bold mb-4">
-                <span>BLENDER / 3D ART</span>
-                <Palette size={18} strokeWidth={2.25} />
-              </div>
-              <h3 className="font-bricolage text-2xl font-bold mb-3 text-white">
-                Subterranean Outpost
-              </h3>
-              <p className="font-sans text-sm text-[#F2EDE4]/80 leading-relaxed">
-                Modelado de entornos detallados, mapas de texturas PBR e iluminación atmosférica.
-              </p>
-            </OutpostPlate>
-          </div>
-
-          {/* Column 2: Gameplay Prototypes */}
-          <div className={CARD} {...cardState('echoes')}>
-            <EchoesDoor>
-              <div className="flex justify-between items-center font-mono text-xs text-[#C084FC] font-bold mb-4">
-                <span>UNITY / ROBLOX GAMEPLAY</span>
-                <Gamepad2 size={18} strokeWidth={2.25} />
-              </div>
-              <h3 className="font-bricolage text-2xl font-bold mb-3 text-white">
-                Echoes Beneath
-              </h3>
-              <p className="font-sans text-sm text-[#F2EDE4]/80 leading-relaxed">
-                Desarrollo de prototipos interactivos con mecánicas de exploración y sistemas narrativos.
-              </p>
-            </EchoesDoor>
-          </div>
-
-          {/* Column 3: Integrated Ambient Audio Player */}
-          <div ref={soundRef} className={CARD} {...cardState('ambient')}>
-            <div className="border-b-2 border-white/15">
+        <div className="sound-desk fade-up mb-12">
+          {/* Reproductor integrado */}
+          <div ref={soundRef} className="sound-card">
+            <div className="sound-reel">
               <ReelDeck playing={isPlaying} />
             </div>
             <div className="p-6 md:p-8">
               <div className="flex justify-between items-center font-mono text-xs text-[#C084FC] font-bold mb-4">
-                <span>SOUND DESIGN</span>
+                <span>DISEÑO SONORO</span>
                 <Volume2 size={18} strokeWidth={2.25} />
               </div>
               <h3 className="font-bricolage text-2xl font-bold mb-3 text-white">
-                Dark Ambient Collection
+                Banda sonora del estudio
               </h3>
               <p className="font-sans text-sm text-[#F2EDE4]/80 leading-relaxed mb-4">
-                Diseño de sonido ambiental con reverberación espacial y paisajes sonoros inmersivos.
+                Lo que suena mientras el taller trabaja.
               </p>
 
               {/* Audio Player Box — mismo reproductor que el botón del header, ver arriba */}

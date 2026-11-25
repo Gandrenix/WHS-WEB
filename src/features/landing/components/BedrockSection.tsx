@@ -5,6 +5,7 @@ import { EstratoScenery } from '@/shared/ui/EstratoScenery';
 import { usePauseWhenOffscreen } from '@/shared/hooks/usePauseWhenOffscreen';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Image from 'next/image';
+import { StoryShelf } from './StoryShelf';
 import '../velo.css';
 
 /** `light` y `point` van en % de la ilustración: dónde alumbra la linterna y dónde está el botón. */
@@ -129,7 +130,7 @@ export function BedrockSection() {
       <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#0D0A08] to-transparent pointer-events-none" />
 
       {/* Content Area */}
-      <div className="max-w-6xl mx-auto px-6 md:px-12 relative z-10">
+      <div className="w-full max-w-6xl mx-auto px-6 md:px-12 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Header */}
           <div className="lg:col-span-4 space-y-4">
@@ -200,6 +201,7 @@ export function BedrockSection() {
             </div>
           </div>
         </div>
+        <StoryShelf />
       </div>
     </section>
   );
