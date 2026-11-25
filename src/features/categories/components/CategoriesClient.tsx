@@ -4,6 +4,7 @@
 import './archive.css';
 import './games-stage.css';
 import { useEffect, useSyncExternalStore } from 'react';
+import Image from 'next/image';
 import { ProjectCard, type Project } from '@/entities/project';
 import { EstratoScenery } from '@/shared/ui/EstratoScenery';
 
@@ -24,6 +25,14 @@ const CATEGORIES = [
   { id: 'visual-novel', label: 'Visual Novels', title: 'Visual novels y narrativa inmersiva', matches: (cat: string) => cat === 'visual-novel' },
   { id: 'games', label: 'Games', title: 'Games', matches: (cat: string) => cat === 'games' },
 ] as const;
+
+/** Una variante de la mascota acompaña cada categoría que todavía no tiene obras. */
+const EMPTY_ART: Record<string, { src: string; width: number; height: number }> = {
+  apps: { src: '/images/mascot/vacio-apps.webp', width: 360, height: 358 },
+  animaciones: { src: '/images/mascot/vacio-animaciones.webp', width: 420, height: 317 },
+  'visual-novel': { src: '/images/mascot/vacio-visual-novel.webp', width: 332, height: 360 },
+  games: { src: '/images/mascot/vacio-games.webp', width: 142, height: 320 },
+};
 
 const FILTER_IDS: readonly string[] = CATEGORIES.map((c) => c.id);
 
@@ -84,6 +93,7 @@ export function CategoriesClient({ initialProjects }: CategoriesClientProps) {
         <div className="archive-wrap">
           {nothingToShow ? (
             <section id={active?.id} className="archive-empty">
+              <div>
               <p className="archive-serial">{active ? active.label : 'Catálogo'}</p>
               <h2>{active ? `Aún no hay obras en ${active.label}` : 'Aún no hay obras publicadas'}</h2>
               <p>
@@ -92,6 +102,11 @@ export function CategoriesClient({ initialProjects }: CategoriesClientProps) {
                   : 'El archivo se está preparando. Vuelve pronto.'}
               </p>
               {active && <a href="#catalogo" className="archive-button">Ver todas las obras</a>}
+              </div>
+              {active && (
+                <Image key={active.id} {...EMPTY_ART[active.id]} alt="" sizes="(min-width: 700px) 280px, 60vw"
+                  className={`archive-empty-art archive-empty-art-${active.id}`} />
+              )}
             </section>
           ) : (
             visible.map((shelf) => {

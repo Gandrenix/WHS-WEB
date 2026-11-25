@@ -8,6 +8,7 @@
 import { useRef } from 'react';
 import { DriftingClouds, type Cloud } from '@/shared/ui/DriftingClouds';
 import { FlowPulse } from '@/shared/ui/FlowPulse';
+import { NimbusFlight } from '@/shared/ui/mascot/NimbusFlight';
 import { wavePath } from '@/shared/lib/wave';
 import { usePauseWhenOffscreen } from '@/shared/hooks/usePauseWhenOffscreen';
 
@@ -79,6 +80,7 @@ export function ResurfaceSky() {
       </div>
 
       <DriftingClouds clouds={CLOUDS} />
+      <NimbusFlight />
     </div>
   );
 }

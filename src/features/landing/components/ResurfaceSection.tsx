@@ -6,6 +6,7 @@ import Link from 'next/link';
 import studioMark from '@/shared/assets/whs-marca.webp';
 import { VisitorLocalTime } from '@/shared';
 import type { FooterSocialLink } from '@/entities/footer-social-link';
+import { SaiyanMascot } from '@/shared/ui/mascot/SaiyanMascot';
 import { ResurfaceSky } from './ResurfaceSky';
 
 export interface ResurfaceSectionProps {
@@ -57,18 +58,18 @@ export function ResurfaceSection({ contactButton, socialLinks, recentDig }: Resu
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-center pb-12 border-b border-[#3A3532]/20">
           {/* Column 1: Lab Coat Mascot & Tagline */}
           <div className="md:col-span-6 lg:col-span-3 flex flex-col items-start gap-4">
-            <div className="flex items-center gap-3 font-mono text-xs text-[#8B2FE0] font-bold">
+            <div className="relative z-10 flex items-center gap-3 font-mono text-xs text-[#8B2FE0] font-bold">
               <span className="px-2 py-0.5 bg-[#8B2FE0] text-white rounded">04</span>
               <span className="uppercase tracking-widest text-[#0D0A08] font-bold">RESURFACED</span>
             </div>
-            <div className="relative w-36 h-36">
+            <SaiyanMascot>
               <Image
                 src={studioMark}
                 alt="Wiener Hound Studios"
                 fill sizes="144px"
                 className="object-contain"
               />
-            </div>
+            </SaiyanMascot>
             <p className="font-fraunces italic text-xl font-semibold text-[#0D0A08]">
               &ldquo;Siempre volvemos a la luz.&rdquo;
             </p>

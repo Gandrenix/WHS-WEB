@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { DarkGradientBg, RollingCube404 } from '@/shared';
 import { Home, Layers } from 'lucide-react';
@@ -20,8 +21,12 @@ export default function NotFoundPage() {
           </div>
 
           {/* 3D Rolling Cube & Stamp Rail Animation - Full Width */}
-          <div className="w-full my-2">
+          <div className="relative w-full my-2">
             <RollingCube404 />
+            {/* La linterna apunta hacia el cubo desde el rincón libre del riel */}
+            <Image src="/images/mascot/fuera-del-mapa.webp" alt="La mascota explorando fuera del mapa con una linterna"
+              width={382} height={440} sizes="(min-width: 640px) 200px, 112px"
+              className="pointer-events-none absolute bottom-0 left-[4%] z-10 w-28 h-auto drop-shadow-2xl sm:left-[16%] sm:w-48" />
           </div>
 
           {/* Informative Messages */}
