@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from '@/shared/lib/supabase/server';
+import { siteConfig } from '@/shared/config/site';
 import { ContactSchema } from '../schemas/contact.schema';
 
 export interface ContactActionResponse {
@@ -8,7 +9,7 @@ export interface ContactActionResponse {
   success?: boolean;
 }
 
-const NOTIFICATION_EMAIL = process.env.CONTACT_NOTIFICATION_EMAIL || 'wienerhoundstudios@gmail.com';
+const NOTIFICATION_EMAIL = process.env.CONTACT_NOTIFICATION_EMAIL || siteConfig.contact.email;
 
 export async function sendContactMessageAction(
   prevState: ContactActionResponse,
@@ -43,12 +44,12 @@ export async function sendContactMessageAction(
   // 1. Guardar el mensaje en Supabase primero: así, aunque el correo falle
   // (API key mal puesta, límite de Resend, lo que sea), el mensaje no se
   // pierde y queda visible para revisión manual en el admin.
+  // El id se genera aquí: el visitante puede escribir un mensaje, pero no leerlo de vuelta.
   const supabase = await createClient();
-  const { data: insertedRow, error: dbError } = await supabase
+  const messageId = crypto.randomUUID();
+  const { error: dbError } = await supabase
     .from('contact_messages')
-    .insert({ name, email, message })
-    .select('id')
-    .single();
+    .insert({ id: messageId, name, email, message });
 
   if (dbError) {
     return { error: `Error al guardar tu mensaje: ${dbError.message}` };
@@ -86,8 +87,8 @@ export async function sendContactMessageAction(
     }
   }
 
-  if (insertedRow && emailSent) {
-    await supabase.from('contact_messages').update({ email_sent: true }).eq('id', insertedRow.id);
+  if (emailSent) {
+    await supabase.rpc('mark_contact_email_sent', { message_id: messageId });
   }
 
   return { success: true };

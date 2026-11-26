@@ -418,6 +418,10 @@ export interface Database {
         Args: Record<string, never>;
         Returns: boolean;
       };
+      mark_contact_email_sent: {
+        Args: { message_id: string };
+        Returns: void;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
