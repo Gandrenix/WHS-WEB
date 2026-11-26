@@ -158,11 +158,11 @@ export function MarkdownToolbar({
         {/* Decisión CYOA */}
         <button
           type="button"
-          onClick={() => onInsert('\n- [ ] [Avanzar en silencio por las sombras](#opcion-sigilo)\n- [ ] [Desenvainar la espada y encarar](#opcion-combate)\n\n')}
-          className="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white border border-white/20 flex items-center gap-1 transition-all cursor-pointer font-bold"
-          title="Insertar Botón CYOA"
+          onClick={() => onInsert('\n## Título del capítulo\n\n')}
+          className="px-2 py-1.5 rounded-lg border border-white/15 text-[#7ED957] font-bold hover:bg-white/10 cursor-pointer"
+          title="Insertar capítulo"
         >
-          <span>🔘 CYOA</span>
+          ## Capítulo
         </button>
       </div>
 

@@ -1,24 +1,16 @@
 'use client';
 
-// Client component for interactive reading, audio triggers, chapters and dynamic fonts
-import { useEffect, useRef, useState, type ComponentType } from 'react';
-import {
-  Volume2,
-  VolumeX,
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  List,
-  ChevronDown,
-  X,
-  Layers
-} from 'lucide-react';
-import { parseStoryChapters, parseInlineStyles } from './MarkdownParser';
-import { StoryCallout } from './StoryCallout';
-import { StoryDialogue } from './StoryDialogue';
-import { DropCapTilt } from './DropCapTilt';
-import { Breadcrumb } from '@/shared/ui/Breadcrumb';
-import Image from 'next/image';
+// Client component: lectura por tramos, índice, ajustes, posición guardada y música de fondo.
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties } from 'react';
+import { ChevronLeft, ChevronRight, List, Type, Volume2, VolumeX, X } from 'lucide-react';
+import { Literata } from 'next/font/google';
+import { chapterBody, outlineStory, parseYamlFrontmatter } from '@/shared/lib/story/outline';
+import { countWords, readingMinutes, splitIntoSections } from '@/shared/lib/story/reading';
+import { StoryMarkdown } from './StoryMarkdown';
+import { SIZES, useReadingPrefs, type ReadingPrefs } from './useReadingPrefs';
+import './reader.css';
+
+const literata = Literata({ subsets: ['latin', 'latin-ext', 'cyrillic'], style: ['normal', 'italic'], variable: '--font-literata' });
 
 export type ReadingStatus = 'reading' | 'completed';
 
@@ -44,6 +36,10 @@ export interface CommentsSectionShape {
 export interface MarkdownReaderProps {
   content: string;
   title?: string;
+  /** Imagen de la obra: da color al arranque de cada capítulo. */
+  cover?: string | null;
+  /** Vista previa del editor: sin posición guardada, atajos ni progreso. */
+  preview?: boolean;
   /** Id del proyecto, solo necesario si se quiere habilitar "guardar capítulo" */
   projectId?: string;
   /** Capítulo inicial (1-based) para abrir directo desde un enlace guardado, ej. ?chapter=3 */
@@ -60,9 +56,33 @@ export interface MarkdownReaderProps {
   currentUserId?: string | null;
 }
 
+interface Position { chapter: number; section: number; depth: number }
+
+const THEMES: Array<{ id: ReadingPrefs['theme']; label: string }> = [
+  { id: 'noche', label: 'Noche' },
+  { id: 'sepia', label: 'Sepia' },
+  { id: 'papel', label: 'Papel' },
+];
+
+function readingTime(words: number) {
+  const minutes = readingMinutes(words);
+  return minutes < 90 ? `${minutes} min` : `${Math.round(minutes / 60)} h`;
+}
+
+function loadPosition(key: string): Position | null {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(key) ?? 'null') as Position | null;
+    return saved && (saved.chapter > 0 || saved.section > 0 || saved.depth > 0.08) ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
 export function MarkdownReader({
   content,
   title,
+  cover,
+  preview = false,
   projectId,
   initialChapterNumber,
   BookmarkButton,
@@ -71,408 +91,335 @@ export function MarkdownReader({
   CommentsSection,
   currentUserId,
 }: MarkdownReaderProps) {
-  const { frontmatter, chapters } = parseStoryChapters(content);
-  const [activeChapterIndex, setActiveChapterIndex] = useState(() => {
-    if (!initialChapterNumber) return 0;
-    const index = initialChapterNumber - 1;
-    return index >= 0 && index < chapters.length ? index : 0;
-  });
-  const [showChapterDrawer, setShowChapterDrawer] = useState(false);
-  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  // En la vista previa se escribe en vivo: el texto se interpreta sin frenar el teclado.
+  const source = useDeferredValue(content);
+  const outline = useMemo(() => outlineStory(source), [source]);
+  const { frontmatter } = useMemo(() => parseYamlFrontmatter(source), [source]);
+  const { chapters } = outline;
+  const words = useMemo(() => chapters.map((c) => countWords(chapterBody(outline, c.index))), [outline, chapters]);
+  const totalWords = words.reduce((sum, n) => sum + n, 0);
+
+  // Sin un enlace a un capítulo concreto, la obra abre en el primero que tiene texto.
+  const opening = Math.max(0, words.findIndex((n) => n > 0));
+  const [position, setPosition] = useState(() => ({
+    chapter: initialChapterNumber && initialChapterNumber <= chapters.length ? initialChapterNumber - 1 : opening,
+    section: 0,
+  }));
+  const chapterIndex = Math.max(0, Math.min(position.chapter, chapters.length - 1));
+  const chapter = chapters[chapterIndex];
+  const sections = useMemo(() => splitIntoSections(chapterBody(outline, chapterIndex)), [outline, chapterIndex]);
+  const sectionIndex = Math.max(0, Math.min(position.section, sections.length - 1));
+  const section = sections[sectionIndex];
+  const isLastChapter = chapterIndex >= chapters.length - 1;
+  const isLast = isLastChapter && sectionIndex === sections.length - 1;
+  const isFirst = chapterIndex === 0 && sectionIndex === 0;
+
+  const [prefs, setPrefs] = useReadingPrefs();
+  const [panel, setPanel] = useState<'index' | 'settings' | null>(null);
+  const [resume, setResume] = useState<Position | null>(null);
+  const [percent, setPercent] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const articleRef = useRef<HTMLElement | null>(null);
+  const pendingDepth = useRef<number | null>(null);
+  // Mientras se ofrece continuar, no se pisa la posición guardada.
+  const holdSaving = useRef(true);
+  const storageKey = `whs-lectura:${projectId ?? title ?? 'obra'}`;
 
-  const currentChapter = chapters[activeChapterIndex] || chapters[0];
-  const prevChapter = activeChapterIndex > 0 ? chapters[activeChapterIndex - 1] : null;
-  const nextChapter = activeChapterIndex < chapters.length - 1 ? chapters[activeChapterIndex + 1] : null;
+  const goTo = useCallback((nextChapter: number, nextSection: number, depth?: number) => {
+    holdSaving.current = false;
+    pendingDepth.current = depth ?? 0;
+    setResume(null);
+    setPanel(null);
+    setPosition({ chapter: nextChapter, section: nextSection });
+  }, []);
 
-  const blocks = currentChapter ? currentChapter.blocks : [];
-  const firstParagraphIndex = blocks.findIndex((b) => b.type === 'paragraph');
+  const step = useCallback((direction: 1 | -1) => {
+    const next = sectionIndex + direction;
+    if (next >= 0 && next < sections.length) return goTo(chapterIndex, next);
+    const other = chapterIndex + direction;
+    if (other < 0 || other >= chapters.length) return;
+    goTo(other, direction === 1 ? 0 : splitIntoSections(chapterBody(outline, other)).length - 1);
+  }, [chapterIndex, sectionIndex, sections.length, chapters.length, outline, goTo]);
 
-  const bgmUrl = frontmatter.bgm;
-  const defaultFontClass =
-    frontmatter.default_font === 'mono'
-      ? 'font-mono'
-      : frontmatter.default_font === 'sans'
-      ? 'font-sans'
-      : 'font-serif';
+  /** Coloca la pantalla al principio del tramo, o donde se había quedado. */
+  useEffect(() => {
+    const depth = pendingDepth.current;
+    if (depth === null || preview) return;
+    pendingDepth.current = null;
+    const frame = requestAnimationFrame(() => {
+      const root = rootRef.current;
+      const text = textRef.current;
+      if (!root || !text) return;
+      const target = depth > 0
+        ? text.getBoundingClientRect().top + window.scrollY + text.offsetHeight * depth - window.innerHeight * 0.4
+        : root.getBoundingClientRect().top + window.scrollY - 60;
+      window.scrollTo({ top: Math.max(0, target), behavior: 'auto' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [chapterIndex, sectionIndex, preview]);
 
   useEffect(() => {
-    if (bgmUrl) {
-      audioRef.current = new Audio(bgmUrl as string);
-      audioRef.current.loop = true;
-      audioRef.current.volume = 0.3;
-    }
+    if (preview) return;
+    // Lectura única del almacenamiento al abrir la obra: no existe durante el render del servidor.
+    const saved = initialChapterNumber ? null : loadPosition(storageKey);
+    holdSaving.current = Boolean(saved);
+    const frame = requestAnimationFrame(() => setResume(saved));
+    return () => cancelAnimationFrame(frame);
+  }, [preview, storageKey, initialChapterNumber]);
 
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
+  /** Progreso según lo recorrido del tramo; la posición se guarda al detenerse. */
+  useEffect(() => {
+    if (preview) return;
+    let frame = 0;
+    let timer = 0;
+    const before = words.slice(0, chapterIndex).reduce((sum, n) => sum + n, 0) +
+      sections.slice(0, sectionIndex).reduce((sum, s) => sum + s.words, 0);
+    const measure = () => {
+      frame = 0;
+      const text = textRef.current;
+      if (!text) return;
+      const box = text.getBoundingClientRect();
+      const depth = Math.min(1, Math.max(0, (window.innerHeight * 0.8 - box.top) / Math.max(1, box.height)));
+      const done = totalWords ? (before + section.words * depth) / totalWords : 0;
+      rootRef.current?.style.setProperty('--progress', String(Math.min(1, done)));
+      setPercent(Math.min(100, Math.round(done * 100)));
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (holdSaving.current) return;
+        try {
+          window.localStorage.setItem(storageKey, JSON.stringify({ chapter: chapterIndex, section: sectionIndex, depth }));
+        } catch {}
+      }, 600);
     };
-  }, [bgmUrl]);
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [preview, storageKey, chapterIndex, sectionIndex, sections, section, words, totalWords]);
 
-  // Reporta el capítulo alcanzado cada vez que cambia; el último capítulo se marca como completado.
   useEffect(() => {
-    if (!onProgressUpdate || chapters.length === 0) return;
-    const isLastChapter = activeChapterIndex === chapters.length - 1;
-    onProgressUpdate(activeChapterIndex + 1, chapters.length, isLastChapter ? 'completed' : 'reading');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeChapterIndex, chapters.length]);
+    if (preview) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') return setPanel(null);
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if ((event.target as HTMLElement).closest('input, textarea, select, pre, [contenteditable="true"]')) return;
+      if (event.key === 'ArrowRight') step(1);
+      if (event.key === 'ArrowLeft') step(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [preview, step]);
+
+  const bgm = typeof frontmatter.bgm === 'string' ? frontmatter.bgm : '';
+  useEffect(() => {
+    if (!bgm || preview) return;
+    const audio = new Audio(bgm);
+    audio.loop = true;
+    audio.volume = 0.3;
+    audioRef.current = audio;
+    return () => {
+      audio.pause();
+      audioRef.current = null;
+      setPlaying(false);
+    };
+  }, [bgm, preview]);
 
   const toggleAudio = () => {
-    if (!audioRef.current) return;
-    if (isPlayingAudio) {
-      audioRef.current.pause();
-      setIsPlayingAudio(false);
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (playing) {
+      audio.pause();
+      setPlaying(false);
     } else {
-      audioRef.current.play().then(() => setIsPlayingAudio(true)).catch(() => {});
+      audio.play().then(() => setPlaying(true)).catch(() => {});
     }
   };
 
-  const scrollToTop = () => {
-    if (articleRef.current) {
-      articleRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
+  // Reporta el capítulo alcanzado; el último tramo del último capítulo marca la obra como completada.
+  useEffect(() => {
+    if (!onProgressUpdate || preview || chapters.length === 0) return;
+    onProgressUpdate(chapterIndex + 1, chapters.length, isLast ? 'completed' : 'reading');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chapterIndex, isLast, chapters.length]);
 
-  const changeChapter = (index: number) => {
-    if (index >= 0 && index < chapters.length) {
-      setActiveChapterIndex(index);
-      setShowChapterDrawer(false);
-      scrollToTop();
-    }
-  };
+  if (!chapter) {
+    return <p className="reader-empty">Esta obra todavía no tiene texto.</p>;
+  }
 
-  const obraTitle = (frontmatter.title as string) || title || 'Obra';
-  const isChaptered = chapters.length > 1;
-  const breadcrumbItems = [
-    { label: 'Inicio', href: '/' },
-    { label: 'Categorías', href: '/categorias' },
-    isChaptered && projectId
-      ? { label: obraTitle, href: `/categorias/${projectId}` }
-      : { label: obraTitle },
-    ...(isChaptered ? [{ label: currentChapter?.title || `Capítulo ${activeChapterIndex + 1}` }] : []),
-  ];
+  const workTitle = String(frontmatter.title || title || '');
+  const heading = chapter.hasHeading ? chapter.title : workTitle || chapter.title;
+  const showOpener = sectionIndex === 0 && (!preview || chapter.hasHeading);
+  const nextLabel = sectionIndex < sections.length - 1
+    ? sections[sectionIndex + 1].title ?? `Tramo ${sectionIndex + 2} de ${sections.length}`
+    : chapters[chapterIndex + 1]?.title;
+  const previousLabel = sectionIndex > 0
+    ? sections[sectionIndex - 1].title ?? `Tramo ${sectionIndex} de ${sections.length}`
+    : chapters[chapterIndex - 1]?.title;
 
   return (
     <article
-      ref={articleRef}
-      className={`relative min-h-screen py-12 px-6 sm:px-12 max-w-4xl mx-auto text-[#F2EDE4] ${defaultFontClass}`}
-      style={{ backgroundColor: (frontmatter.ambient_light as string) || 'transparent' }}
+      ref={rootRef}
+      className={`reader ${literata.variable}`}
+      data-theme={prefs.theme}
+      data-voice={typeof frontmatter.tema === 'string' ? frontmatter.tema : undefined}
+      data-font={prefs.serif ? 'serif' : 'sans'}
+      data-preview={preview || undefined}
+      style={{ '--size': SIZES[prefs.size] ?? 1 } as CSSProperties}
     >
-      {/* Background Audio Control Bar if BGM present */}
-      {bgmUrl && (
-        <div className="fixed bottom-6 right-6 z-50">
-          <button
-            type="button"
-            onClick={toggleAudio}
-            className="p-3.5 bg-[#8B2FE0] hover:bg-[#C084FC] text-white rounded-full shadow-2xl transition-all flex items-center gap-2 border border-white/20 font-mono text-xs cursor-pointer"
-          >
-            {isPlayingAudio ? <Volume2 className="w-5 h-5 animate-pulse" /> : <VolumeX className="w-5 h-5" />}
-            <span className="font-bold uppercase tracking-wider hidden sm:inline">
-              {isPlayingAudio ? 'AUDIO ACTIVO' : 'MÚSICA DE FONDO'}
-            </span>
+      {cover && !preview && <div className="reader-backdrop" aria-hidden="true" style={{ backgroundImage: `url("${cover}")` }} />}
+
+      {!preview && (
+        <div className="reader-bar">
+          <button type="button" aria-expanded={panel === 'index'} onClick={() => setPanel(panel === 'index' ? null : 'index')}>
+            <List size={18} aria-hidden="true" /> <span>Índice</span>
+          </button>
+          <p>
+            <strong>{heading}</strong>
+            <small>{percent}% · {readingTime(totalWords * (1 - percent / 100))} restantes</small>
+          </p>
+          {bgm && (
+            <button type="button" aria-pressed={playing} aria-label="Música de fondo" onClick={toggleAudio}>
+              {playing ? <Volume2 size={18} aria-hidden="true" /> : <VolumeX size={18} aria-hidden="true" />}
+            </button>
+          )}
+          <button type="button" aria-expanded={panel === 'settings'} aria-label="Ajustes de lectura"
+            onClick={() => setPanel(panel === 'settings' ? null : 'settings')}>
+            <Type size={18} aria-hidden="true" />
+          </button>
+          <i className="reader-progress" aria-hidden="true" />
+
+          {panel === 'settings' && (
+            <div className="reader-settings" role="dialog" aria-label="Ajustes de lectura">
+              <div role="group" aria-label="Tema">
+                {THEMES.map((theme) => (
+                  <button key={theme.id} type="button" data-swatch={theme.id} aria-pressed={prefs.theme === theme.id}
+                    onClick={() => setPrefs({ theme: theme.id })}>{theme.label}</button>
+                ))}
+              </div>
+              <div role="group" aria-label="Tamaño de letra">
+                <button type="button" disabled={prefs.size === 0} onClick={() => setPrefs({ size: prefs.size - 1 })}>A−</button>
+                <span>{Math.round((SIZES[prefs.size] ?? 1) * 100)}%</span>
+                <button type="button" disabled={prefs.size === SIZES.length - 1} onClick={() => setPrefs({ size: prefs.size + 1 })}>A+</button>
+              </div>
+              <div role="group" aria-label="Tipo de letra">
+                <button type="button" aria-pressed={prefs.serif} onClick={() => setPrefs({ serif: true })}>Libro</button>
+                <button type="button" aria-pressed={!prefs.serif} onClick={() => setPrefs({ serif: false })}>Sin serifa</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {resume && (
+        <div className="reader-resume" role="status">
+          <span>Te quedaste en <strong>{chapters[resume.chapter]?.title ?? heading}</strong></span>
+          <button type="button" onClick={() => goTo(resume.chapter, resume.section, resume.depth)}>Continuar</button>
+          <button type="button" aria-label="Empezar desde aquí" onClick={() => { holdSaving.current = false; setResume(null); }}>
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
       )}
 
-      {/* Chapter Title / Frontmatter Header */}
-      <header className="text-center mb-12 pb-8 border-b border-white/15">
-        <div className="flex justify-center mb-4">
-          <Breadcrumb items={breadcrumbItems} />
-        </div>
-
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#8B2FE0]/25 text-[#C084FC] font-mono text-[11px] font-bold uppercase tracking-widest mb-4 border border-[#8B2FE0]/40">
-          <BookOpen className="w-3.5 h-3.5" /> LECTURA INMERSIVA ESTRATO
-        </div>
-        
-        {/* Act or Season Badge if Present */}
-        {currentChapter?.actOrSeason && (
-          <div className="text-xs font-mono font-bold uppercase tracking-widest text-[#FFD700] mb-2 flex items-center justify-center gap-1.5">
-            <Layers className="w-3.5 h-3.5" />
-            <span>{currentChapter.actOrSeason}</span>
-          </div>
-        )}
-
-        <h1 className="font-mono text-3xl sm:text-5xl font-black uppercase text-white tracking-tight mb-4 drop-shadow-lg">
-          {frontmatter.title || title || currentChapter.title}
-        </h1>
-
-        {frontmatter.author && (
-          <p className="font-mono text-xs text-[#F2EDE4]/70 font-bold uppercase tracking-wider mb-6">
-            POR {String(frontmatter.author)} {frontmatter.reading_time_minutes ? `&bull; ${frontmatter.reading_time_minutes} MIN DE LECTURA` : ''}
+      {showOpener ? (
+        <header className="reader-opener">
+          {cover && !preview && chapterIndex === opening && (
+            // La portada llega desde el panel, sin medidas conocidas.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="reader-cover" src={cover} alt={`Portada de ${workTitle || heading}`} />
+          )}
+          {chapter.part && <p className="reader-part">{chapter.part}</p>}
+          {chapters.length > 1 && <p className="reader-count">{chapterIndex + 1} <span>de</span> {chapters.length}</p>}
+          <h1>{heading}</h1>
+          <p className="reader-meta">
+            {workTitle && workTitle !== heading ? `${workTitle} · ` : ''}
+            {frontmatter.author ? `${String(frontmatter.author)} · ` : ''}
+            {readingTime(words[chapterIndex])}
           </p>
-        )}
-
-        {/* Chapter Selection Bar */}
-        {chapters.length > 1 && (
-          <div className="mt-6 inline-flex flex-col sm:flex-row items-center gap-3 bg-black/60 p-2 rounded-2xl border border-white/15 shadow-xl">
-            <div className="flex items-center gap-2 px-3 py-1 text-xs font-mono font-bold text-[#C084FC]">
-              <span>SECCIÓN {activeChapterIndex + 1} DE {chapters.length}:</span>
+          {BookmarkButton && projectId && (
+            <div className="reader-bookmark">
+              <BookmarkButton key={chapterIndex} projectId={projectId} chapterNumber={chapterIndex + 1}
+                chapterTitle={chapter.title} initialBookmarked={bookmarkedChapters.includes(chapterIndex + 1)} />
             </div>
-            <button
-              type="button"
-              onClick={() => setShowChapterDrawer(!showChapterDrawer)}
-              className="px-4 py-2 bg-[#8B2FE0]/30 hover:bg-[#8B2FE0]/50 border border-[#8B2FE0] text-white rounded-xl font-mono text-xs font-bold transition-all flex items-center gap-2 cursor-pointer"
-            >
-              <span className="truncate max-w-[200px] sm:max-w-[300px]">{currentChapter.title}</span>
-              <ChevronDown className="w-4 h-4 text-[#C084FC]" />
-            </button>
-          </div>
-        )}
+          )}
+          <span className="reader-rule" aria-hidden="true" />
+        </header>
+      ) : sectionIndex > 0 ? (
+        <header className="reader-continuation">
+          {heading} · {sectionIndex + 1} de {sections.length}
+        </header>
+      ) : null}
 
-        {BookmarkButton && projectId && (
-          <div className="mt-4 flex justify-center">
-            <BookmarkButton
-              projectId={projectId}
-              chapterNumber={activeChapterIndex + 1}
-              chapterTitle={currentChapter?.title}
-              initialBookmarked={bookmarkedChapters.includes(activeChapterIndex + 1)}
-            />
-          </div>
-        )}
-      </header>
-
-      {/* Chapter Drawer / Modal Index */}
-      {showChapterDrawer && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-fadeIn">
-          <div className="bg-[#120A08] border border-[#8B2FE0] rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 font-mono">
-            <div className="flex items-center justify-between border-b border-white/15 pb-4">
-              <span className="font-bold text-white text-sm uppercase tracking-wider flex items-center gap-2">
-                <List className="w-4 h-4 text-[#C084FC]" /> ÍNDICE DE LA OBRA ({chapters.length} SECCIONES)
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowChapterDrawer(false)}
-                className="p-1 text-[#F2EDE4]/60 hover:text-white cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2">
-              {chapters.map((chap, idx) => {
-                const showActHeader = idx === 0 || chap.actOrSeason !== chapters[idx - 1].actOrSeason;
-
-                return (
-                  <div key={chap.id} className="space-y-1">
-                    {showActHeader && chap.actOrSeason && (
-                      <div className="text-[11px] font-bold text-[#FFD700] uppercase tracking-wider pt-2 pb-1 flex items-center gap-1.5 border-b border-[#FFD700]/20">
-                        <Layers className="w-3.5 h-3.5" />
-                        <span>{chap.actOrSeason}</span>
-                      </div>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => changeChapter(idx)}
-                      className={`w-full p-3.5 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
-                        idx === activeChapterIndex
-                          ? 'bg-[#8B2FE0] text-white border-[#C084FC] shadow-lg'
-                          : 'bg-black/50 text-[#F2EDE4]/80 border-white/10 hover:border-[#8B2FE0]/50 hover:bg-white/5'
-                      }`}
-                    >
-                      <span className="font-bold text-xs truncate mr-2">
-                        {chap.title}
-                      </span>
-                      {idx === activeChapterIndex && (
-                        <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded uppercase font-bold shrink-0">
-                          LEYENDO
-                        </span>
-                      )}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Story Content Blocks for Current Chapter */}
-      <div className="space-y-6 text-base sm:text-lg leading-relaxed">
-        {blocks.map((block, index) => {
-          if (block.type === 'scene_divider') {
-            return (
-              <div key={index} className="my-12 flex items-center justify-center gap-3 clear-both">
-                <span className="h-[1px] w-24 bg-gradient-to-r from-transparent to-[#8B2FE0]" />
-                <span className="text-[#C084FC] text-xs font-mono font-bold tracking-widest">&bull; &bull; &bull;</span>
-                <span className="h-[1px] w-24 bg-gradient-to-l from-transparent to-[#8B2FE0]" />
-              </div>
-            );
-          }
-
-          if (block.type === 'heading') {
-            const hLevel = block.level || 2;
-            const hStyles =
-              hLevel === 1
-                ? 'text-3xl sm:text-4xl font-black font-mono uppercase text-white mt-12 mb-6 border-b border-white/15 pb-3 clear-both'
-                : hLevel === 2
-                ? 'text-2xl sm:text-3xl font-bold font-mono uppercase text-[#C084FC] mt-10 mb-4 clear-both'
-                : 'text-xl font-bold font-mono text-[#7ED957] mt-8 mb-3 clear-both';
-
-            return (
-              <h2 key={index} className={hStyles}>
-                {block.content}
-              </h2>
-            );
-          }
-
-          if (block.type === 'callout') {
-            return (
-              <StoryCallout
-                key={index}
-                type={block.calloutType || 'note'}
-                title={block.calloutTitle || 'NOTA'}
-                content={block.content}
-              />
-            );
-          }
-
-          if (block.type === 'speech') {
-            return (
-              <StoryDialogue
-                key={index}
-                speaker={block.speaker || 'Personaje'}
-                content={block.content}
-                avatar={block.avatar}
-                side={block.side}
-                color={block.color}
-                id={block.id}
-              />
-            );
-          }
-
-          if (block.type === 'cyoa_choice') {
-            return (
-              <div key={index} className="my-4 clear-both">
-                <a
-                  href={`#${block.id || ''}`}
-                  className="w-full group p-4 rounded-xl border border-[#8B2FE0]/60 bg-[#120A08]/90 hover:bg-[#8B2FE0]/20 hover:border-[#C084FC] transition-all flex items-center justify-between shadow-xl cursor-pointer"
-                >
-                  <span className="font-mono text-xs sm:text-sm font-bold text-white group-hover:text-[#C084FC] transition-colors flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#8B2FE0] group-hover:animate-ping" />
-                    {block.content}
-                  </span>
-                  <span className="font-mono text-xs font-black text-[#C084FC] group-hover:translate-x-1 transition-transform">
-                    TOMAR DECISIÓN &rarr;
-                  </span>
-                </a>
-              </div>
-            );
-          }
-
-          if (block.type === 'embed_image') {
-            return (
-              <div key={index} className="my-8 rounded-2xl overflow-hidden border border-white/15 bg-black/60 shadow-2xl relative clear-both">
-                <Image
-                  src={block.src || '/images/estrato/pale-veil-aguja.webp'}
-                  alt={block.alt || 'Ilustración de escena'}
-                  width={800}
-                  height={500}
-                  className="w-full h-auto object-cover"
-                />
-              </div>
-            );
-          }
-
-          if (block.type === 'paragraph') {
-            const isFirstParagraph = index === firstParagraphIndex;
-
-            if (isFirstParagraph && block.content.trim().length > 0) {
-              const rawText = block.content.trim();
-              const firstLetter = rawText.charAt(0);
-              const restText = rawText.slice(1);
-              const htmlRest = parseInlineStyles(restText);
-
-              return (
-                <p
-                  key={index}
-                  id={block.id}
-                  className="text-[#F2EDE4]/90 leading-relaxed tracking-normal font-sans flow-root clear-both"
-                >
-                  <DropCapTilt letter={firstLetter} color="#C084FC" />
-                  <span dangerouslySetInnerHTML={{ __html: htmlRest }} />
-                </p>
-              );
-            }
-
-            const html = parseInlineStyles(block.content);
-            return (
-              <p
-                key={index}
-                id={block.id}
-                className="text-[#F2EDE4]/90 leading-relaxed tracking-normal font-sans"
-                dangerouslySetInnerHTML={{ __html: html }}
-              />
-            );
-          }
-
-          return null;
-        })}
+      <div ref={textRef} key={`${chapterIndex}-${sectionIndex}`} className="reader-prose" data-opening={sectionIndex === 0 || undefined}
+        lang={typeof frontmatter.idioma === 'string' ? frontmatter.idioma : undefined}>
+        <StoryMarkdown markdown={section.markdown} />
       </div>
 
-      {/* Dynamic End of Chapter Navigation Footer */}
-      <footer className="mt-16 pt-8 border-t border-white/15 flex flex-col gap-6">
-        <div className="flex items-center justify-between font-mono text-xs font-bold text-[#F2EDE4]/60 uppercase tracking-wider">
-          <span>
-            SECCIÓN {activeChapterIndex + 1} DE {chapters.length} &bull; {currentChapter.title}
-          </span>
-          <span className="text-[#C084FC]">
-            {activeChapterIndex === chapters.length - 1 ? 'FIN DE LA OBRA' : 'CONTINUARÁ...'}
-          </span>
-        </div>
+      {(chapters.length > 1 || sections.length > 1) && (
+        <nav className="reader-turn" aria-label="Seguir leyendo">
+          {!isFirst && (
+            <button type="button" data-direction="back" onClick={() => step(-1)}>
+              <ChevronLeft size={18} aria-hidden="true" />
+              <span><small>Anterior</small>{previousLabel}</span>
+            </button>
+          )}
+          {!isLast ? (
+            <button type="button" data-direction="next" onClick={() => step(1)}>
+              <span><small>{sectionIndex < sections.length - 1 ? 'Sigue' : 'Siguiente capítulo'}</small>{nextLabel}</span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          ) : (
+            <p className="reader-end">Fin</p>
+          )}
+        </nav>
+      )}
 
-        {/* Chapter Control Buttons with Real Dynamic Titles */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs">
-          {/* Previous Section */}
-          <button
-            type="button"
-            onClick={() => changeChapter(activeChapterIndex - 1)}
-            disabled={activeChapterIndex === 0}
-            className="p-3.5 rounded-xl border border-white/20 bg-black/60 hover:bg-[#8B2FE0]/30 hover:border-[#8B2FE0] text-white disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center justify-center gap-2 cursor-pointer font-bold text-left"
-          >
-            <ChevronLeft className="w-4 h-4 text-[#C084FC] shrink-0" />
-            <span className="truncate">
-              {prevChapter ? `ANTERIOR: ${prevChapter.title}` : 'ANTERIOR'}
-            </span>
-          </button>
-
-          {/* Index / Home */}
-          <button
-            type="button"
-            onClick={() => setShowChapterDrawer(true)}
-            className="p-3.5 rounded-xl border border-[#8B2FE0]/50 bg-[#8B2FE0]/20 hover:bg-[#8B2FE0]/40 text-[#C084FC] transition-all flex items-center justify-center gap-2 cursor-pointer font-bold"
-          >
-            <List className="w-4 h-4 shrink-0" />
-            <span className="truncate">ÍNDICE DE LA OBRA ({chapters.length})</span>
-          </button>
-
-          {/* Next Section */}
-          <button
-            type="button"
-            onClick={() => changeChapter(activeChapterIndex + 1)}
-            disabled={activeChapterIndex === chapters.length - 1}
-            className="p-3.5 rounded-xl border border-white/20 bg-black/60 hover:bg-[#8B2FE0]/30 hover:border-[#8B2FE0] text-white disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center justify-center gap-2 cursor-pointer font-bold text-right"
-          >
-            <span className="truncate">
-              {nextChapter ? `SIGUIENTE: ${nextChapter.title}` : 'SIGUIENTE'}
-            </span>
-            <ChevronRight className="w-4 h-4 text-[#C084FC] shrink-0" />
-          </button>
-        </div>
-      </footer>
+      {panel === 'index' && (
+        <>
+          <button type="button" className="reader-scrim" aria-label="Cerrar índice" onClick={() => setPanel(null)} />
+          <div className="reader-drawer" role="dialog" aria-label="Índice de la obra">
+            <header>
+              <strong>{workTitle || 'Índice'}</strong>
+              <button type="button" autoFocus aria-label="Cerrar" onClick={() => setPanel(null)}><X size={18} aria-hidden="true" /></button>
+            </header>
+            <ol>
+              {chapters.map((item) => (
+                <li key={item.index}>
+                  {item.part && item.part !== chapters[item.index - 1]?.part && <p className="reader-part">{item.part}</p>}
+                  <button type="button" aria-current={item.index === chapterIndex ? 'true' : undefined} onClick={() => goTo(item.index, 0)}>
+                    <span>{item.title}</span>
+                    <small>{words[item.index] ? readingTime(words[item.index]) : '—'}</small>
+                  </button>
+                  {item.index === chapterIndex && sections.length > 1 && (
+                    <ol>
+                      {sections.map((s, i) => (
+                        <li key={i}>
+                          <button type="button" aria-current={i === sectionIndex ? 'true' : undefined} onClick={() => goTo(item.index, i)}>
+                            <span>{s.title ?? `Tramo ${i + 1}`}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </>
+      )}
 
       {CommentsSection && projectId && (
-        <CommentsSection
-          projectId={projectId}
-          chapterNumber={activeChapterIndex + 1}
-          chapterTitle={currentChapter?.title}
-          currentUserId={currentUserId}
-        />
+        <div className="reader-comments">
+          <CommentsSection key={chapterIndex} projectId={projectId} chapterNumber={chapterIndex + 1}
+            chapterTitle={chapter.title} currentUserId={currentUserId} />
+        </div>
       )}
     </article>
   );

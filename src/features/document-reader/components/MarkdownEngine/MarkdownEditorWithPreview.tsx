@@ -78,6 +78,12 @@ export function MarkdownEditorWithPreview({
             </button>
           </div>
 
+          <p className="text-[11px] leading-relaxed text-[#F2EDE4]/70">
+            <code className="text-[#7ED957]">## Título</code> abre un capítulo y <code className="text-[#7ED957]">###</code> una escena dentro de él.{' '}
+            <code className="text-[#FFD700]">%% parte: Nombre %%</code> antes de un capítulo inicia una parte. <code className="text-[#C084FC]">---</code> separa
+            escenas, los bloques entre <code className="text-[#C084FC]">```</code> se ven como terminal y <code className="text-[#C084FC]">tema: velo</code> (o umbral,
+            portal, saga) en el encabezado elige la atmósfera.
+          </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-[11px] leading-relaxed">
             <div className="p-3 bg-[#120A08] border border-white/10 rounded-xl space-y-1">
               <span className="font-bold text-[#C084FC] flex items-center gap-1">
@@ -96,6 +102,7 @@ export function MarkdownEditorWithPreview({
               <p className="text-[#F2EDE4]/70">
                 Lore/Códice: <code className="text-[#FFD700]">&gt; [!lore] Título</code><br />
                 Pensamiento: <code className="text-[#7ED957]">&gt; [!thought] Título</code><br />
+                Epígrafe o poema: <code className="text-[#F2EDE4]">&gt; verso</code><br />
                 Nota: <code className="text-[#C084FC]">&gt; [!note] Título</code>
               </p>
             </div>
@@ -154,7 +161,7 @@ bgm: "audio/bgm_capitulo1.mp3"
             </div>
             <div className="p-4 sm:p-6">
               {content.trim() ? (
-                <MarkdownReader content={content} />
+                <MarkdownReader content={content} preview />
               ) : (
                 <div className="p-12 text-center text-[#F2EDE4]/40 font-mono text-xs border-2 border-dashed border-white/10 rounded-2xl my-8">
                   <BookOpen className="w-8 h-8 mx-auto mb-3 opacity-40 text-[#8B2FE0]" />

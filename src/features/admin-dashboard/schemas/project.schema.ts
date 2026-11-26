@@ -12,5 +12,11 @@ export const ProjectSchema = z.object({
   markdown_content: z.string().nullable().optional(),
 });
 
+/** Nuevo orden de capítulos y partes que envía el estudio de estructura. */
+export const StructureSchema = z.object({
+  order: z.array(z.object({ index: z.number().int().nonnegative(), title: z.string(), part: z.string().optional() })),
+  emptyParts: z.array(z.string()),
+});
+
 export type ProjectInput = z.infer<typeof ProjectSchema>;
 

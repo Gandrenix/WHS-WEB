@@ -246,7 +246,7 @@ export function DocumentReaderContainer({
       <div className="min-h-screen bg-[#0D0A08] text-[#F2EDE4]">
         {renderFormatTabs()}
         {/* Navigation Bar */}
-        <nav className="bg-[#120A08] border-b border-white/15 px-6 py-4 flex items-center justify-between sticky top-0 z-40 font-mono text-xs">
+        <nav className="bg-[#120A08] border-b border-white/15 px-6 py-4 flex items-center justify-between font-mono text-xs">
           <div className="flex items-center gap-3">
             <Link
               href="/categorias"
@@ -264,6 +264,7 @@ export function DocumentReaderContainer({
         <MarkdownReader
           content={rawContent}
           title={project.title}
+          cover={project.image_url}
           projectId={project.id}
           initialChapterNumber={initialChapterNumber}
           BookmarkButton={ChapterBookmarkButton}

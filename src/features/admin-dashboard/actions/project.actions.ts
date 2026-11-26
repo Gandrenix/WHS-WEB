@@ -4,9 +4,12 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/shared/lib/supabase/server';
 import { generateUniqueProjectSlug } from '@/entities/project/server';
-import { ProjectSchema } from '../schemas/project.schema';
+import { ProjectSchema, StructureSchema } from '../schemas/project.schema';
 import { GalleryUploadRequestSchema } from '../schemas/galleryUpload.schema';
-import { parseStoryChapters, parseMarkdownStory, serializeStoryChapters, parseYamlFrontmatter } from '@/features/document-reader/components/MarkdownEngine/MarkdownParser';
+import {
+  addPart, appendChapter, deleteChapter, headingThatSplits, outlineStory, parseYamlFrontmatter,
+  removePart, renamePart, reorderStory, setFrontmatterValues, updateChapter,
+} from '@/shared/lib/story/outline';
 
 export interface ActionResponse {
   error?: string | null;
@@ -67,7 +70,7 @@ export async function createProjectAction(
   const rawCategory = formData.get('category') as string;
   const rawStatus = formData.get('status') as string;
   const rawFileType = (formData.get('file_type') as string) || null;
-  let rawMarkdownContent = (formData.get('markdown_content') as string) || null;
+  let rawMarkdownContent = (formData.get('markdown_content') as string)?.replace(/\r\n/g, '\n') || null;
 
   const fileTypeToUse = rawFileType === 'pdf' || rawFileType === 'markdown' ? rawFileType : null;
 
@@ -209,9 +212,12 @@ export async function createProjectAction(
   redirect('/admin/dashboard');
 }
 
-export async function appendChapterAction(
-  prevState: ActionResponse,
-  formData: FormData
+/** Lee el manuscrito, aplica un cambio sobre su propio texto y guarda solo si el cambio tiene efecto. */
+async function editManuscript(
+  projectId: string,
+  change: (markdown: string) => string,
+  failure: string,
+  extra: Record<string, unknown> = {}
 ): Promise<ActionResponse> {
   const supabase = await createClient();
   const {
@@ -219,61 +225,94 @@ export async function appendChapterAction(
   } = await supabase.auth.getUser();
 
   if (!user && process.env.NODE_ENV === 'production') {
-    return { error: 'No autorizado. Inicie sesión como administrador para anexar capítulos.' };
+    return { error: 'No autorizado. Inicie sesión como administrador.' };
   }
 
-  const targetProjectId = formData.get('target_project_id') as string;
-  const actOrSeason = (formData.get('act_or_season') as string) || '';
-  const chapterTitle = (formData.get('chapter_title') as string) || '';
-  const markdownContent = (formData.get('markdown_content') as string) || '';
-
-  if (!targetProjectId) {
-    return { error: 'Seleccione la Obra a la cual desea anexar el capítulo.' };
-  }
-
-  if (!chapterTitle.trim()) {
-    return { error: 'Escriba el título o nombre del capítulo.' };
-  }
-
-  // 1. Consultar la Obra existente en la base de datos
-  const { data: existingProject, error: fetchError } = await supabase
+  const { data, error: fetchError } = await supabase
     .from('projects')
-    .select('id, markdown_content')
-    .eq('id', targetProjectId)
+    .select('markdown_content')
+    .eq('id', projectId)
     .single();
 
-  if (fetchError || !existingProject) {
-    return { error: 'No se encontró la Obra seleccionada en la base de datos.' };
+  if (fetchError || !data) {
+    return { error: 'No se encontró la Obra en la base de datos.' };
   }
 
-  // 2. Construir el bloque del nuevo capítulo respetando la jerarquía:
-  // Obra -> Parte/Temporada/Acto (si aplica) -> Capítulo
-  let formattedChapter = '\n\n';
-  if (actOrSeason.trim()) {
-    formattedChapter += `## ${actOrSeason.trim()}\n\n`;
+  const current = (data as { markdown_content?: string | null }).markdown_content || '';
+  let next: string;
+  try {
+    next = change(current);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : failure };
   }
-  formattedChapter += `# ${chapterTitle.trim()}\n\n${markdownContent.trim()}`;
 
-  const currentContent = (existingProject as { markdown_content?: string }).markdown_content || '';
-  const updatedMarkdown = currentContent + formattedChapter;
+  if (next !== current || Object.keys(extra).length > 0) {
+    const { data: saved, error: updateError } = await supabase
+      .from('projects')
+      .update({ markdown_content: next, ...extra })
+      .eq('id', projectId)
+      .select('id');
 
-  // 3. Actualización adaptativa en Supabase
-  const { error: updateError } = await supabase
-    .from('projects')
-    .update({
-      markdown_content: updatedMarkdown,
-      file_type: 'markdown',
-    })
-    .eq('id', targetProjectId);
-
-  if (updateError) {
-    return { error: `Error al anexar capítulo: ${updateError.message}` };
+    if (updateError) return { error: `${failure}: ${updateError.message}` };
+    // Sin permisos, Supabase no devuelve error: simplemente no actualiza ninguna fila.
+    if (!saved?.length) return { error: `${failure}: la base de datos no aplicó el cambio. Revisa tu sesión.` };
   }
 
   revalidatePath('/');
   revalidatePath('/categorias');
   revalidatePath('/admin/dashboard');
 
+  return { success: true };
+}
+
+/** El índice solo vale si el capítulo sigue siendo el que el administrador tenía en pantalla. */
+function expectChapter(markdown: string, index: number, title: string | null) {
+  const outline = outlineStory(markdown);
+  const chapter = outline.chapters[index];
+  if (!chapter || (title !== null && chapter.title !== title)) {
+    throw new Error('La obra cambió desde que abriste el panel. Recarga la página y vuelve a intentarlo.');
+  }
+  return outline;
+}
+
+function rejectChapterHeadings(body: string, level: number) {
+  const heading = headingThatSplits(body, level);
+  if (heading) {
+    throw new Error(
+      `«${heading}» tiene el nivel de un capítulo y partiría el texto. Usa un subtítulo más profundo (${'#'.repeat(Math.min(6, level + 1))}).`
+    );
+  }
+}
+
+const field = (formData: FormData, name: string) => ((formData.get(name) as string) || '').trim();
+
+export async function appendChapterAction(
+  prevState: ActionResponse,
+  formData: FormData
+): Promise<ActionResponse> {
+  const targetProjectId = field(formData, 'target_project_id');
+  const title = field(formData, 'chapter_title');
+  const part = field(formData, 'act_or_season');
+  const body = (formData.get('markdown_content') as string) || '';
+
+  if (!targetProjectId) {
+    return { error: 'Seleccione la Obra a la cual desea anexar el capítulo.' };
+  }
+  if (!title) {
+    return { error: 'Escriba el título o nombre del capítulo.' };
+  }
+
+  const result = await editManuscript(
+    targetProjectId,
+    (markdown) => {
+      rejectChapterHeadings(body, outlineStory(markdown).level);
+      return appendChapter(markdown, { title, body, part });
+    },
+    'Error al anexar capítulo',
+    { file_type: 'markdown' }
+  );
+
+  if (result.error) return result;
   redirect('/admin/dashboard');
 }
 
@@ -281,164 +320,62 @@ export async function updateChapterAction(
   prevState: ActionResponse,
   formData: FormData
 ): Promise<ActionResponse> {
-  const supabase = await createClient();
-  const targetProjectId = formData.get('target_project_id') as string;
-  const chapterIndexStr = formData.get('chapter_index') as string;
-  const newTitle = (formData.get('chapter_title') as string) || '';
-  const newActOrSeason = (formData.get('act_or_season') as string) || '';
-  const newContent = (formData.get('markdown_content') as string) || '';
+  const targetProjectId = field(formData, 'target_project_id');
+  const index = parseInt(field(formData, 'chapter_index'), 10);
+  const originalTitle = formData.get('original_title') as string | null;
+  const title = field(formData, 'chapter_title');
+  const part = field(formData, 'act_or_season');
+  const body = (formData.get('markdown_content') as string) || '';
 
-  const chapterIndex = parseInt(chapterIndexStr, 10);
-  if (isNaN(chapterIndex) || !targetProjectId) {
+  if (isNaN(index) || !targetProjectId) {
     return { error: 'Parámetros de capítulo no válidos.' };
   }
 
-  const { data: existingProject, error: fetchError } = await supabase
-    .from('projects')
-    .select('id, markdown_content')
-    .eq('id', targetProjectId)
-    .single();
-
-  if (fetchError || !existingProject) {
-    return { error: 'No se encontró la Obra en la base de datos.' };
-  }
-
-  const rawMarkdown = (existingProject as { markdown_content?: string }).markdown_content || '';
-  const parsed = parseStoryChapters(rawMarkdown);
-
-  if (!parsed.chapters[chapterIndex]) {
-    return { error: 'El capítulo a modificar no existe.' };
-  }
-
-  // Actualizar título, temporada y bloques del capítulo
-  const targetAct = newActOrSeason.trim() ? newActOrSeason.trim() : undefined;
-  parsed.chapters[chapterIndex].title = newTitle.trim() || parsed.chapters[chapterIndex].title;
-  parsed.chapters[chapterIndex].actOrSeason = targetAct;
-
-  if (targetAct) {
-    parsed.emptyActs = parsed.emptyActs.filter((a) => a !== targetAct);
-  }
-
-  const { blocks: newBlocks } = parseMarkdownStory(newContent);
-  parsed.chapters[chapterIndex].blocks = newBlocks;
-
-  const newSerialized = serializeStoryChapters(parsed.frontmatter, parsed.chapters, parsed.emptyActs);
-
-  const { error: updateError } = await supabase
-    .from('projects')
-    .update({ markdown_content: newSerialized })
-    .eq('id', targetProjectId);
-
-  if (updateError) {
-    return { error: `Error al actualizar capítulo: ${updateError.message}` };
-  }
-
-  revalidatePath('/');
-  revalidatePath('/categorias');
-  revalidatePath('/admin/dashboard');
-
-  return { success: true };
+  return editManuscript(
+    targetProjectId,
+    (markdown) => {
+      rejectChapterHeadings(body, expectChapter(markdown, index, originalTitle).level);
+      return updateChapter(markdown, index, { title, body, part });
+    },
+    'Error al actualizar capítulo'
+  );
 }
 
 export async function deleteChapterAction(
   prevState: ActionResponse,
   formData: FormData
 ): Promise<ActionResponse> {
-  const supabase = await createClient();
-  const targetProjectId = formData.get('target_project_id') as string;
-  const chapterIndexStr = formData.get('chapter_index') as string;
+  const targetProjectId = field(formData, 'target_project_id');
+  const index = parseInt(field(formData, 'chapter_index'), 10);
+  const originalTitle = formData.get('original_title') as string | null;
 
-  const chapterIndex = parseInt(chapterIndexStr, 10);
-  if (isNaN(chapterIndex) || !targetProjectId) {
+  if (isNaN(index) || !targetProjectId) {
     return { error: 'Parámetros de capítulo no válidos.' };
   }
 
-  const { data: existingProject, error: fetchError } = await supabase
-    .from('projects')
-    .select('id, markdown_content')
-    .eq('id', targetProjectId)
-    .single();
-
-  if (fetchError || !existingProject) {
-    return { error: 'No se encontró la Obra en la base de datos.' };
-  }
-
-  const rawMarkdown = (existingProject as { markdown_content?: string }).markdown_content || '';
-  const parsed = parseStoryChapters(rawMarkdown);
-
-  if (!parsed.chapters[chapterIndex]) {
-    return { error: 'El capítulo a eliminar no existe.' };
-  }
-
-  parsed.chapters.splice(chapterIndex, 1);
-
-  const newSerialized = serializeStoryChapters(parsed.frontmatter, parsed.chapters, parsed.emptyActs);
-
-  const { error: updateError } = await supabase
-    .from('projects')
-    .update({ markdown_content: newSerialized })
-    .eq('id', targetProjectId);
-
-  if (updateError) {
-    return { error: `Error al eliminar capítulo: ${updateError.message}` };
-  }
-
-  revalidatePath('/');
-  revalidatePath('/categorias');
-  revalidatePath('/admin/dashboard');
-
-  return { success: true };
+  return editManuscript(
+    targetProjectId,
+    (markdown) => {
+      expectChapter(markdown, index, originalTitle);
+      return deleteChapter(markdown, index);
+    },
+    'Error al eliminar capítulo'
+  );
 }
 
 export async function renameActAction(
   prevState: ActionResponse,
   formData: FormData
 ): Promise<ActionResponse> {
-  const supabase = await createClient();
-  const targetProjectId = formData.get('target_project_id') as string;
-  const oldActName = (formData.get('old_act_name') as string) || '';
-  const newActName = (formData.get('new_act_name') as string) || '';
+  const targetProjectId = field(formData, 'target_project_id');
+  const from = field(formData, 'old_act_name');
+  const to = field(formData, 'new_act_name');
 
-  if (!targetProjectId || !oldActName.trim() || !newActName.trim()) {
+  if (!targetProjectId || !from || !to) {
     return { error: 'Especifique el nombre actual y nuevo de la Temporada/Parte.' };
   }
 
-  const { data: existingProject, error: fetchError } = await supabase
-    .from('projects')
-    .select('id, markdown_content')
-    .eq('id', targetProjectId)
-    .single();
-
-  if (fetchError || !existingProject) {
-    return { error: 'No se encontró la Obra en la base de datos.' };
-  }
-
-  const rawMarkdown = (existingProject as { markdown_content?: string }).markdown_content || '';
-  const parsed = parseStoryChapters(rawMarkdown);
-
-  for (const chap of parsed.chapters) {
-    if (chap.actOrSeason === oldActName) {
-      chap.actOrSeason = newActName.trim();
-    }
-  }
-  parsed.emptyActs = parsed.emptyActs.map((a) => (a === oldActName ? newActName.trim() : a));
-
-  const newSerialized = serializeStoryChapters(parsed.frontmatter, parsed.chapters, parsed.emptyActs);
-
-  const { error: updateError } = await supabase
-    .from('projects')
-    .update({ markdown_content: newSerialized })
-    .eq('id', targetProjectId);
-
-  if (updateError) {
-    return { error: `Error al renombrar Temporada: ${updateError.message}` };
-  }
-
-  revalidatePath('/');
-  revalidatePath('/categorias');
-  revalidatePath('/admin/dashboard');
-
-  return { success: true };
+  return editManuscript(targetProjectId, (markdown) => renamePart(markdown, from, to), 'Error al renombrar Temporada');
 }
 
 export async function updateCoverImageAction(
@@ -532,131 +469,57 @@ export async function createActAction(
   prevState: ActionResponse,
   formData: FormData
 ): Promise<ActionResponse> {
-  const supabase = await createClient();
-  const targetProjectId = formData.get('target_project_id') as string;
-  const actName = (formData.get('act_name') as string) || '';
+  const targetProjectId = field(formData, 'target_project_id');
+  const name = field(formData, 'act_name');
 
-  if (!targetProjectId || !actName.trim()) {
+  if (!targetProjectId || !name) {
     return { error: 'Escriba el nombre de la nueva Temporada o Parte.' };
   }
 
-  const { data: existingProject, error: fetchError } = await supabase
-    .from('projects')
-    .select('id, markdown_content')
-    .eq('id', targetProjectId)
-    .single();
-
-  if (fetchError || !existingProject) {
-    return { error: 'No se encontró la Obra en la base de datos.' };
-  }
-
-  const rawMarkdown = (existingProject as { markdown_content?: string }).markdown_content || '';
-  const parsed = parseStoryChapters(rawMarkdown);
-
-  const newActTrimmed = actName.trim();
-  if (!parsed.emptyActs.includes(newActTrimmed)) {
-    parsed.emptyActs.push(newActTrimmed);
-  }
-
-  const newSerialized = serializeStoryChapters(parsed.frontmatter, parsed.chapters, parsed.emptyActs);
-
-  const { error: updateError } = await supabase
-    .from('projects')
-    .update({
-      markdown_content: newSerialized,
-      file_type: 'markdown',
-    })
-    .eq('id', targetProjectId);
-
-  if (updateError) {
-    return { error: `Error al crear Temporada: ${updateError.message}` };
-  }
-
-  revalidatePath('/');
-  revalidatePath('/categorias');
-  revalidatePath('/admin/dashboard');
-
-  return { success: true };
+  return editManuscript(targetProjectId, (markdown) => addPart(markdown, name), 'Error al crear Temporada', {
+    file_type: 'markdown',
+  });
 }
 
 export async function deleteActAction(
   prevState: ActionResponse,
   formData: FormData
 ): Promise<ActionResponse> {
-  const supabase = await createClient();
-  const targetProjectId = formData.get('target_project_id') as string;
-  const actName = (formData.get('act_name') as string) || '';
+  const targetProjectId = field(formData, 'target_project_id');
+  const name = field(formData, 'act_name');
 
-  if (!targetProjectId || !actName.trim()) {
+  if (!targetProjectId || !name) {
     return { error: 'Especifique la Temporada o Parte a eliminar.' };
   }
 
-  const { data: existingProject, error: fetchError } = await supabase
-    .from('projects')
-    .select('id, markdown_content')
-    .eq('id', targetProjectId)
-    .single();
-
-  if (fetchError || !existingProject) {
-    return { error: 'No se encontró la Obra en la base de datos.' };
-  }
-
-  const rawMarkdown = (existingProject as { markdown_content?: string }).markdown_content || '';
-  const parsed = parseStoryChapters(rawMarkdown);
-
-  const actTrimmed = actName.trim();
-  parsed.emptyActs = parsed.emptyActs.filter((a) => a !== actTrimmed);
-
-  for (const chap of parsed.chapters) {
-    if (chap.actOrSeason === actTrimmed) {
-      chap.actOrSeason = undefined;
-    }
-  }
-
-  const newSerialized = serializeStoryChapters(parsed.frontmatter, parsed.chapters, parsed.emptyActs);
-
-  const { error: updateError } = await supabase
-    .from('projects')
-    .update({ markdown_content: newSerialized })
-    .eq('id', targetProjectId);
-
-  if (updateError) {
-    return { error: `Error al eliminar la Temporada: ${updateError.message}` };
-  }
-
-  revalidatePath('/');
-  revalidatePath('/categorias');
-  revalidatePath('/admin/dashboard');
-
-  return { success: true };
+  return editManuscript(targetProjectId, (markdown) => removePart(markdown, name), 'Error al eliminar la Temporada');
 }
 
 export async function reorderStructureAction(
   prevState: ActionResponse,
   formData: FormData
 ): Promise<ActionResponse> {
-  const supabase = await createClient();
-  const targetProjectId = formData.get('target_project_id') as string;
-  const reorderedMarkdown = (formData.get('reordered_markdown') as string) || '';
+  const targetProjectId = field(formData, 'target_project_id');
+  let payload: unknown;
+  try {
+    payload = JSON.parse(field(formData, 'structure'));
+  } catch {
+    payload = null;
+  }
+  const parsed = StructureSchema.safeParse(payload);
 
-  if (!targetProjectId || !reorderedMarkdown.trim()) {
+  if (!targetProjectId || !parsed.success) {
     return { error: 'Datos de reordenamiento no válidos.' };
   }
 
-  const { error: updateError } = await supabase
-    .from('projects')
-    .update({ markdown_content: reorderedMarkdown })
-    .eq('id', targetProjectId);
-
-  if (updateError) {
-    return { error: `Error al guardar el nuevo orden: ${updateError.message}` };
-  }
-
-  revalidatePath('/');
-  revalidatePath('/categorias');
-  revalidatePath('/admin/dashboard');
-
-  return { success: true };
+  return editManuscript(
+    targetProjectId,
+    (markdown) => {
+      for (const item of parsed.data.order) expectChapter(markdown, item.index, item.title);
+      return reorderStory(markdown, parsed.data.order, parsed.data.emptyParts);
+    },
+    'Error al guardar el nuevo orden'
+  );
 }
 
 export async function updateProjectAction(
@@ -682,7 +545,7 @@ export async function updateProjectAction(
   const rawCategory = formData.get('category') as string;
   const rawStatus = formData.get('status') as string;
   const rawFileType = (formData.get('file_type') as string) || null;
-  let rawMarkdownContent = (formData.get('markdown_content') as string) || null;
+  let rawMarkdownContent = (formData.get('markdown_content') as string)?.replace(/\r\n/g, '\n') || null;
   const rawVideoUrl = (formData.get('video_url') as string) || null;
   const rawAudioUrl = (formData.get('audio_url') as string) || null;
   const rawGalleryUrlsStr = (formData.get('gallery_urls') as string) || null;
@@ -709,39 +572,21 @@ export async function updateProjectAction(
     file_type: rawFileType,
   };
 
-  if (rawMarkdownContent) updatePayload.markdown_content = rawMarkdownContent;
+  const { data: stored } = await supabase
+    .from('projects')
+    .select('markdown_content')
+    .eq('id', targetProjectId)
+    .single();
+  const storedMarkdown = (stored as { markdown_content?: string | null } | null)?.markdown_content || '';
+
+  // El manuscrito solo viaja a la base si de verdad cambió.
+  if (rawMarkdownContent && rawMarkdownContent !== storedMarkdown.replace(/\r\n/g, '\n')) {
+    updatePayload.markdown_content = rawMarkdownContent;
+  }
   if (videoVal !== null) updatePayload.video_url = videoVal;
   if (audioVal !== null) updatePayload.audio_url = audioVal;
   if (galleryUrls !== null) updatePayload.gallery_urls = galleryUrls;
   if (downloadLinks !== null) updatePayload.download_links = downloadLinks;
-
-  // Respaldo en frontmatter para persistencia garantizada. Se aplica a CUALQUIER obra:
-  // si la columna gallery_urls/video_url/audio_url no existe en la base de datos, el
-  // bloque de reintento de abajo la descarta y el dato se perdería en silencio; este
-  // respaldo lo conserva dentro de markdown_content, y projects.repository.ts lo vuelve
-  // a leer vía normalizeProjectMedia.
-  // Ya no genera la "pestaña de Markdown fantasma" que causaba antes, porque hasMarkdown
-  // ahora exige file_type === 'markdown' explícito en vez de mirar markdown_content.
-  if (videoVal || audioVal || (galleryUrls && galleryUrls.length > 0)) {
-    const existingMd = (updatePayload.markdown_content || rawMarkdownContent || '') as string;
-    const { frontmatter, content: textBody } = parseYamlFrontmatter(existingMd);
-
-    if (videoVal) frontmatter.video_url = videoVal;
-    if (audioVal) frontmatter.audio_url = audioVal;
-    if (galleryUrls && galleryUrls.length > 0) frontmatter.gallery_urls = galleryUrls;
-
-    let serializedMd = '---\n';
-    for (const [k, v] of Object.entries(frontmatter)) {
-      if (Array.isArray(v)) {
-        serializedMd += `${k}:\n`;
-        v.forEach((item) => (serializedMd += `  - "${item}"\n`));
-      } else if (v !== undefined && v !== null) {
-        serializedMd += `${k}: "${v}"\n`;
-      }
-    }
-    serializedMd += '---\n\n' + textBody.trim();
-    updatePayload.markdown_content = serializedMd;
-  }
 
   // Cover image upload if provided
   const file = formData.get('file') as File | null;
@@ -773,7 +618,7 @@ export async function updateProjectAction(
       if (rawFileType === 'markdown') {
         const text = await docFile.text();
         if (text && text.trim().length > 0) {
-          updatePayload.markdown_content = text;
+          updatePayload.markdown_content = text.replace(/\r\n/g, '\n');
         }
       }
 
@@ -794,6 +639,22 @@ export async function updateProjectAction(
     } catch (e) {
       console.warn('Doc file upload failed during update:', e);
     }
+  }
+
+  // Respaldo en el frontmatter: si la columna gallery_urls/video_url/audio_url no existe en
+  // la base, el reintento de abajo la descarta; projects.repository.ts la recupera de aquí.
+  // Solo se tocan esas claves, sobre el manuscrito nuevo o el ya guardado.
+  const media: Record<string, string | string[]> = {};
+  if (videoVal) media.video_url = videoVal;
+  if (audioVal) media.audio_url = audioVal;
+  if (galleryUrls && galleryUrls.length > 0) media.gallery_urls = galleryUrls;
+  if (Object.keys(media).length > 0) {
+    const base = (updatePayload.markdown_content as string | undefined) ?? storedMarkdown;
+    const known = parseYamlFrontmatter(base).frontmatter;
+    const pending = Object.fromEntries(
+      Object.entries(media).filter(([key, value]) => String(known[key] ?? '') !== String(value))
+    );
+    if (Object.keys(pending).length > 0) updatePayload.markdown_content = setFrontmatterValues(base, pending);
   }
 
   let { error: dbError } = await supabase

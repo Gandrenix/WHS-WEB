@@ -2,7 +2,7 @@ import 'server-only';
 import { createClient } from '@/shared/lib/supabase/server';
 import { env } from '@/shared/config/env';
 import type { Project, RecentProject } from '../types';
-import { parseYamlFrontmatter } from '@/features/document-reader/components/MarkdownEngine/MarkdownParser';
+import { parseYamlFrontmatter } from '@/shared/lib/story/outline';
 
 const TIMEOUT_MS = 2000;
 

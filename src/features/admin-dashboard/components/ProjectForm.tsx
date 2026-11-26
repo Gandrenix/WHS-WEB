@@ -37,11 +37,8 @@ import {
 import { MarkdownEditorWithPreview } from '@/features/document-reader/components/MarkdownEngine/MarkdownEditorWithPreview';
 import { GalleryUrlsEditor } from './GalleryUrlsEditor';
 import { DownloadLinksEditor } from './DownloadLinksEditor';
-import { 
-  parseStoryChapters, 
-  serializeStoryChapters, 
-  type ParsedChapter 
-} from '@/features/document-reader/components/MarkdownEngine/MarkdownParser';
+import { chapterBody, outlineStory, type StoryChapter } from '@/shared/lib/story/outline';
+import { countWords } from '@/shared/lib/story/reading';
 
 const initialState: ActionResponse = {
   error: null,
@@ -65,14 +62,14 @@ export interface ExistingProjectOption {
 
 interface ActGroup {
   actName: string | null;
-  items: Array<{ chap: ParsedChapter; index: number }>;
+  items: Array<{ chap: StoryChapter; index: number }>;
   isEmpty?: boolean;
 }
 
 interface DraggedChapterInfo {
   fromGroupIdx: number;
   itemIdx: number;
-  chap: ParsedChapter;
+  chap: StoryChapter;
 }
 
 export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOption[] }) {
@@ -112,7 +109,6 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
   const [editAudioUrl, setEditAudioUrl] = useState<string>('');
   const [editGalleryUrls, setEditGalleryUrls] = useState<string>('');
   const [editDownloadLinks, setEditDownloadLinks] = useState<string>('');
-  const [editMarkdownContent, setEditMarkdownContent] = useState<string>('');
 
   // Chapter Editing States inside CMS Studio
   const [editingChapterIndex, setEditingChapterIndex] = useState<number | null>(null);
@@ -132,12 +128,24 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
   const [draggedGroupIndex, setDraggedGroupIndex] = useState<number | null>(null);
   const [draggedChapter, setDraggedChapter] = useState<DraggedChapterInfo | null>(null);
   const [dragOverGroupIdx, setDragOverGroupIdx] = useState<number | null>(null);
-  const [autoSaveStatus, setAutoSaveStatus] = useState<'saved' | 'saving' | null>(null);
+  const [editingOriginalTitle, setEditingOriginalTitle] = useState('');
+  const [studioState, setStudioState] = useState<ActionResponse>(initialState);
+  // El panel muestra el resultado de la última acción de estructura, sea cual sea.
+  const actionStates = [updateState, deleteState, renameActState, createActState, deleteActState, reorderState];
+  const [seenStates, setSeenStates] = useState(actionStates);
+  const latest = actionStates.find((state, i) => state !== seenStates[i]);
+  if (latest) {
+    setSeenStates(actionStates);
+    setStudioState(latest);
+    // Guardado el capítulo, se cierra su editor.
+    if (latest === updateState && latest.success) setEditingChapterIndex(null);
+  }
+  const autoSaveStatus = isReorderPending ? 'saving' : reorderState.success && studioState === reorderState ? 'saved' : null;
 
   const currentProject = projects.find((p) => p.id === selectedProjectId);
-  const parsedStory = currentProject?.markdown_content ? parseStoryChapters(currentProject.markdown_content) : null;
-  const chapters: ParsedChapter[] = parsedStory?.chapters || [];
-  const emptyActs: string[] = parsedStory?.emptyActs || [];
+  const parsedStory = currentProject?.markdown_content ? outlineStory(currentProject.markdown_content) : null;
+  const chapters: StoryChapter[] = parsedStory?.chapters || [];
+  const emptyActs: string[] = parsedStory?.emptyParts || [];
 
   // Auto-detect project_id and mode from URL searchParams
   useEffect(() => {
@@ -171,7 +179,6 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
       setEditAudioUrl(currentProject.audio_url || '');
       setEditGalleryUrls(currentProject.gallery_urls ? currentProject.gallery_urls.join('\n') : '');
       setEditDownloadLinks(currentProject.download_links ? JSON.stringify(currentProject.download_links) : '');
-      setEditMarkdownContent(currentProject.markdown_content || '');
       setPreview(currentProject.image_url || null);
     }
   }, [selectedProjectId, currentProject]);
@@ -179,7 +186,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
   // Extract unique Acts/Seasons from the selected project (both filled and empty)
   const existingActs = Array.from(
     new Set([
-      ...chapters.map((c) => c.actOrSeason).filter((a): a is string => Boolean(a)),
+      ...chapters.map((c) => c.part).filter((a): a is string => Boolean(a)),
       ...emptyActs,
     ])
   );
@@ -191,11 +198,11 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
       return;
     }
 
-    const parsed = parseStoryChapters(currentProject.markdown_content);
+    const parsed = outlineStory(currentProject.markdown_content);
     const groups: ActGroup[] = [];
 
     parsed.chapters.forEach((chap, idx) => {
-      const actName = chap.actOrSeason || null;
+      const actName = chap.part || null;
       let group = groups.find((g) => g.actName === actName);
       if (!group) {
         group = { actName, items: [], isEmpty: false };
@@ -204,7 +211,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
       group.items.push({ chap, index: idx });
     });
 
-    for (const emptyAct of parsed.emptyActs) {
+    for (const emptyAct of parsed.emptyParts) {
       if (!groups.some((g) => g.actName === emptyAct)) {
         groups.push({
           actName: emptyAct,
@@ -217,47 +224,23 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
     setActGroupsState(groups);
   }, [selectedProjectId, currentProject?.markdown_content]);
 
-  // Helper function to find the REAL dynamic global index of a chapter
-  const getRealChapterIndex = (targetChap: ParsedChapter): number => {
-    if (!parsedStory) return -1;
-    return parsedStory.chapters.findIndex(
-      (c) => c.title === targetChap.title && (c.actOrSeason || '') === (targetChap.actOrSeason || '')
-    );
-  };
+  const getRealChapterIndex = (targetChap: StoryChapter): number => targetChap.index;
 
-  // Helper function to auto-save the updated structure immediately to Supabase
+  // Guarda el nuevo orden: viajan índices y nombres, nunca el manuscrito reconstruido.
   const triggerAutoSaveStructure = (updatedGroups: ActGroup[]) => {
     if (!parsedStory || !selectedProjectId) return;
 
-    setAutoSaveStatus('saving');
-
-    const reorderedChapters: ParsedChapter[] = [];
-    const reorderedEmptyActs: string[] = [];
-
-    for (const group of updatedGroups) {
-      if (group.isEmpty && group.actName) {
-        reorderedEmptyActs.push(group.actName);
-      } else {
-        for (const item of group.items) {
-          reorderedChapters.push({
-            ...item.chap,
-            actOrSeason: group.actName || undefined,
-          });
-        }
-      }
-    }
-
-    const serialized = serializeStoryChapters(parsedStory.frontmatter, reorderedChapters, reorderedEmptyActs);
+    const structure = {
+      order: updatedGroups.flatMap((group) =>
+        group.items.map(({ chap }) => ({ index: chap.index, title: chap.title, part: group.actName || undefined }))
+      ),
+      emptyParts: updatedGroups.flatMap((group) => (group.items.length === 0 && group.actName ? [group.actName] : [])),
+    };
 
     const fd = new FormData();
     fd.append('target_project_id', selectedProjectId);
-    fd.append('reordered_markdown', serialized);
-
-    startTransition(() => {
-      reorderFormAction(fd);
-      setAutoSaveStatus('saved');
-      setTimeout(() => setAutoSaveStatus(null), 3000);
-    });
+    fd.append('structure', JSON.stringify(structure));
+    startTransition(() => reorderFormAction(fd));
   };
 
   // Reorder Groups (Seasons)
@@ -300,7 +283,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
       const targetActName = targetGroup.actName || undefined;
       movedItem.chap = {
         ...movedItem.chap,
-        actOrSeason: targetActName,
+        part: targetActName,
       };
 
       // Push into target container
@@ -332,12 +315,13 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
     }
   };
 
-  const startEditingChapter = (chap: ParsedChapter) => {
+  const startEditingChapter = (chap: StoryChapter) => {
     const realIndex = getRealChapterIndex(chap);
     setEditingChapterIndex(realIndex >= 0 ? realIndex : 0);
     setEditingChapterTitle(chap.title);
     
-    const currentAct = chap.actOrSeason || '';
+    const currentAct = chap.part || '';
+    setEditingOriginalTitle(chap.title);
     if (currentAct && existingActs.includes(currentAct)) {
       setEditingChapterActSelect(currentAct);
       setEditingChapterCustomAct('');
@@ -349,21 +333,8 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
       setEditingChapterCustomAct('');
     }
     
-    let contentText = '';
-    for (const b of chap.blocks) {
-      if (b.type === 'paragraph') contentText += `${b.content}\n\n`;
-      else if (b.type === 'heading') contentText += `${'#'.repeat(b.level || 2)} ${b.content}\n\n`;
-      else if (b.type === 'callout') contentText += `> [!${b.calloutType || 'note'}] ${b.calloutTitle || ''}\n${b.content}\n\n`;
-      else if (b.type === 'speech') {
-        let attrs = `speaker="${b.speaker || 'Personaje'}"`;
-        if (b.avatar && b.avatar.trim()) attrs += ` avatar="${b.avatar.trim()}"`;
-        if (b.side && b.side !== 'left') attrs += ` side="${b.side}"`;
-        if (b.color && b.color.trim()) attrs += ` color="${b.color.trim()}"`;
-        contentText += `<speech ${attrs}>\n${b.content}\n</speech>\n\n`;
-      }
-      else if (b.type === 'cyoa_choice') contentText += `- [ ] [${b.content}](#${b.id || ''})\n\n`;
-    }
-    setEditingChapterContent(contentText.trim());
+    // El editor recibe el texto tal como está escrito en el manuscrito.
+    setEditingChapterContent(parsedStory ? chapterBody(parsedStory, chap.index) : '');
   };
 
   const currentState = 
@@ -373,7 +344,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
       ? updateProjectState
       : formMode === 'append_chapter' 
       ? appendState 
-      : updateState || deleteState || renameActState || createActState || deleteActState || reorderState;
+      : studioState;
 
   const isPending = 
     isCreatePending || isUpdateProjectPending || isAppendPending || isUpdatePending || isDeletePending || isRenameActPending || isCreateActPending || isDeleteActPending || isReorderPending || isPendingTransition;
@@ -889,8 +860,9 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                         Opción B: Editar Manuscrito Markdown Directo
                       </label>
                       <MarkdownEditorWithPreview
+                        key={selectedProjectId}
                         name="markdown_content"
-                        initialValue={editMarkdownContent}
+                        initialValue={currentProject?.markdown_content || ''}
                       />
                     </div>
                   </div>
@@ -1226,6 +1198,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                   <form action={updateAction} className="space-y-4">
                     <input type="hidden" name="target_project_id" value={selectedProjectId} />
                     <input type="hidden" name="chapter_index" value={editingChapterIndex} />
+                    <input type="hidden" name="original_title" value={editingOriginalTitle} />
 
                     <input
                       type="hidden"
@@ -1287,6 +1260,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                         Contenido del Capítulo (Markdown ESTRATO)
                       </label>
                       <MarkdownEditorWithPreview
+                        key={`${selectedProjectId}-${editingChapterIndex}`}
                         name="markdown_content"
                         initialValue={editingChapterContent}
                       />
@@ -1574,7 +1548,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
 
                           return (
                             <div
-                              key={chap.id}
+                              key={chap.index}
                               draggable
                               onDragStart={(e) => {
                                 e.stopPropagation();
@@ -1600,7 +1574,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                                     {chap.title}
                                   </span>
                                   <span className="text-[10px] text-[#F2EDE4]/50">
-                                    {chap.blocks.length} Bloques de contenido &bull; Sección #{realIndex >= 0 ? realIndex + 1 : '?'}
+                                    {parsedStory ? countWords(chapterBody(parsedStory, chap.index)).toLocaleString('es') : 0} palabras &bull; Sección #{realIndex >= 0 ? realIndex + 1 : '?'}
                                   </span>
                                 </div>
                               </div>
@@ -1636,6 +1610,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                                 <form action={deleteAction} className="inline">
                                   <input type="hidden" name="target_project_id" value={selectedProjectId} />
                                   <input type="hidden" name="chapter_index" value={realIndex} />
+                                  <input type="hidden" name="original_title" value={chap.title} />
                                   <button
                                     type="submit"
                                     disabled={isPending}
