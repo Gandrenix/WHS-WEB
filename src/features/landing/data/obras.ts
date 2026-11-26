@@ -109,7 +109,7 @@ export const APP_WORKS: Work[] = [
     image: cover('bot-morgan'),
   },
   {
-    title: 'Tutor de repaso',
+    title: 'Askworm · Tutor de repaso',
     kind: 'App para Windows',
     status: 'En pruebas',
     line: 'Primero respondes tú; después te explica a partir de tus apuntes.',
