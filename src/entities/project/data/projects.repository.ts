@@ -5,6 +5,8 @@ import type { Project, RecentProject } from '../types';
 import { parseYamlFrontmatter } from '@/shared/lib/story/outline';
 
 const TIMEOUT_MS = 2000;
+/** Una obra completa puede traer un manuscrito de varios megabytes. */
+const WORK_TIMEOUT_MS = 12000;
 
 function withTimeout<T>(promise: PromiseLike<T>, timeoutMs = TIMEOUT_MS): Promise<T> {
   return Promise.race([
@@ -123,6 +125,12 @@ export async function getRecentProjects(limit = 3): Promise<RecentProject[]> {
   }
 }
 
+/** Obras para listados públicos: las tarjetas solo necesitan saber si hay manuscrito, no leerlo. */
+export async function getCatalogProjects(): Promise<Project[]> {
+  const projects = await getAllProjects();
+  return projects.map((project) => ({ ...project, markdown_content: project.markdown_content ? 'disponible' : null }));
+}
+
 export async function getProjectsByCategory(category: string): Promise<Project[]> {
   if (!isConfigured) return [];
   try {
@@ -150,7 +158,8 @@ export async function getProjectById(id: string): Promise<Project | null> {
         .from('projects')
         .select('*')
         .eq('id', id)
-        .single()
+        .single(),
+      WORK_TIMEOUT_MS
     );
     if (result.error || !result.data) return null;
     return normalizeProjectMedia(result.data as Project);
@@ -170,7 +179,8 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
         .from('projects')
         .select('*')
         .eq('slug', slug)
-        .single()
+        .single(),
+      WORK_TIMEOUT_MS
     );
     if (result.error || !result.data) return null;
     return normalizeProjectMedia(result.data as Project);

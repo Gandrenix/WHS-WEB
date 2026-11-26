@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getAllProjects } from '@/entities/project/server';
+import { getCatalogProjects } from '@/entities/project/server';
 import { CategoriesClient } from '@/features/categories';
 
 // Sin esto heredaba el title/description genérico del layout raíz (el mismo que la
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CategoriasPage() {
-  const projects = await getAllProjects();
+  const projects = await getCatalogProjects();
 
   return <CategoriesClient initialProjects={projects} />;
 }

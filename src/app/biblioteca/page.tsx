@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/shared/lib/supabase/server';
 import { getProfile } from '@/entities/profile/server';
-import { getAllProjects, type Project } from '@/entities/project/server';
+import { getCatalogProjects, type Project } from '@/entities/project/server';
 import {
   getFavoritesForUser,
   getReadingProgressForUser,
@@ -28,7 +28,7 @@ export default async function BibliotecaPage() {
 
   const [profile, allProjects, favoriteRows, progressRows, chapterBookmarkRows] = await Promise.all([
     getProfile(user.id),
-    getAllProjects(),
+    getCatalogProjects(),
     getFavoritesForUser(user.id),
     getReadingProgressForUser(user.id),
     getChapterBookmarksForUser(user.id),
