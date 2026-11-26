@@ -27,7 +27,7 @@ const bricolage = Bricolage_Grotesque({
 
 const TITLE = 'Wiener Hound Studios — Sistema ESTRATO';
 const DESCRIPTION =
-  'Todo lo que hacemos empieza excavando. Atelier de excavación obsesiva: Bioinformática, Ingeniería Creativa y Pale Veil.';
+  'Todo lo que hacemos empieza excavando. Sitios web, apps y automatización a la medida; también libros interactivos, juegos, 3D y mascotas para tu marca.';
 
 export const metadata: Metadata = {
   // Sin metadataBase, las URLs relativas de abajo (openGraph.images, etc.) no se pueden
@@ -44,7 +44,8 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     url: '/',
     siteName: siteConfig.name,
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630 }],
+    // `?v=` cambia cuando cambia la imagen: WhatsApp y las redes guardan la vista previa por URL.
+    images: [{ url: '/og-image.jpg?v=2', width: 1200, height: 630 }],
     locale: 'es_CO',
     type: 'website',
   },
@@ -52,7 +53,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: TITLE,
     description: DESCRIPTION,
-    images: ['/og-image.jpg'],
+    images: ['/og-image.jpg?v=2'],
   },
 };
 

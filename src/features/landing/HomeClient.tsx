@@ -12,6 +12,7 @@ import { DepthIndicator } from '@/shared/ui/DepthIndicator';
 import { useSmoothScroll } from '@/shared/hooks/useSmoothScroll';
 import './estrato.css';
 import { HeroEstrato } from './components/HeroEstrato';
+import { ServicesSection } from './components/ServicesSection';
 import { InstinctSection } from './components/InstinctSection';
 import { StrataOneSection } from './components/StrataOneSection';
 import { StrataTwoSection } from './components/StrataTwoSection';
@@ -47,6 +48,7 @@ export function HomeClient({
       <DepthIndicator />
       <main>
         <HeroEstrato />
+        <ServicesSection />
         <InstinctSection />
         <StrataOneSection specimenCards={specimenCards} />
         <StrataTwoSection />

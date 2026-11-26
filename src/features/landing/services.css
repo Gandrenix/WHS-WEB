@@ -1,0 +1,44 @@
+/* Servicios: primer tramo del descenso, la oferta para quien llega desde una tarjeta. */
+.services {
+  scroll-margin-top: var(--header-height, 66px);
+  padding: clamp(3.5rem, 7vw, 7rem) 1rem;
+  background: #272031;
+  color: var(--color-hueso);
+}
+.services-inner { max-width: 72rem; margin: 0 auto; }
+.services-eyebrow { font: 600 .74rem var(--font-mono); letter-spacing: .28em; text-transform: uppercase; color: var(--color-purpura-glow); }
+.services h2 {
+  max-width: 18ch; margin: .8rem 0 1rem; font-family: var(--font-fraunces); font-weight: 500;
+  font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance;
+}
+.services-intro { max-width: 36rem; font-size: 1.05rem; line-height: 1.65; color: #ddd2e6; }
+.services-list { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; gap: 1.25rem; }
+/* En celular, lista compacta con la miniatura al lado: nueve tarjetas grandes alargaban demasiado. */
+.service-card {
+  display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: start; gap: .9rem; padding: .75rem;
+  color: var(--color-negro-tierra); background: #f7f0e2;
+  border: 1px solid #a795a5; border-radius: 2px 1.1rem 1px 2px; box-shadow: -4px 4px #d4c6d2, -6px 6px #8e799c;
+}
+.service-art { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 2px .7rem 2px 2px; }
+.service-card small { font: 600 .72rem var(--font-mono); letter-spacing: .18em; color: #5b2496; }
+.service-card h3 { margin: .2rem 0 .35rem; font-family: var(--font-fraunces); font-weight: 500; font-size: 1.2rem; line-height: 1.15; }
+.service-card p { font-size: .9rem; line-height: 1.5; color: var(--color-grafito); }
+@media (min-width: 768px) {
+  .services-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .service-card { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0; padding: 0; }
+  .service-art { border-radius: 1px 1.05rem 0 0; border-bottom: 1px solid #a795a5; }
+  .service-copy { padding: 1.1rem 1.2rem 1.4rem; }
+  .service-card h3 { margin: .4rem 0 .5rem; font-size: clamp(1.2rem, 1.9vw, 1.55rem); }
+  .service-card p { font-size: .96rem; line-height: 1.6; }
+}
+.services-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 2.5rem; }
+.services-actions a {
+  display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.25rem;
+  padding: .85rem 1.5rem; border-radius: .5rem; font: 600 .86rem var(--font-mono); letter-spacing: .04em;
+}
+.services-primary { background: var(--color-purpura-wiener); color: #fff; }
+.services-primary:hover { background: #7a22d6; }
+.services-secondary { border: 1px solid #8f7ca3; color: var(--color-hueso); overflow-wrap: anywhere; }
+.services-secondary:hover { border-color: var(--color-purpura-glow); }
+.services-actions a:focus-visible { outline: 3px solid var(--color-purpura-glow); outline-offset: 3px; }
+@media (max-width: 480px) { .services-actions a { width: 100%; } }

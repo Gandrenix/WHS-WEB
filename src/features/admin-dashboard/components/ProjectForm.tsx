@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useActionState, useEffect, useTransition } from 'react';
+import { useState, useActionState, useEffect, useRef, useTransition, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { 
@@ -308,6 +308,23 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
     }
   };
 
+  // Con `action`, React vacía el formulario al terminar aunque haya error, y las listas
+  // controladas quedan en pantalla distintas de su estado. Enviando a mano se conserva todo.
+  const keepValues = (action: (data: FormData) => void) => (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => action(data));
+  };
+
+  // Tras guardar, los archivos ya subidos se sueltan para no subirlos otra vez.
+  const editFormRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!updateProjectState.success) return;
+    editFormRef.current?.querySelectorAll<HTMLInputElement>('input[type="file"]').forEach((input) => {
+      input.value = '';
+    });
+  }, [updateProjectState]);
+
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const selectedFile = e.target.files[0];
@@ -415,7 +432,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
 
       {/* MODE 1: CREATE NEW WORK */}
       {formMode === 'create_work' && (
-        <form action={createAction} className="flex flex-col gap-6">
+        <form onSubmit={keepValues(createAction)} className="flex flex-col gap-6">
           <div>
             <label className="block mb-2 text-xs font-bold text-white uppercase tracking-wider">
               Imagen de Portada / Miniatura <span className="text-[#8B2FE0]">*</span>
@@ -667,7 +684,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
 
       {/* MODE 2: EDIT EXISTING WORK */}
       {formMode === 'edit_work' && (
-        <form action={updateProjectFormAction} className="flex flex-col gap-6">
+        <form ref={editFormRef} onSubmit={keepValues(updateProjectFormAction)} className="flex flex-col gap-6">
           <div className="p-4 bg-[#7ED957]/15 border border-[#7ED957]/40 rounded-xl text-xs text-[#7ED957] leading-relaxed">
             <span className="font-bold flex items-center gap-1.5 mb-1">
               <FileEdit className="w-4 h-4" /> EDITANDO OBRA REGISTRADA
@@ -959,7 +976,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
 
       {/* MODE 3: APPEND CHAPTER */}
       {formMode === 'append_chapter' && (
-        <form action={appendAction} className="flex flex-col gap-6">
+        <form onSubmit={keepValues(appendAction)} className="flex flex-col gap-6">
           <div className="p-4 bg-[#8B2FE0]/15 border border-[#8B2FE0]/40 rounded-xl text-xs text-[#C084FC] leading-relaxed">
             <span className="font-bold flex items-center gap-1.5 mb-1">
               <BookOpen className="w-4 h-4" /> AÑADIR CAPÍTULO A UNA OBRA EXISTENTE
@@ -1195,7 +1212,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                     </button>
                   </div>
 
-                  <form action={updateAction} className="space-y-4">
+                  <form onSubmit={keepValues(updateAction)} className="space-y-4">
                     <input type="hidden" name="target_project_id" value={selectedProjectId} />
                     <input type="hidden" name="chapter_index" value={editingChapterIndex} />
                     <input type="hidden" name="original_title" value={editingOriginalTitle} />

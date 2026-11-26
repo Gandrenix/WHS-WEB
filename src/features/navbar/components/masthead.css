@@ -32,6 +32,10 @@
   .studio-signature:is(:hover,:focus-visible) .studio-mark { animation: studio-nod .4s ease-out; }
   @keyframes studio-nod { 35% { transform: rotate(-6deg); } 72% { transform: rotate(2deg); } }
 }
+/* En portátiles el menú ya ocupa casi toda la barra: sin la lectura de estación no se montan. */
+@media (min-width: 1280px) and (max-width: 1535.98px) {
+  .masthead-station { display: none; }
+}
 @media (max-width: 760px) {
   .masthead-strip { min-height: 66px; padding: 5px 12px 9px; gap: 6px; }
   .masthead-station { display: none; }

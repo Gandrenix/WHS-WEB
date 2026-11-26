@@ -17,6 +17,7 @@ interface MobileMenuToggleProps {
 
 const MOBILE_LINKS = [
   { href: '/', label: 'Inicio', code: '00', id: null },
+  { href: '/#servicios', label: 'Servicios', code: '+', id: 'servicios' },
   { href: '/#strata-1', label: 'Strata I', code: '01', id: 'strata-1' },
   { href: '/#strata-2', label: 'Strata II', code: '02', id: 'strata-2' },
   { href: '/#bedrock', label: 'Bedrock', code: '03', id: 'bedrock' },

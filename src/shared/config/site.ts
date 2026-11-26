@@ -6,8 +6,11 @@ const rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 
 export const siteConfig = {
   name: 'Wiener Hound Studios',
-  description: 'Estudio creativo de animación, manga y desarrollo multimedia.',
+  description:
+    'Sitios web, apps y automatización a la medida, menús y libros interactivos, juegos y novelas visuales, modelado 3D, mascotas de marca, videos y software para salud y nutrición.',
   url: rawUrl.replace(/\/$/, ''),
+  // Contacto público para clientes (el mismo del perfil de WhatsApp Business y de las tarjetas).
+  contact: { email: 'contacto@wienerhound.com', whatsapp: '573159015381' },
   navLinks: [
     { label: 'Inicio', href: '/' },
     { label: 'Servicios', href: '/#servicios' },

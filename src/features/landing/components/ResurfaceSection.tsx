@@ -22,6 +22,7 @@ export interface ResurfaceSectionProps {
 
 const DESCENT_MAP = [
   { label: 'Superficie', href: '#superficie', cota: '0 m' },
+  { label: 'Servicios', href: '#servicios', cota: 'para ti' },
   { label: 'El Instinto', href: '#instinct', cota: 'manifiesto' },
   { label: 'Strata I', href: '#strata-1', cota: '−120 m' },
   { label: 'Strata II', href: '#strata-2', cota: '−420 m' },

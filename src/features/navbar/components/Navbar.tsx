@@ -12,9 +12,10 @@ import { useScrollProgress } from '../hooks/useScrollProgress';
 import { useActiveSection } from '../hooks/useActiveSection';
 import type { Profile } from '@/entities/profile';
 
-const HOME_SECTIONS = ['strata-1', 'strata-2', 'bedrock', 'resurface'] as const;
+const HOME_SECTIONS = ['servicios', 'strata-1', 'strata-2', 'bedrock', 'resurface'] as const;
 
 const DEPTH_READOUT: Record<string, { code: string; name: string }> = {
+  servicios: { code: '+', name: 'SERVICIOS' },
   'strata-1': { code: '01', name: 'STRATA I' },
   'strata-2': { code: '02', name: 'STRATA II' },
   bedrock: { code: '03', name: 'BEDROCK' },
@@ -159,6 +160,16 @@ export function Navbar({ profile, notificationBell }: NavbarProps) {
                   label="Inicio"
                   code="00"
                   isActive={isHome && !activeSection}
+                  textStyles={textStyles}
+                />
+              </li>
+
+              <li>
+                <NavItem
+                  href="/#servicios"
+                  label="Servicios"
+                  code="+"
+                  isActive={isHome && activeSection === 'servicios'}
                   textStyles={textStyles}
                 />
               </li>
