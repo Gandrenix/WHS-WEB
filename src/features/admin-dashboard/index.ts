@@ -1,13 +1,16 @@
 export { ProjectForm } from './components/ProjectForm';
 export { ProjectList } from './components/ProjectList';
-export { AdminSidebar } from './components/AdminSidebar';
-export type { AdminSection } from './components/AdminSidebar';
+export { AdminShell } from './components/AdminShell';
+export { PageHeader } from './components/PageHeader';
+export { MessagesList } from './components/MessagesList';
 export { CommunityModerationList } from './components/CommunityModerationList';
 export { SpecimenCardsManager } from './components/SpecimenCardsManager';
 export { FooterLinksManager } from './components/FooterLinksManager';
 export { MusicManager } from './components/MusicManager';
+export * from './types';
 export * from './actions/project.actions';
 export * from './actions/community.actions';
+export * from './actions/message.actions';
 export * from './actions/specimenCard.actions';
 export * from './actions/footerSocialLink.actions';
 export * from './actions/song.actions';

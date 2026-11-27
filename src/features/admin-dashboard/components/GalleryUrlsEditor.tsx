@@ -95,7 +95,7 @@ export function GalleryUrlsEditor({ name, value, onChange, accentColor = '#8B2FE
       <input type="hidden" name={name} value={rows.map((r) => r.url).join('\n')} />
 
       {rows.length === 0 && (
-        <div className="p-4 border border-dashed border-white/15 rounded-xl text-center text-[11px] text-[#F2EDE4]/40">
+        <div className="p-4 border border-dashed border-tinta/18 rounded-xl text-center text-[11px] text-tinta/60">
           Sin imágenes en la galería. Añade la primera abajo (pega una URL o súbela desde tu equipo).
         </div>
       )}
@@ -119,7 +119,7 @@ export function GalleryUrlsEditor({ name, value, onChange, accentColor = '#8B2FE
         type="button"
         onClick={addUrl}
         style={{ borderColor: `${accentColor}66`, color: accentColor }}
-        className="self-start flex items-center gap-1.5 px-3 py-2 border rounded-lg text-[11px] font-bold hover:bg-white/5 transition-all cursor-pointer"
+        className="self-start flex items-center gap-1.5 px-3 py-2 border rounded-lg text-[11px] font-bold hover:bg-tinta/5 transition-all cursor-pointer"
       >
         <Plus className="w-3.5 h-3.5" /> AÑADIR IMAGEN
       </button>

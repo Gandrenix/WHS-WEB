@@ -72,7 +72,7 @@ export async function createSongAction(prevState: ActionResponse, formData: Form
     }
 
     revalidatePath('/');
-    revalidatePath('/admin/dashboard/musica');
+    revalidatePath('/admin/dashboard', 'layout');
 
     return { success: true };
   } catch {
@@ -133,7 +133,7 @@ export async function updateSongAction(prevState: ActionResponse, formData: Form
   }
 
   revalidatePath('/');
-  revalidatePath('/admin/dashboard/musica');
+  revalidatePath('/admin/dashboard', 'layout');
 
   return { success: true };
 }
@@ -157,7 +157,7 @@ export async function deleteSongAction(prevState: ActionResponse, formData: Form
   }
 
   revalidatePath('/');
-  revalidatePath('/admin/dashboard/musica');
+  revalidatePath('/admin/dashboard', 'layout');
 
   return { success: true };
 }
@@ -190,7 +190,7 @@ export async function setDefaultSongAction(prevState: ActionResponse, formData: 
   }
 
   revalidatePath('/');
-  revalidatePath('/admin/dashboard/musica');
+  revalidatePath('/admin/dashboard', 'layout');
 
   return { success: true };
 }

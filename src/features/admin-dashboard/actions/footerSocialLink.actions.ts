@@ -44,7 +44,7 @@ export async function createFooterSocialLinkAction(
   }
 
   revalidatePath('/');
-  revalidatePath('/admin/dashboard/footer');
+  revalidatePath('/admin/dashboard', 'layout');
 
   return { success: true };
 }
@@ -78,7 +78,7 @@ export async function updateFooterSocialLinkAction(
   }
 
   revalidatePath('/');
-  revalidatePath('/admin/dashboard/footer');
+  revalidatePath('/admin/dashboard', 'layout');
 
   return { success: true };
 }
@@ -101,7 +101,7 @@ export async function deleteFooterSocialLinkAction(
   }
 
   revalidatePath('/');
-  revalidatePath('/admin/dashboard/footer');
+  revalidatePath('/admin/dashboard', 'layout');
 
   return { success: true };
 }

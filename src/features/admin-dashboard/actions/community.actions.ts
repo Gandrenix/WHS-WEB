@@ -50,7 +50,7 @@ export async function deleteCommentAsAdminAction(
     return { error: `Error al eliminar el comentario: ${dbError.message}` };
   }
 
-  revalidatePath('/admin/dashboard/comunidad');
+  revalidatePath('/admin/dashboard', 'layout');
 
   return { success: true };
 }

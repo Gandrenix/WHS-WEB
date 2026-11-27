@@ -367,16 +367,16 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
     isCreatePending || isUpdateProjectPending || isAppendPending || isUpdatePending || isDeletePending || isRenameActPending || isCreateActPending || isDeleteActPending || isReorderPending || isPendingTransition;
 
   return (
-    <div className="w-full bg-[#160E0A] border border-white/15 rounded-2xl p-6 md:p-10 shadow-2xl font-mono">
+    <div className="w-full bg-hoja border border-tinta/18 rounded-2xl p-6 md:p-10 shadow-2xl font-mono">
       {/* Mode Selector Tabs */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-8 border-b border-white/15 pb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-8 border-b border-tinta/18 pb-6">
         <button
           type="button"
           onClick={() => setFormMode('create_work')}
           className={`px-4 py-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
             formMode === 'create_work'
-              ? 'bg-[#8B2FE0] text-white border-[#C084FC] shadow-xl'
-              : 'bg-black/60 text-[#F2EDE4]/60 border-white/10 hover:border-white/30'
+              ? 'bg-purpura-wiener text-white border-morado-tinta shadow-xl'
+              : 'bg-campo text-tinta/70 border-tinta/12 hover:border-tinta/35'
           }`}
         >
           <PlusCircle className="w-4 h-4" />
@@ -388,8 +388,8 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
           onClick={() => setFormMode('edit_work')}
           className={`px-4 py-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
             formMode === 'edit_work'
-              ? 'bg-[#7ED957] text-[#0D0A08] border-[#7ED957] shadow-xl'
-              : 'bg-black/60 text-[#F2EDE4]/60 border-white/10 hover:border-white/30'
+              ? 'bg-musgo text-white border-musgo shadow-xl'
+              : 'bg-campo text-tinta/70 border-tinta/12 hover:border-tinta/35'
           }`}
         >
           <FileEdit className="w-4 h-4" />
@@ -401,11 +401,11 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
           onClick={() => setFormMode('append_chapter')}
           className={`px-4 py-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
             formMode === 'append_chapter'
-              ? 'bg-[#8B2FE0] text-white border-[#C084FC] shadow-xl'
-              : 'bg-black/60 text-[#F2EDE4]/60 border-white/10 hover:border-white/30'
+              ? 'bg-purpura-wiener text-white border-morado-tinta shadow-xl'
+              : 'bg-campo text-tinta/70 border-tinta/12 hover:border-tinta/35'
           }`}
         >
-          <BookOpen className="w-4 h-4 text-[#C084FC]" />
+          <BookOpen className="w-4 h-4 text-morado-tinta" />
           <span>3. AÑADIR CAPÍTULO</span>
         </button>
 
@@ -414,18 +414,18 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
           onClick={() => setFormMode('manage_studio')}
           className={`px-4 py-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
             formMode === 'manage_studio'
-              ? 'bg-[#8B2FE0] text-white border-[#C084FC] shadow-xl'
-              : 'bg-black/60 text-[#F2EDE4]/60 border-white/10 hover:border-white/30'
+              ? 'bg-purpura-wiener text-white border-morado-tinta shadow-xl'
+              : 'bg-campo text-tinta/70 border-tinta/12 hover:border-tinta/35'
           }`}
         >
-          <FolderTree className="w-4 h-4 text-[#7ED957]" />
+          <FolderTree className="w-4 h-4 text-musgo" />
           <span>4. CMS ESTRUCTURA</span>
         </button>
       </div>
 
       {currentState?.error && (
-        <div className="mb-6 p-4 bg-[#7A1220]/30 border border-[#7A1220] rounded-xl text-[#F2EDE4] text-xs font-bold flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-[#7A1220] animate-ping" />
+        <div className="mb-6 p-4 bg-rojo-arterial/30 border border-rojo-arterial rounded-xl text-rojo-arterial text-xs font-bold flex items-center gap-2">
+          <div className="w-2 h-2 rounded-full bg-rojo-arterial animate-ping" />
           {currentState.error}
         </div>
       )}
@@ -434,10 +434,10 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
       {formMode === 'create_work' && (
         <form onSubmit={keepValues(createAction)} className="flex flex-col gap-6">
           <div>
-            <label className="block mb-2 text-xs font-bold text-white uppercase tracking-wider">
-              Imagen de Portada / Miniatura <span className="text-[#8B2FE0]">*</span>
+            <label className="block mb-2 text-xs font-bold text-tinta uppercase tracking-wider">
+              Imagen de Portada / Miniatura <span className="text-morado-tinta">*</span>
             </label>
-            <div className="relative w-full h-60 bg-black/60 border-2 border-dashed border-white/20 rounded-xl hover:border-[#8B2FE0] transition-all flex flex-col items-center justify-center overflow-hidden cursor-pointer group">
+            <div className="relative w-full h-60 bg-campo border-2 border-dashed border-tinta/25 rounded-xl hover:border-purpura-wiener transition-all flex flex-col items-center justify-center overflow-hidden cursor-pointer group">
               <input
                 type="file"
                 name="file"
@@ -461,13 +461,13 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                 </>
               ) : (
                 <div className="flex flex-col items-center pointer-events-none p-4 text-center">
-                  <div className="w-14 h-14 bg-[#8B2FE0]/20 rounded-full flex items-center justify-center mb-3 text-[#C084FC] border border-[#8B2FE0]/40 group-hover:scale-110 transition-all">
+                  <div className="w-14 h-14 bg-purpura-wiener/20 rounded-full flex items-center justify-center mb-3 text-morado-tinta border border-purpura-wiener/40 group-hover:scale-110 transition-all">
                     <Upload className="w-6 h-6" />
                   </div>
-                  <span className="text-white text-xs font-bold uppercase tracking-wider mb-1">
+                  <span className="text-tinta text-xs font-bold uppercase tracking-wider mb-1">
                     Arrastra o haz clic para subir la portada
                   </span>
-                  <span className="text-[10px] text-[#F2EDE4]/60">
+                  <span className="text-[10px] text-tinta/70">
                     Formatos soportados: JPG, PNG, WebP (Máx. 5MB)
                   </span>
                 </div>
@@ -477,53 +477,53 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
             <div>
-              <label className="block mb-2 text-xs font-bold text-[#F2EDE4] uppercase tracking-wider">
-                Título de la Obra <span className="text-[#8B2FE0]">*</span>
+              <label className="block mb-2 text-xs font-bold text-tinta uppercase tracking-wider">
+                Título de la Obra <span className="text-morado-tinta">*</span>
               </label>
               <input
                 type="text"
                 name="title"
                 required
-                className="w-full p-3.5 border border-white/20 bg-black/60 text-white rounded-xl focus:border-[#8B2FE0] focus:outline-none text-xs font-mono"
+                className="w-full p-3.5 border border-tinta/25 bg-campo text-tinta rounded-xl focus:border-purpura-wiener focus:outline-none text-xs font-mono"
                 placeholder="Ej: SomaCore App, Umbral, The Pale Veil"
               />
             </div>
 
             <div>
-              <label className="block mb-2 text-xs font-bold text-[#F2EDE4] uppercase tracking-wider">
-                Categoría ESTRATO <span className="text-[#8B2FE0]">*</span>
+              <label className="block mb-2 text-xs font-bold text-tinta uppercase tracking-wider">
+                Categoría ESTRATO <span className="text-morado-tinta">*</span>
               </label>
               <select
                 name="category"
                 defaultValue="apps-software"
-                className="w-full p-3.5 border border-white/20 bg-black/60 text-white rounded-xl appearance-none text-xs font-mono font-bold"
+                className="w-full p-3.5 border border-tinta/25 bg-campo text-tinta rounded-xl appearance-none text-xs font-mono font-bold"
               >
-                <option value="apps-software" className="bg-[#0D0A08]">Apps &amp; BioTech</option>
-                <option value="animaciones" className="bg-[#0D0A08]">Animaciones</option>
-                <option value="visual-novel" className="bg-[#0D0A08]">Visual Novels</option>
-                <option value="games" className="bg-[#0D0A08]">Games</option>
+                <option value="apps-software">Apps &amp; BioTech</option>
+                <option value="animaciones">Animaciones</option>
+                <option value="visual-novel">Visual Novels</option>
+                <option value="games">Games</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label className="block mb-2 text-xs font-bold text-[#F2EDE4] uppercase tracking-wider">
-              Estado de Publicación <span className="text-[#8B2FE0]">*</span>
+            <label className="block mb-2 text-xs font-bold text-tinta uppercase tracking-wider">
+              Estado de Publicación <span className="text-morado-tinta">*</span>
             </label>
             <select
               name="status"
               defaultValue="En Emisión"
-              className="w-full p-3.5 border border-white/20 bg-black/60 text-white rounded-xl appearance-none text-xs font-mono font-bold"
+              className="w-full p-3.5 border border-tinta/25 bg-campo text-tinta rounded-xl appearance-none text-xs font-mono font-bold"
             >
-              <option value="En Emisión" className="bg-[#0D0A08]">🟢 En Emisión</option>
-              <option value="Pausado" className="bg-[#0D0A08]">🟡 Pausado</option>
-              <option value="Finalizado" className="bg-[#0D0A08]">🔴 Finalizado</option>
+              <option value="En Emisión">En Emisión</option>
+              <option value="Pausado">Pausado</option>
+              <option value="Finalizado">Finalizado</option>
             </select>
           </div>
 
-          <div className="p-5 bg-black/40 border border-white/15 rounded-xl">
-            <label className="block mb-3 text-xs font-bold text-white uppercase tracking-wider">
-              📄 Formato Principal de Lectura de Documento
+          <div className="p-5 bg-hundido/60 border border-tinta/18 rounded-xl">
+            <label className="block mb-3 text-xs font-bold text-tinta uppercase tracking-wider">
+              Formato Principal de Lectura de Documento
             </label>
             <div className="grid grid-cols-3 gap-3 mb-4">
               <button
@@ -531,33 +531,33 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                 onClick={() => setDocType('none')}
                 className={`p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                   docType === 'none'
-                    ? 'bg-[#8B2FE0] text-white border-[#8B2FE0]'
-                    : 'bg-black/60 text-[#F2EDE4]/60 border-white/10'
+                    ? 'bg-purpura-wiener text-white border-purpura-wiener'
+                    : 'bg-campo text-tinta/70 border-tinta/12'
                 }`}
               >
-                🚫 Sin Documento
+                Sin Documento
               </button>
               <button
                 type="button"
                 onClick={() => setDocType('pdf')}
                 className={`p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                   docType === 'pdf'
-                    ? 'bg-[#8B2FE0] text-white border-[#8B2FE0]'
-                    : 'bg-black/60 text-[#F2EDE4]/60 border-white/10'
+                    ? 'bg-purpura-wiener text-white border-purpura-wiener'
+                    : 'bg-campo text-tinta/70 border-tinta/12'
                 }`}
               >
-                📄 Documento PDF
+                Documento PDF
               </button>
               <button
                 type="button"
                 onClick={() => setDocType('markdown')}
                 className={`p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                   docType === 'markdown'
-                    ? 'bg-[#8B2FE0] text-white border-[#8B2FE0]'
-                    : 'bg-black/60 text-[#F2EDE4]/60 border-white/10'
+                    ? 'bg-purpura-wiener text-white border-purpura-wiener'
+                    : 'bg-campo text-tinta/70 border-tinta/12'
                 }`}
               >
-                📖 Markdown (Obsidian)
+                Markdown (Obsidian)
               </button>
             </div>
 
@@ -565,14 +565,14 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
 
             {docType === 'pdf' && (
               <div className="pt-2">
-                <label className="block mb-2 text-xs font-bold text-[#C084FC] uppercase tracking-wider">
+                <label className="block mb-2 text-xs font-bold text-morado-tinta uppercase tracking-wider">
                   Adjuntar Archivo PDF (.pdf)
                 </label>
                 <input
                   type="file"
                   name="doc_file"
                   accept=".pdf,application/pdf"
-                  className="w-full p-3 border border-white/20 bg-black/80 text-white rounded-xl text-xs font-mono cursor-pointer"
+                  className="w-full p-3 border border-tinta/25 bg-campo text-tinta rounded-xl text-xs font-mono cursor-pointer"
                 />
               </div>
             )}
@@ -580,19 +580,19 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
             {docType === 'markdown' && (
               <div className="flex flex-col gap-4 pt-2">
                 <div>
-                  <label className="block mb-2 text-xs font-bold text-[#C084FC] uppercase tracking-wider">
+                  <label className="block mb-2 text-xs font-bold text-morado-tinta uppercase tracking-wider">
                     Opción A: Adjuntar Archivo Markdown (.md)
                   </label>
                   <input
                     type="file"
                     name="doc_file"
                     accept=".md,.markdown,text/markdown"
-                    className="w-full p-3 border border-white/20 bg-black/80 text-white rounded-xl text-xs font-mono cursor-pointer"
+                    className="w-full p-3 border border-tinta/25 bg-campo text-tinta rounded-xl text-xs font-mono cursor-pointer"
                   />
                 </div>
 
                 <div>
-                  <label className="block mb-2 text-xs font-bold text-[#C084FC] uppercase tracking-wider">
+                  <label className="block mb-2 text-xs font-bold text-morado-tinta uppercase tracking-wider">
                     Opción B: Redactar con Editor Interactivo &amp; Vista Previa (Sistema ESTRATO)
                   </label>
                   <MarkdownEditorWithPreview name="markdown_content" />
@@ -602,40 +602,40 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
           </div>
 
           {/* Multi-Media Extensions Section */}
-          <div className="p-5 bg-black/40 border border-[#FFD700]/30 rounded-xl space-y-4">
-            <span className="text-xs font-bold text-[#FFD700] uppercase tracking-wider block">
-              🎬 MULTIMEDIA ADICIONAL NO EXCLUYENTE (OPCIONAL)
+          <div className="p-5 bg-hundido/60 border border-ocre/30 rounded-xl space-y-4">
+            <span className="text-xs font-bold text-ocre uppercase tracking-wider block">
+              MULTIMEDIA ADICIONAL (OPCIONAL)
             </span>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block mb-1 text-[11px] font-bold text-white uppercase">
-                  🎬 URL de Video (YouTube / TikTok / Drive / MP4)
+                <label className="block mb-1 text-[11px] font-bold text-tinta uppercase">
+                  URL de Video (YouTube / TikTok / Drive / MP4)
                 </label>
                 <input
                   type="url"
                   name="video_url"
                   placeholder="https://www.youtube.com/watch?v=... o TikTok / Drive"
-                  className="w-full p-3 border border-white/20 bg-black/60 text-white rounded-xl text-xs font-mono"
+                  className="w-full p-3 border border-tinta/25 bg-campo text-tinta rounded-xl text-xs font-mono"
                 />
               </div>
 
               <div>
-                <label className="block mb-1 text-[11px] font-bold text-white uppercase">
-                  🎵 URL de Audio / Soundtrack BGM (MP3 / WAV)
+                <label className="block mb-1 text-[11px] font-bold text-tinta uppercase">
+                  URL de Audio / Soundtrack BGM (MP3 / WAV)
                 </label>
                 <input
                   type="url"
                   name="audio_url"
                   placeholder="https://ejemplo.com/soundtrack.mp3"
-                  className="w-full p-3 border border-white/20 bg-black/60 text-white rounded-xl text-xs font-mono"
+                  className="w-full p-3 border border-tinta/25 bg-campo text-tinta rounded-xl text-xs font-mono"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block mb-1 text-[11px] font-bold text-white uppercase">
-                🖼️ Galería de Ilustraciones (una fila por imagen, con vista previa)
+              <label className="block mb-1 text-[11px] font-bold text-tinta uppercase">
+                Galería de Ilustraciones (una fila por imagen, con vista previa)
               </label>
               <GalleryUrlsEditor
                 name="gallery_urls"
@@ -646,8 +646,8 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
             </div>
 
             <div>
-              <label className="block mb-1 text-[11px] font-bold text-white uppercase">
-                ⬇️ Enlaces de Descarga Externos (ej. Google Drive)
+              <label className="block mb-1 text-[11px] font-bold text-tinta uppercase">
+                Enlaces de Descarga Externos (ej. Google Drive)
               </label>
               <DownloadLinksEditor
                 name="download_links"
@@ -658,23 +658,23 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
           </div>
 
           <div>
-            <label className="block mb-2 text-xs font-bold text-[#F2EDE4] uppercase tracking-wider">
-              Sinopsis / Resumen Técnico <span className="text-[#8B2FE0]">*</span>
+            <label className="block mb-2 text-xs font-bold text-tinta uppercase tracking-wider">
+              Sinopsis / Resumen Técnico <span className="text-morado-tinta">*</span>
             </label>
             <textarea
               name="description"
               rows={4}
               required
               placeholder="Describe el concepto, sinopsis o ficha técnica de la obra..."
-              className="w-full p-3.5 border border-white/20 bg-black/60 text-white rounded-xl focus:border-[#8B2FE0] focus:outline-none resize-none text-xs leading-relaxed font-sans"
+              className="w-full p-3.5 border border-tinta/25 bg-campo text-tinta rounded-xl focus:border-purpura-wiener focus:outline-none resize-none text-xs leading-relaxed font-sans"
             />
           </div>
 
-          <div className="flex justify-end pt-4 border-t border-white/10 mt-2">
+          <div className="flex justify-end pt-4 border-t border-tinta/12 mt-2">
             <button
               type="submit"
               disabled={isPending}
-              className="bg-[#8B2FE0] hover:bg-[#C084FC] text-white font-bold px-8 py-4 rounded-xl text-xs uppercase tracking-widest transition-all shadow-xl flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="bg-purpura-wiener hover:bg-morado-tinta text-white font-bold px-8 py-4 rounded-xl text-xs uppercase tracking-widest transition-all shadow-xl flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : 'REGISTRAR OBRA EN CATÁLOGO →'}
             </button>
@@ -685,7 +685,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
       {/* MODE 2: EDIT EXISTING WORK */}
       {formMode === 'edit_work' && (
         <form ref={editFormRef} onSubmit={keepValues(updateProjectFormAction)} className="flex flex-col gap-6">
-          <div className="p-4 bg-[#7ED957]/15 border border-[#7ED957]/40 rounded-xl text-xs text-[#7ED957] leading-relaxed">
+          <div className="p-4 bg-musgo/15 border border-musgo/40 rounded-xl text-xs text-musgo leading-relaxed">
             <span className="font-bold flex items-center gap-1.5 mb-1">
               <FileEdit className="w-4 h-4" /> EDITANDO OBRA REGISTRADA
             </span>
@@ -693,19 +693,19 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
           </div>
 
           <div>
-            <label className="block mb-2 text-xs font-bold text-[#F2EDE4] uppercase tracking-wider">
-              Seleccionar Obra a Modificar <span className="text-[#8B2FE0]">*</span>
+            <label className="block mb-2 text-xs font-bold text-tinta uppercase tracking-wider">
+              Seleccionar Obra a Modificar <span className="text-morado-tinta">*</span>
             </label>
             <select
               name="target_project_id"
               required
               value={selectedProjectId}
               onChange={(e) => setSelectedProjectId(e.target.value)}
-              className="w-full p-3.5 border border-white/20 bg-black/60 text-white rounded-xl appearance-none text-xs font-mono font-bold"
+              className="w-full p-3.5 border border-tinta/25 bg-campo text-tinta rounded-xl appearance-none text-xs font-mono font-bold"
             >
               <option value="">-- SELECCIONAR OBRA REGISTRADA --</option>
               {projects.map((p) => (
-                <option key={p.id} value={p.id} className="bg-[#0D0A08]">
+                <option key={p.id} value={p.id}>
                   [{p.category.toUpperCase()}] {p.title}
                 </option>
               ))}
@@ -715,10 +715,10 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
           {selectedProjectId && (
             <>
               <div>
-                <label className="block mb-2 text-xs font-bold text-white uppercase tracking-wider">
+                <label className="block mb-2 text-xs font-bold text-tinta uppercase tracking-wider">
                   Imagen de Portada / Miniatura (Dejar vacío para mantener la actual)
                 </label>
-                <div className="relative w-full h-60 bg-black/60 border-2 border-dashed border-white/20 rounded-xl hover:border-[#7ED957] transition-all flex flex-col items-center justify-center overflow-hidden cursor-pointer group">
+                <div className="relative w-full h-60 bg-campo border-2 border-dashed border-tinta/25 rounded-xl hover:border-musgo transition-all flex flex-col items-center justify-center overflow-hidden cursor-pointer group">
                   <input
                     type="file"
                     name="file"
@@ -742,10 +742,10 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                     </>
                   ) : (
                     <div className="flex flex-col items-center pointer-events-none p-4 text-center">
-                      <div className="w-14 h-14 bg-[#7ED957]/20 rounded-full flex items-center justify-center mb-3 text-[#7ED957] border border-[#7ED957]/40 group-hover:scale-110 transition-all">
+                      <div className="w-14 h-14 bg-musgo/20 rounded-full flex items-center justify-center mb-3 text-musgo border border-musgo/40 group-hover:scale-110 transition-all">
                         <Upload className="w-6 h-6" />
                       </div>
-                      <span className="text-white text-xs font-bold uppercase tracking-wider mb-1">
+                      <span className="text-tinta text-xs font-bold uppercase tracking-wider mb-1">
                         Clic o arrastra para reemplazar portada
                       </span>
                     </div>
@@ -755,8 +755,8 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                 <div>
-                  <label className="block mb-2 text-xs font-bold text-[#F2EDE4] uppercase tracking-wider">
-                    Título de la Obra <span className="text-[#8B2FE0]">*</span>
+                  <label className="block mb-2 text-xs font-bold text-tinta uppercase tracking-wider">
+                    Título de la Obra <span className="text-morado-tinta">*</span>
                   </label>
                   <input
                     type="text"
@@ -764,47 +764,47 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                     required
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
-                    className="w-full p-3.5 border border-white/20 bg-black/60 text-white rounded-xl focus:border-[#7ED957] focus:outline-none text-xs font-mono"
+                    className="w-full p-3.5 border border-tinta/25 bg-campo text-tinta rounded-xl focus:border-musgo focus:outline-none text-xs font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block mb-2 text-xs font-bold text-[#F2EDE4] uppercase tracking-wider">
-                    Categoría ESTRATO <span className="text-[#8B2FE0]">*</span>
+                  <label className="block mb-2 text-xs font-bold text-tinta uppercase tracking-wider">
+                    Categoría ESTRATO <span className="text-morado-tinta">*</span>
                   </label>
                   <select
                     name="category"
                     value={editCategory}
                     onChange={(e) => setEditCategory(e.target.value)}
-                    className="w-full p-3.5 border border-white/20 bg-black/60 text-white rounded-xl appearance-none text-xs font-mono font-bold"
+                    className="w-full p-3.5 border border-tinta/25 bg-campo text-tinta rounded-xl appearance-none text-xs font-mono font-bold"
                   >
-                    <option value="apps-software" className="bg-[#0D0A08]">Apps &amp; BioTech</option>
-                    <option value="animaciones" className="bg-[#0D0A08]">Animaciones</option>
-                    <option value="visual-novel" className="bg-[#0D0A08]">Visual Novels</option>
-                    <option value="games" className="bg-[#0D0A08]">Games</option>
+                    <option value="apps-software">Apps &amp; BioTech</option>
+                    <option value="animaciones">Animaciones</option>
+                    <option value="visual-novel">Visual Novels</option>
+                    <option value="games">Games</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block mb-2 text-xs font-bold text-[#F2EDE4] uppercase tracking-wider">
-                  Estado de Publicación <span className="text-[#8B2FE0]">*</span>
+                <label className="block mb-2 text-xs font-bold text-tinta uppercase tracking-wider">
+                  Estado de Publicación <span className="text-morado-tinta">*</span>
                 </label>
                 <select
                   name="status"
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value)}
-                  className="w-full p-3.5 border border-white/20 bg-black/60 text-white rounded-xl appearance-none text-xs font-mono font-bold"
+                  className="w-full p-3.5 border border-tinta/25 bg-campo text-tinta rounded-xl appearance-none text-xs font-mono font-bold"
                 >
-                  <option value="En Emisión" className="bg-[#0D0A08]">🟢 En Emisión</option>
-                  <option value="Pausado" className="bg-[#0D0A08]">🟡 Pausado</option>
-                  <option value="Finalizado" className="bg-[#0D0A08]">🔴 Finalizado</option>
+                  <option value="En Emisión">En Emisión</option>
+                  <option value="Pausado">Pausado</option>
+                  <option value="Finalizado">Finalizado</option>
                 </select>
               </div>
 
-              <div className="p-5 bg-black/40 border border-white/15 rounded-xl">
-                <label className="block mb-3 text-xs font-bold text-white uppercase tracking-wider">
-                  📄 Formato Principal de Lectura
+              <div className="p-5 bg-hundido/60 border border-tinta/18 rounded-xl">
+                <label className="block mb-3 text-xs font-bold text-tinta uppercase tracking-wider">
+                  Formato Principal de Lectura
                 </label>
                 <div className="grid grid-cols-3 gap-3 mb-4">
                   <button
@@ -812,33 +812,33 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                     onClick={() => setEditDocType('none')}
                     className={`p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                       editDocType === 'none'
-                        ? 'bg-[#7ED957] text-[#0D0A08] border-[#7ED957]'
-                        : 'bg-black/60 text-[#F2EDE4]/60 border-white/10'
+                        ? 'bg-musgo text-white border-musgo'
+                        : 'bg-campo text-tinta/70 border-tinta/12'
                     }`}
                   >
-                    🚫 Sin Documento
+                    Sin Documento
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditDocType('pdf')}
                     className={`p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                       editDocType === 'pdf'
-                        ? 'bg-[#7ED957] text-[#0D0A08] border-[#7ED957]'
-                        : 'bg-black/60 text-[#F2EDE4]/60 border-white/10'
+                        ? 'bg-musgo text-white border-musgo'
+                        : 'bg-campo text-tinta/70 border-tinta/12'
                     }`}
                   >
-                    📄 Documento PDF
+                    Documento PDF
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditDocType('markdown')}
                     className={`p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                       editDocType === 'markdown'
-                        ? 'bg-[#7ED957] text-[#0D0A08] border-[#7ED957]'
-                        : 'bg-black/60 text-[#F2EDE4]/60 border-white/10'
+                        ? 'bg-musgo text-white border-musgo'
+                        : 'bg-campo text-tinta/70 border-tinta/12'
                     }`}
                   >
-                    📖 Markdown (Obsidian)
+                    Markdown (Obsidian)
                   </button>
                 </div>
 
@@ -846,14 +846,14 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
 
                 {editDocType === 'pdf' && (
                   <div className="pt-2">
-                    <label className="block mb-2 text-xs font-bold text-[#7ED957] uppercase tracking-wider">
+                    <label className="block mb-2 text-xs font-bold text-musgo uppercase tracking-wider">
                       Reemplazar Archivo PDF (.pdf)
                     </label>
                     <input
                       type="file"
                       name="doc_file"
                       accept=".pdf,application/pdf"
-                      className="w-full p-3 border border-white/20 bg-black/80 text-white rounded-xl text-xs font-mono cursor-pointer"
+                      className="w-full p-3 border border-tinta/25 bg-campo text-tinta rounded-xl text-xs font-mono cursor-pointer"
                     />
                   </div>
                 )}
@@ -861,19 +861,19 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                 {editDocType === 'markdown' && (
                   <div className="flex flex-col gap-4 pt-2">
                     <div>
-                      <label className="block mb-2 text-xs font-bold text-[#7ED957] uppercase tracking-wider">
+                      <label className="block mb-2 text-xs font-bold text-musgo uppercase tracking-wider">
                         Opción A: Reemplazar desde Archivo Markdown (.md)
                       </label>
                       <input
                         type="file"
                         name="doc_file"
                         accept=".md,.markdown,text/markdown"
-                        className="w-full p-3 border border-white/20 bg-black/80 text-white rounded-xl text-xs font-mono cursor-pointer"
+                        className="w-full p-3 border border-tinta/25 bg-campo text-tinta rounded-xl text-xs font-mono cursor-pointer"
                       />
                     </div>
 
                     <div>
-                      <label className="block mb-2 text-xs font-bold text-[#7ED957] uppercase tracking-wider">
+                      <label className="block mb-2 text-xs font-bold text-musgo uppercase tracking-wider">
                         Opción B: Editar Manuscrito Markdown Directo
                       </label>
                       <MarkdownEditorWithPreview
@@ -887,15 +887,15 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
               </div>
 
               {/* Multi-Media Extensions Section */}
-              <div className="p-5 bg-black/40 border border-[#FFD700]/30 rounded-xl space-y-4">
-                <span className="text-xs font-bold text-[#FFD700] uppercase tracking-wider block">
-                  🎬 MULTIMEDIA ADICIONAL NO EXCLUYENTE (OPCIONAL)
+              <div className="p-5 bg-hundido/60 border border-ocre/30 rounded-xl space-y-4">
+                <span className="text-xs font-bold text-ocre uppercase tracking-wider block">
+                  MULTIMEDIA ADICIONAL (OPCIONAL)
                 </span>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block mb-1 text-[11px] font-bold text-white uppercase">
-                      🎬 URL de Video (YouTube / TikTok / Drive / MP4)
+                    <label className="block mb-1 text-[11px] font-bold text-tinta uppercase">
+                      URL de Video (YouTube / TikTok / Drive / MP4)
                     </label>
                     <input
                       type="url"
@@ -903,13 +903,13 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                       value={editVideoUrl}
                       onChange={(e) => setEditVideoUrl(e.target.value)}
                       placeholder="https://www.youtube.com/watch?v=... o TikTok / Drive"
-                      className="w-full p-3 border border-white/20 bg-black/60 text-white rounded-xl text-xs font-mono"
+                      className="w-full p-3 border border-tinta/25 bg-campo text-tinta rounded-xl text-xs font-mono"
                     />
                   </div>
 
                   <div>
-                    <label className="block mb-1 text-[11px] font-bold text-white uppercase">
-                      🎵 URL de Audio / Soundtrack BGM (MP3 / WAV)
+                    <label className="block mb-1 text-[11px] font-bold text-tinta uppercase">
+                      URL de Audio / Soundtrack BGM (MP3 / WAV)
                     </label>
                     <input
                       type="url"
@@ -917,14 +917,14 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                       value={editAudioUrl}
                       onChange={(e) => setEditAudioUrl(e.target.value)}
                       placeholder="https://ejemplo.com/soundtrack.mp3"
-                      className="w-full p-3 border border-white/20 bg-black/60 text-white rounded-xl text-xs font-mono"
+                      className="w-full p-3 border border-tinta/25 bg-campo text-tinta rounded-xl text-xs font-mono"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block mb-1 text-[11px] font-bold text-white uppercase">
-                    🖼️ Galería de Ilustraciones (una fila por imagen, con vista previa)
+                  <label className="block mb-1 text-[11px] font-bold text-tinta uppercase">
+                    Galería de Ilustraciones (una fila por imagen, con vista previa)
                   </label>
                   <GalleryUrlsEditor
                     name="gallery_urls"
@@ -935,8 +935,8 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                 </div>
 
                 <div>
-                  <label className="block mb-1 text-[11px] font-bold text-white uppercase">
-                    ⬇️ Enlaces de Descarga Externos (ej. Google Drive)
+                  <label className="block mb-1 text-[11px] font-bold text-tinta uppercase">
+                    Enlaces de Descarga Externos (ej. Google Drive)
                   </label>
                   <DownloadLinksEditor
                     name="download_links"
@@ -947,8 +947,8 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
               </div>
 
               <div>
-                <label className="block mb-2 text-xs font-bold text-[#F2EDE4] uppercase tracking-wider">
-                  Sinopsis / Resumen Técnico <span className="text-[#8B2FE0]">*</span>
+                <label className="block mb-2 text-xs font-bold text-tinta uppercase tracking-wider">
+                  Sinopsis / Resumen Técnico <span className="text-morado-tinta">*</span>
                 </label>
                 <textarea
                   name="description"
@@ -956,15 +956,15 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                   required
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
-                  className="w-full p-3.5 border border-white/20 bg-black/60 text-white rounded-xl focus:border-[#7ED957] focus:outline-none resize-none text-xs leading-relaxed font-sans"
+                  className="w-full p-3.5 border border-tinta/25 bg-campo text-tinta rounded-xl focus:border-musgo focus:outline-none resize-none text-xs leading-relaxed font-sans"
                 />
               </div>
 
-              <div className="flex justify-end pt-4 border-t border-white/10 mt-2">
+              <div className="flex justify-end pt-4 border-t border-tinta/12 mt-2">
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="bg-[#7ED957] hover:bg-green-400 text-[#0D0A08] font-bold px-8 py-4 rounded-xl text-xs uppercase tracking-widest transition-all shadow-xl flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="bg-musgo hover:bg-musgo/85 text-white font-bold px-8 py-4 rounded-xl text-xs uppercase tracking-widest transition-all shadow-xl flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : 'GUARDAR CAMBIOS DE LA OBRA →'}
                 </button>
@@ -977,16 +977,16 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
       {/* MODE 3: APPEND CHAPTER */}
       {formMode === 'append_chapter' && (
         <form onSubmit={keepValues(appendAction)} className="flex flex-col gap-6">
-          <div className="p-4 bg-[#8B2FE0]/15 border border-[#8B2FE0]/40 rounded-xl text-xs text-[#C084FC] leading-relaxed">
+          <div className="p-4 bg-purpura-wiener/15 border border-purpura-wiener/40 rounded-xl text-xs text-morado-tinta leading-relaxed">
             <span className="font-bold flex items-center gap-1.5 mb-1">
               <BookOpen className="w-4 h-4" /> AÑADIR CAPÍTULO A UNA OBRA EXISTENTE
             </span>
-            Selecciona la Obra en la que deseas trabajar. Puedes elegir una <strong className="text-white">Temporada o Parte existente</strong> o crear una nueva para continuar redactando capítulos secuenciales.
+            Selecciona la Obra en la que deseas trabajar. Puedes elegir una <strong className="text-tinta">Temporada o Parte existente</strong> o crear una nueva para continuar redactando capítulos secuenciales.
           </div>
 
           <div>
-            <label className="block mb-2 text-xs font-bold text-[#F2EDE4] uppercase tracking-wider">
-              1. Seleccionar Obra Objetivo (Nivel 1) <span className="text-[#8B2FE0]">*</span>
+            <label className="block mb-2 text-xs font-bold text-tinta uppercase tracking-wider">
+              1. Seleccionar Obra Objetivo (Nivel 1) <span className="text-morado-tinta">*</span>
             </label>
             <select
               name="target_project_id"
@@ -996,11 +996,11 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                 setSelectedProjectId(e.target.value);
                 setSelectedAct('');
               }}
-              className="w-full p-3.5 border border-white/20 bg-black/60 text-white rounded-xl appearance-none text-xs font-mono font-bold"
+              className="w-full p-3.5 border border-tinta/25 bg-campo text-tinta rounded-xl appearance-none text-xs font-mono font-bold"
             >
               <option value="">-- SELECCIONAR OBRA REGISTRADA --</option>
               {projects.map((p) => (
-                <option key={p.id} value={p.id} className="bg-[#0D0A08]">
+                <option key={p.id} value={p.id}>
                   [{p.category.toUpperCase()}] {p.title}
                 </option>
               ))}
@@ -1008,13 +1008,13 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
           </div>
 
           <div>
-            <label className="block mb-2 text-xs font-bold text-[#F2EDE4] uppercase tracking-wider">
+            <label className="block mb-2 text-xs font-bold text-tinta uppercase tracking-wider">
               2. Parte / Temporada / Acto (Nivel 2)
             </label>
 
             {existingActs.length > 0 && (
               <div className="mb-3">
-                <span className="text-[11px] text-[#C084FC] block mb-1">
+                <span className="text-[11px] text-morado-tinta block mb-1">
                   Elegir de las Temporadas / Partes existentes en esta obra:
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -1023,8 +1023,8 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                     onClick={() => setSelectedAct('')}
                     className={`px-3 py-1.5 rounded-lg border text-xs font-bold cursor-pointer transition-all ${
                       selectedAct === ''
-                        ? 'bg-[#8B2FE0] text-white border-[#C084FC]'
-                        : 'bg-black/60 text-[#F2EDE4]/70 border-white/10 hover:border-white/30'
+                        ? 'bg-purpura-wiener text-white border-morado-tinta'
+                        : 'bg-campo text-tinta/80 border-tinta/12 hover:border-tinta/35'
                     }`}
                   >
                     + Crear nueva Temporada / Parte
@@ -1036,11 +1036,11 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                       onClick={() => setSelectedAct(act)}
                       className={`px-3 py-1.5 rounded-lg border text-xs font-bold cursor-pointer transition-all flex items-center gap-1.5 ${
                         selectedAct === act
-                          ? 'bg-[#8B2FE0] text-white border-[#C084FC]'
-                          : 'bg-black/60 text-[#C084FC] border-[#8B2FE0]/40 hover:bg-[#8B2FE0]/20'
+                          ? 'bg-purpura-wiener text-white border-morado-tinta'
+                          : 'bg-campo text-morado-tinta border-purpura-wiener/40 hover:bg-purpura-wiener/20'
                       }`}
                     >
-                      <Layers className="w-3 h-3 text-[#FFD700]" />
+                      <Layers className="w-3 h-3 text-ocre" />
                       <span>{act}</span>
                     </button>
                   ))}
@@ -1054,35 +1054,35 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
               value={selectedAct}
               onChange={(e) => setSelectedAct(e.target.value)}
               placeholder="Ej: Temporada 1, Parte I: Las Sombras, Prólogos"
-              className="w-full p-3.5 border border-white/20 bg-black/60 text-white rounded-xl text-xs font-mono"
+              className="w-full p-3.5 border border-tinta/25 bg-campo text-tinta rounded-xl text-xs font-mono"
             />
           </div>
 
           <div>
-            <label className="block mb-2 text-xs font-bold text-[#F2EDE4] uppercase tracking-wider">
-              3. Nombre del Capítulo (Nivel 3) <span className="text-[#8B2FE0]">*</span>
+            <label className="block mb-2 text-xs font-bold text-tinta uppercase tracking-wider">
+              3. Nombre del Capítulo (Nivel 3) <span className="text-morado-tinta">*</span>
             </label>
             <input
               type="text"
               name="chapter_title"
               required
               placeholder="Ej: Prólogo: El Inicio, Capítulo 1, Capítulo 1.5: Interludio, Epílogo"
-              className="w-full p-3.5 border border-white/20 bg-black/60 text-white rounded-xl text-xs font-mono"
+              className="w-full p-3.5 border border-tinta/25 bg-campo text-tinta rounded-xl text-xs font-mono"
             />
           </div>
 
           <div>
-            <label className="block mb-2 text-xs font-bold text-[#C084FC] uppercase tracking-wider">
+            <label className="block mb-2 text-xs font-bold text-morado-tinta uppercase tracking-wider">
               4. Redactar Contenido del Capítulo (Editor Interactivo &amp; Live Preview)
             </label>
             <MarkdownEditorWithPreview name="markdown_content" />
           </div>
 
-          <div className="flex justify-end pt-4 border-t border-white/10 mt-2">
+          <div className="flex justify-end pt-4 border-t border-tinta/12 mt-2">
             <button
               type="submit"
               disabled={isPending}
-              className="bg-[#8B2FE0] hover:bg-[#C084FC] text-white font-bold px-8 py-4 rounded-xl text-xs uppercase tracking-widest transition-all shadow-xl flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="bg-purpura-wiener hover:bg-morado-tinta text-white font-bold px-8 py-4 rounded-xl text-xs uppercase tracking-widest transition-all shadow-xl flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : 'ANEXAR CAPÍTULO A LA OBRA →'}
             </button>
@@ -1093,16 +1093,16 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
       {/* MODE 4: MANAGE STUDIO & EDIT CHAPTERS */}
       {formMode === 'manage_studio' && (
         <div className="space-y-6">
-          <div className="p-4 bg-[#7ED957]/15 border border-[#7ED957]/40 rounded-xl text-xs text-[#7ED957] leading-relaxed flex items-center justify-between">
+          <div className="p-4 bg-musgo/15 border border-musgo/40 rounded-xl text-xs text-musgo leading-relaxed flex items-center justify-between">
             <div>
               <span className="font-bold flex items-center gap-1.5 mb-1">
                 <FolderTree className="w-4 h-4" /> CMS EDITOR DE ESTRUCTURA DE OBRA &amp; AUTO-SAVE DRAG &amp; DROP
               </span>
-              Arrastra cualquier capítulo <strong className="text-white">⠿</strong> y <strong className="text-white">suéltalo dentro de otra Temporada</strong>. El cambio se guarda <strong className="text-white">automáticamente en Supabase</strong> de inmediato.
+              Arrastra cualquier capítulo <strong className="text-tinta">⠿</strong> y <strong className="text-tinta">suéltalo dentro de otra Temporada</strong>. El cambio se guarda <strong className="text-tinta">automáticamente en Supabase</strong> de inmediato.
             </div>
 
             {autoSaveStatus && (
-              <div className="flex items-center gap-2 font-bold px-3 py-1.5 rounded-lg bg-black/60 border border-[#7ED957] text-[#7ED957] shrink-0 text-[11px] animate-fadeIn">
+              <div className="flex items-center gap-2 font-bold px-3 py-1.5 rounded-lg bg-campo border border-musgo text-musgo shrink-0 text-[11px] animate-fadeIn">
                 {autoSaveStatus === 'saving' ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin" /> Guardando en Supabase...
@@ -1118,8 +1118,8 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
 
           {/* Select Work */}
           <div>
-            <label className="block mb-2 text-xs font-bold text-[#F2EDE4] uppercase tracking-wider">
-              Seleccionar Obra a Gestionar / Editar <span className="text-[#8B2FE0]">*</span>
+            <label className="block mb-2 text-xs font-bold text-tinta uppercase tracking-wider">
+              Seleccionar Obra a Gestionar / Editar <span className="text-morado-tinta">*</span>
             </label>
             <select
               value={selectedProjectId}
@@ -1128,11 +1128,11 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                 setEditingChapterIndex(null);
                 setRenamingActName(null);
               }}
-              className="w-full p-3.5 border border-white/20 bg-black/60 text-white rounded-xl appearance-none text-xs font-mono font-bold"
+              className="w-full p-3.5 border border-tinta/25 bg-campo text-tinta rounded-xl appearance-none text-xs font-mono font-bold"
             >
               <option value="">-- SELECCIONAR OBRA PARA EDITAR --</option>
               {projects.map((p) => (
-                <option key={p.id} value={p.id} className="bg-[#0D0A08]">
+                <option key={p.id} value={p.id}>
                   [{p.category.toUpperCase()}] {p.title}
                 </option>
               ))}
@@ -1141,17 +1141,17 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
 
           {/* Tree Structure Display */}
           {selectedProjectId && (
-            <div className="space-y-6 pt-4 border-t border-white/15">
+            <div className="space-y-6 pt-4 border-t border-tinta/18">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                <span className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-[#C084FC]" />
+                <span className="text-xs font-bold text-tinta uppercase tracking-wider flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-morado-tinta" />
                   ESTRUCTURA DE {currentProject ? currentProject.title : 'OBRA SELECCIONADA'} ({chapters.length} CAPÍTULOS EN {actGroupsState.length} TEMPORADAS)
                 </span>
 
                 <button
                   type="button"
                   onClick={() => setShowCreateActModal(true)}
-                  className="px-3.5 py-2 bg-[#FFD700]/20 hover:bg-[#FFD700] text-[#FFD700] hover:text-[#0D0A08] border border-[#FFD700]/50 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shadow-lg"
+                  className="px-3.5 py-2 bg-ocre/20 hover:bg-ocre text-ocre hover:text-white border border-ocre/50 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shadow-lg"
                 >
                   <FolderPlus className="w-4 h-4" />
                   <span>+ CREAR TEMPORADA VACÍA</span>
@@ -1160,15 +1160,15 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
 
               {/* CREATE EMPTY ACT MODAL */}
               {showCreateActModal && (
-                <div className="p-4 bg-black/95 border border-[#FFD700] rounded-xl space-y-3 shadow-2xl animate-fadeIn">
-                  <div className="flex items-center justify-between border-b border-white/15 pb-2">
-                    <span className="text-xs font-bold text-[#FFD700] uppercase flex items-center gap-2">
+                <div className="p-4 bg-hoja border border-ocre rounded-xl space-y-3 shadow-2xl animate-fadeIn">
+                  <div className="flex items-center justify-between border-b border-tinta/18 pb-2">
+                    <span className="text-xs font-bold text-ocre uppercase flex items-center gap-2">
                       <FolderPlus className="w-4 h-4" /> CREAR NUEVA TEMPORADA O PARTE VACÍA
                     </span>
                     <button
                       type="button"
                       onClick={() => setShowCreateActModal(false)}
-                      className="p-1 text-[#F2EDE4]/60 hover:text-white cursor-pointer"
+                      className="p-1 text-tinta/70 hover:text-tinta cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1183,12 +1183,12 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                       onChange={(e) => setNewEmptyActName(e.target.value)}
                       required
                       placeholder="Ej: Temporada 2: El Conflicto, Epílogos &amp; Extras..."
-                      className="flex-1 p-2.5 border border-white/20 bg-black text-white rounded-lg text-xs font-mono"
+                      className="flex-1 p-2.5 border border-tinta/25 bg-campo text-tinta rounded-lg text-xs font-mono"
                     />
                     <button
                       type="submit"
                       disabled={isPending}
-                      className="px-5 py-2.5 bg-[#FFD700] text-[#0D0A08] font-bold rounded-lg text-xs hover:bg-yellow-400 cursor-pointer shadow-lg"
+                      className="px-5 py-2.5 bg-ocre text-white font-bold rounded-lg text-xs hover:bg-ocre/85 cursor-pointer shadow-lg"
                     >
                       CREAR TEMPORADA
                     </button>
@@ -1198,15 +1198,15 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
 
               {/* EDIT CHAPTER MODAL FORM WITH GUARANTEED REAL DYNAMIC INDEX */}
               {editingChapterIndex !== null && (
-                <div className="p-6 bg-black/95 border border-[#8B2FE0] rounded-2xl space-y-4 shadow-2xl animate-fadeIn">
-                  <div className="flex items-center justify-between border-b border-white/15 pb-3">
-                    <span className="text-xs font-bold text-[#C084FC] uppercase flex items-center gap-2">
+                <div className="p-6 bg-hoja border border-purpura-wiener rounded-2xl space-y-4 shadow-2xl animate-fadeIn">
+                  <div className="flex items-center justify-between border-b border-tinta/18 pb-3">
+                    <span className="text-xs font-bold text-morado-tinta uppercase flex items-center gap-2">
                       <Edit3 className="w-4 h-4" /> EDITANDO CAPÍTULO #{editingChapterIndex + 1}
                     </span>
                     <button
                       type="button"
                       onClick={() => setEditingChapterIndex(null)}
-                      className="p-1 text-[#F2EDE4]/60 hover:text-white cursor-pointer"
+                      className="p-1 text-tinta/70 hover:text-tinta cursor-pointer"
                     >
                       <X className="w-5 h-5" />
                     </button>
@@ -1225,7 +1225,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block mb-1 text-[11px] font-bold text-white uppercase">
+                        <label className="block mb-1 text-[11px] font-bold text-tinta uppercase">
                           Título del Capítulo
                         </label>
                         <input
@@ -1234,27 +1234,27 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                           value={editingChapterTitle}
                           onChange={(e) => setEditingChapterTitle(e.target.value)}
                           required
-                          className="w-full p-3 border border-white/20 bg-black text-white rounded-xl text-xs font-mono font-bold"
+                          className="w-full p-3 border border-tinta/25 bg-campo text-tinta rounded-xl text-xs font-mono font-bold"
                         />
                       </div>
 
                       {/* SELECTOR FOR MOVING CHAPTER TO ANOTHER ACT/SEASON */}
                       <div>
-                        <label className="block mb-1 text-[11px] font-bold text-[#FFD700] uppercase">
+                        <label className="block mb-1 text-[11px] font-bold text-ocre uppercase">
                           Mover a Temporada / Parte (Selector Nivel 2)
                         </label>
                         <select
                           value={editingChapterActSelect}
                           onChange={(e) => setEditingChapterActSelect(e.target.value)}
-                          className="w-full p-3 border border-white/20 bg-black text-white rounded-xl text-xs font-mono font-bold appearance-none mb-2"
+                          className="w-full p-3 border border-tinta/25 bg-campo text-tinta rounded-xl text-xs font-mono font-bold appearance-none mb-2"
                         >
-                          <option value="" className="bg-[#0D0A08]">-- Sin Temporada (Capítulo General) --</option>
+                          <option value="">-- Sin Temporada (Capítulo General) --</option>
                           {existingActs.map((act) => (
-                            <option key={act} value={act} className="bg-[#0D0A08]">
+                            <option key={act} value={act}>
                               Existente: {act}
                             </option>
                           ))}
-                          <option value="__new__" className="bg-[#0D0A08] text-[#FFD700]">
+                          <option value="__new__">
                             + Crear Nueva Temporada y mover aquí...
                           </option>
                         </select>
@@ -1266,14 +1266,14 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                             onChange={(e) => setEditingChapterCustomAct(e.target.value)}
                             required
                             placeholder="Escribe el nombre de la nueva Temporada..."
-                            className="w-full p-2.5 border border-[#FFD700] bg-black text-white rounded-xl text-xs font-mono font-bold"
+                            className="w-full p-2.5 border border-ocre bg-campo text-tinta rounded-xl text-xs font-mono font-bold"
                           />
                         )}
                       </div>
                     </div>
 
                     <div>
-                      <label className="block mb-1 text-[11px] font-bold text-[#C084FC] uppercase">
+                      <label className="block mb-1 text-[11px] font-bold text-morado-tinta uppercase">
                         Contenido del Capítulo (Markdown ESTRATO)
                       </label>
                       <MarkdownEditorWithPreview
@@ -1287,14 +1287,14 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                       <button
                         type="button"
                         onClick={() => setEditingChapterIndex(null)}
-                        className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold cursor-pointer"
+                        className="px-4 py-2 bg-tinta/6 hover:bg-tinta/12 text-tinta rounded-xl text-xs font-bold cursor-pointer"
                       >
                         CANCELAR
                       </button>
                       <button
                         type="submit"
                         disabled={isPending}
-                        className="px-6 py-2 bg-[#8B2FE0] hover:bg-[#C084FC] text-white rounded-xl text-xs font-bold transition-all shadow-xl flex items-center gap-2 cursor-pointer"
+                        className="px-6 py-2 bg-purpura-wiener hover:bg-morado-tinta text-white rounded-xl text-xs font-bold transition-all shadow-xl flex items-center gap-2 cursor-pointer"
                       >
                         <Save className="w-4 h-4" /> GUARDAR CAMBIOS DEL CAPÍTULO
                       </button>
@@ -1305,15 +1305,15 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
 
               {/* RENAME ACT FORM */}
               {renamingActName !== null && (
-                <div className="p-4 bg-black/90 border border-[#FFD700] rounded-xl space-y-3 shadow-xl">
-                  <div className="flex items-center justify-between border-b border-white/15 pb-2">
-                    <span className="text-xs font-bold text-[#FFD700] uppercase flex items-center gap-2">
+                <div className="p-4 bg-hoja border border-ocre rounded-xl space-y-3 shadow-xl">
+                  <div className="flex items-center justify-between border-b border-tinta/18 pb-2">
+                    <span className="text-xs font-bold text-ocre uppercase flex items-center gap-2">
                       <Layers className="w-4 h-4" /> RENOMBRAR TEMPORADA: {renamingActName}
                     </span>
                     <button
                       type="button"
                       onClick={() => setRenamingActName(null)}
-                      className="p-1 text-[#F2EDE4]/60 hover:text-white cursor-pointer"
+                      className="p-1 text-tinta/70 hover:text-tinta cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1329,12 +1329,12 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                       onChange={(e) => setNewActName(e.target.value)}
                       required
                       placeholder="Nuevo nombre para esta Temporada/Parte..."
-                      className="flex-1 p-2.5 border border-white/20 bg-black text-white rounded-lg text-xs font-mono"
+                      className="flex-1 p-2.5 border border-tinta/25 bg-campo text-tinta rounded-lg text-xs font-mono"
                     />
                     <button
                       type="submit"
                       disabled={isPending}
-                      className="px-4 py-2.5 bg-[#FFD700] text-[#0D0A08] font-bold rounded-lg text-xs hover:bg-yellow-400 cursor-pointer"
+                      className="px-4 py-2.5 bg-ocre text-white font-bold rounded-lg text-xs hover:bg-ocre/85 cursor-pointer"
                     >
                       GUARDAR
                     </button>
@@ -1368,19 +1368,19 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                           e.preventDefault();
                           handleContainerDrop(groupIdx);
                         }}
-                        className={`p-5 bg-[#FFD700]/10 border-2 border-dashed rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl transition-all ${
+                        className={`p-5 bg-ocre/10 border-2 border-dashed rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl transition-all ${
                           isDragOverTarget
-                            ? 'border-[#7ED957] bg-[#7ED957]/20 scale-[1.01]'
+                            ? 'border-musgo bg-musgo/20 scale-[1.01]'
                             : isBeingDragged
-                            ? 'opacity-30 border-white'
-                            : 'border-[#FFD700]/50 hover:border-[#FFD700]'
+                            ? 'opacity-30 border-tinta'
+                            : 'border-ocre/50 hover:border-ocre'
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className="p-2 cursor-grab text-[#FFD700] hover:text-white active:cursor-grabbing">
+                          <span className="p-2 cursor-grab text-ocre hover:text-tinta active:cursor-grabbing">
                             <GripVertical className="w-5 h-5" />
                           </span>
-                          <div className="flex items-center gap-2 text-xs font-bold text-[#FFD700] uppercase tracking-wider">
+                          <div className="flex items-center gap-2 text-xs font-bold text-ocre uppercase tracking-wider">
                             <Layers className="w-4 h-4" />
                             <span>{group.actName} (0 CAPÍTULOS - TEMPORADA VACÍA)</span>
                           </div>
@@ -1391,7 +1391,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                             type="button"
                             onClick={() => moveGroup(groupIdx, groupIdx - 1)}
                             disabled={groupIdx === 0}
-                            className="p-1.5 bg-white/10 hover:bg-white/20 text-white rounded cursor-pointer disabled:opacity-30"
+                            className="p-1.5 bg-tinta/6 hover:bg-tinta/12 text-tinta rounded cursor-pointer disabled:opacity-30"
                             title="Mover Temporada Arriba"
                           >
                             <ArrowUp className="w-3.5 h-3.5" />
@@ -1400,7 +1400,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                             type="button"
                             onClick={() => moveGroup(groupIdx, groupIdx + 1)}
                             disabled={groupIdx === actGroupsState.length - 1}
-                            className="p-1.5 bg-white/10 hover:bg-white/20 text-white rounded cursor-pointer disabled:opacity-30"
+                            className="p-1.5 bg-tinta/6 hover:bg-tinta/12 text-tinta rounded cursor-pointer disabled:opacity-30"
                             title="Mover Temporada Abajo"
                           >
                             <ArrowDown className="w-3.5 h-3.5" />
@@ -1412,7 +1412,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                               setRenamingActName(group.actName || '');
                               setNewActName(group.actName || '');
                             }}
-                            className="px-2.5 py-1 bg-white/10 hover:bg-white/20 text-white rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                            className="px-2.5 py-1 bg-tinta/6 hover:bg-tinta/12 text-tinta rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                           >
                             <Edit3 className="w-3 h-3" /> RENOMBRAR
                           </button>
@@ -1428,7 +1428,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                                   e.preventDefault();
                                 }
                               }}
-                              className="px-2.5 py-1 bg-[#7A1220]/40 hover:bg-[#7A1220] text-white rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer border border-[#7A1220]"
+                              className="px-2.5 py-1 bg-rojo-arterial/40 hover:bg-rojo-arterial text-rojo-arterial rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer border border-rojo-arterial hover:text-white"
                             >
                               <Trash2 className="w-3 h-3" /> ELIMINAR
                             </button>
@@ -1440,7 +1440,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                               setFormMode('append_chapter');
                               setSelectedAct(group.actName || '');
                             }}
-                            className="px-2.5 py-1 bg-[#FFD700] hover:bg-yellow-400 text-[#0D0A08] font-bold rounded text-[10px] flex items-center gap-1 cursor-pointer shadow-md"
+                            className="px-2.5 py-1 bg-ocre hover:bg-ocre/85 text-white font-bold rounded text-[10px] flex items-center gap-1 cursor-pointer shadow-md"
                           >
                             <PlusCircle className="w-3 h-3" /> + AÑADIR CAPÍTULO
                           </button>
@@ -1468,22 +1468,22 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                         e.preventDefault();
                         handleContainerDrop(groupIdx);
                       }}
-                      className={`p-5 bg-black/70 border-2 rounded-2xl space-y-4 shadow-xl relative transition-all ${
+                      className={`p-5 bg-campo border-2 rounded-2xl space-y-4 shadow-xl relative transition-all ${
                         isDragOverTarget
-                          ? 'border-[#7ED957] bg-[#7ED957]/10 scale-[1.005]'
+                          ? 'border-musgo bg-musgo/10 scale-[1.005]'
                           : isBeingDragged
-                          ? 'opacity-30 border-white'
-                          : 'border-[#8B2FE0]/50 hover:border-[#8B2FE0]'
+                          ? 'opacity-30 border-tinta'
+                          : 'border-purpura-wiener/50 hover:border-purpura-wiener'
                       }`}
                     >
                       {/* Parent Act Container Header */}
                       {group.actName ? (
-                        <div className="flex items-center justify-between pb-3 border-b border-[#FFD700]/30">
+                        <div className="flex items-center justify-between pb-3 border-b border-ocre/30">
                           <div className="flex items-center gap-3">
-                            <span className="p-1.5 cursor-grab text-[#C084FC] hover:text-white active:cursor-grabbing">
+                            <span className="p-1.5 cursor-grab text-morado-tinta hover:text-tinta active:cursor-grabbing">
                               <GripVertical className="w-5 h-5" />
                             </span>
-                            <div className="flex items-center gap-2 text-xs font-bold text-[#FFD700] uppercase tracking-wider">
+                            <div className="flex items-center gap-2 text-xs font-bold text-ocre uppercase tracking-wider">
                               <Layers className="w-4 h-4" />
                               <span>{group.actName} ({group.items.length} CAPÍTULOS)</span>
                             </div>
@@ -1494,7 +1494,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                               type="button"
                               onClick={() => moveGroup(groupIdx, groupIdx - 1)}
                               disabled={groupIdx === 0}
-                              className="p-1.5 bg-white/10 hover:bg-white/20 text-white rounded cursor-pointer disabled:opacity-30"
+                              className="p-1.5 bg-tinta/6 hover:bg-tinta/12 text-tinta rounded cursor-pointer disabled:opacity-30"
                               title="Mover Temporada Arriba"
                             >
                               <ArrowUp className="w-3.5 h-3.5" />
@@ -1503,7 +1503,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                               type="button"
                               onClick={() => moveGroup(groupIdx, groupIdx + 1)}
                               disabled={groupIdx === actGroupsState.length - 1}
-                              className="p-1.5 bg-white/10 hover:bg-white/20 text-white rounded cursor-pointer disabled:opacity-30"
+                              className="p-1.5 bg-tinta/6 hover:bg-tinta/12 text-tinta rounded cursor-pointer disabled:opacity-30"
                               title="Mover Temporada Abajo"
                             >
                               <ArrowDown className="w-3.5 h-3.5" />
@@ -1515,7 +1515,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                                 setRenamingActName(group.actName || '');
                                 setNewActName(group.actName || '');
                               }}
-                              className="px-2.5 py-1 bg-white/10 hover:bg-white/20 text-white rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1 bg-tinta/6 hover:bg-tinta/12 text-tinta rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                             >
                               <Edit3 className="w-3 h-3" /> RENOMBRAR
                             </button>
@@ -1531,7 +1531,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                                     e.preventDefault();
                                   }
                                 }}
-                                className="px-2.5 py-1 bg-[#7A1220]/40 hover:bg-[#7A1220] text-white rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer border border-[#7A1220]"
+                                className="px-2.5 py-1 bg-rojo-arterial/40 hover:bg-rojo-arterial text-rojo-arterial rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer border border-rojo-arterial hover:text-white"
                               >
                                 <Trash2 className="w-3 h-3" /> ELIMINAR
                               </button>
@@ -1543,16 +1543,16 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                                 setFormMode('append_chapter');
                                 setSelectedAct(group.actName || '');
                               }}
-                              className="px-2.5 py-1 bg-[#8B2FE0]/40 hover:bg-[#8B2FE0] text-[#F2EDE4] rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer border border-[#8B2FE0]"
+                              className="px-2.5 py-1 bg-purpura-wiener/40 hover:bg-purpura-wiener text-morado-tinta rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer border border-purpura-wiener hover:text-white"
                             >
                               <PlusCircle className="w-3 h-3" /> + AÑADIR CAPÍTULO
                             </button>
                           </div>
                         </div>
                       ) : (
-                        <div className="text-xs font-bold text-[#C084FC] uppercase pb-2 border-b border-white/10 flex items-center gap-2">
+                        <div className="text-xs font-bold text-morado-tinta uppercase pb-2 border-b border-tinta/12 flex items-center gap-2">
                           <span>CAPÍTULOS GENERALES / SIN TEMPORADA</span>
-                          <span className="text-[10px] text-[#F2EDE4]/60 bg-white/10 px-2 py-0.5 rounded">
+                          <span className="text-[10px] text-tinta/70 bg-tinta/6 px-2 py-0.5 rounded">
                             {group.items.length} Capítulos
                           </span>
                         </div>
@@ -1579,18 +1579,18 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                                 setDraggedChapter(null);
                                 setDragOverGroupIdx(null);
                               }}
-                              className="p-3.5 bg-[#160E0A] border border-white/15 hover:border-[#C084FC] rounded-xl flex items-center justify-between transition-all cursor-grab active:cursor-grabbing"
+                              className="p-3.5 bg-hoja border border-tinta/18 hover:border-morado-tinta rounded-xl flex items-center justify-between transition-all cursor-grab active:cursor-grabbing"
                             >
                               <div className="flex items-center gap-3">
-                                <span className="p-1 text-[#C084FC] hover:text-white">
+                                <span className="p-1 text-morado-tinta hover:text-tinta">
                                   <GripVertical className="w-4 h-4" />
                                 </span>
-                                <ChevronRight className="w-4 h-4 text-[#C084FC] shrink-0" />
+                                <ChevronRight className="w-4 h-4 text-morado-tinta shrink-0" />
                                 <div>
-                                  <span className="font-bold text-xs text-white block">
+                                  <span className="font-bold text-xs text-tinta block">
                                     {chap.title}
                                   </span>
-                                  <span className="text-[10px] text-[#F2EDE4]/50">
+                                  <span className="text-[10px] text-tinta/65">
                                     {parsedStory ? countWords(chapterBody(parsedStory, chap.index)).toLocaleString('es') : 0} palabras &bull; Sección #{realIndex >= 0 ? realIndex + 1 : '?'}
                                   </span>
                                 </div>
@@ -1601,7 +1601,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                                   type="button"
                                   onClick={() => moveChapterInGroup(groupIdx, chapIdxInGroup, chapIdxInGroup - 1)}
                                   disabled={chapIdxInGroup === 0}
-                                  className="p-1.5 bg-white/10 hover:bg-white/20 text-white rounded cursor-pointer disabled:opacity-20"
+                                  className="p-1.5 bg-tinta/6 hover:bg-tinta/12 text-tinta rounded cursor-pointer disabled:opacity-20"
                                   title="Subir Capítulo"
                                 >
                                   <ArrowUp className="w-3 h-3" />
@@ -1610,7 +1610,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                                   type="button"
                                   onClick={() => moveChapterInGroup(groupIdx, chapIdxInGroup, chapIdxInGroup + 1)}
                                   disabled={chapIdxInGroup === group.items.length - 1}
-                                  className="p-1.5 bg-white/10 hover:bg-white/20 text-white rounded cursor-pointer disabled:opacity-20"
+                                  className="p-1.5 bg-tinta/6 hover:bg-tinta/12 text-tinta rounded cursor-pointer disabled:opacity-20"
                                   title="Bajar Capítulo"
                                 >
                                   <ArrowDown className="w-3 h-3" />
@@ -1619,7 +1619,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                                 <button
                                   type="button"
                                   onClick={() => startEditingChapter(chap)}
-                                  className="p-2 bg-[#8B2FE0]/30 hover:bg-[#8B2FE0] text-white rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-all border border-[#8B2FE0]/50"
+                                  className="p-2 bg-purpura-wiener/30 hover:bg-purpura-wiener text-morado-tinta rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-all border border-purpura-wiener/50 hover:text-white"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" /> EDITAR / MOVER
                                 </button>
@@ -1636,7 +1636,7 @@ export function ProjectForm({ projects = [] }: { projects?: ExistingProjectOptio
                                         e.preventDefault();
                                       }
                                     }}
-                                    className="p-2 bg-[#7A1220]/30 hover:bg-[#7A1220] text-[#F2EDE4] rounded-lg text-xs font-bold cursor-pointer transition-all border border-[#7A1220]/50"
+                                    className="p-2 bg-rojo-arterial/30 hover:bg-rojo-arterial text-rojo-arterial rounded-lg text-xs font-bold cursor-pointer transition-all border border-rojo-arterial/50 hover:text-white"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>

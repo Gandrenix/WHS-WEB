@@ -15,6 +15,16 @@
   --color-verde-agar: #7ED957;
   --color-rojo-arterial: #7A1220;
 
+  /* Panel de administración «Cuaderno de Estratos»: papel claro y tinta de tierra. */
+  --color-papel: #F2EDE4;
+  --color-hoja: #FBF7F0;
+  --color-hundido: #EADFD1;
+  --color-campo: #FFFDFA;
+  --color-tinta: #2B1B14;
+  --color-morado-tinta: #5B2496;
+  --color-musgo: #3F6B22;
+  --color-ocre: #7A5200;
+
   /* Fallbacks para mantener compatibilidad */
   --color-primary: #8B2FE0;
   --color-secondary: #7ED957;

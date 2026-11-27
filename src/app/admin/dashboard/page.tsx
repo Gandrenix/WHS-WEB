@@ -1,96 +1,103 @@
-import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { createClient } from '@/shared/lib/supabase/server';
-import { getAllProjects } from '@/entities/project/server';
-import { getProfile } from '@/entities/profile/server';
+import { ChevronRight, ExternalLink, Layers, Mail, MessageCircle, PlusCircle } from 'lucide-react';
+import { PageHeader } from '@/features/admin-dashboard';
+import { getContactMessages, getUnreadMessagesCount, requireAdmin } from '@/features/admin-dashboard/server';
 import { getTotalCommentsCount } from '@/entities/comment/server';
-import { ProjectList, AdminSidebar } from '@/features/admin-dashboard';
-import { SignOutButton } from '@/features/auth';
+import { formatRelativeTime } from '@/shared/lib/formatRelativeTime';
 
-export default async function DashboardPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-  if (!user) {
-    redirect('/login');
-  }
+export default async function TodayPage() {
+  await requireAdmin();
+  const [unread, messages, comments] = await Promise.all([
+    getUnreadMessagesCount(),
+    getContactMessages(3),
+    getTotalCommentsCount(),
+  ]);
 
-  // Defensa en profundidad: el middleware ya filtra por rol, pero esta página
-  // también verifica por si se accede en un contexto donde el middleware no corrió.
-  const profile = await getProfile(user.id);
-  if (profile?.role !== 'admin') {
-    redirect('/biblioteca');
-  }
+  const pending = [
+    {
+      href: '/admin/dashboard/buzon',
+      Icon: Mail,
+      text: unread ? count(unread, 'mensaje sin leer', 'mensajes sin leer') : 'Ningún mensaje sin leer',
+    },
+    {
+      href: '/admin/dashboard/comunidad',
+      Icon: MessageCircle,
+      text: comments ? count(comments, 'comentario en las obras', 'comentarios en las obras') : 'Sin comentarios todavía',
+    },
+  ];
 
-  const projects = await getAllProjects();
-  const lightweightProjects = projects.map(({ markdown_content, ...rest }) => rest);
-  const commentCount = await getTotalCommentsCount();
+  const shortcuts = [
+    { href: '/admin/dashboard/nuevo', Icon: PlusCircle, title: 'Registrar una obra', note: 'O sumar un capítulo a una que ya existe' },
+    { href: '/admin/dashboard/sitio', Icon: Layers, title: 'Editar la web', note: 'Sección por sección, de la superficie al fondo' },
+  ];
 
   return (
-    <div className="min-h-screen bg-[#0D0A08] text-[#F2EDE4] flex font-mono">
-      <AdminSidebar
-        activeSection="publicaciones"
-        userEmail={user.email || ''}
-        signOutButton={<SignOutButton />}
-        projectCount={projects.length}
-        commentCount={commentCount}
-      />
+    <>
+      <PageHeader title="Hoy" description="Lo que espera respuesta y los atajos del taller." />
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col min-w-0">
-        {/* Mobile Header */}
-        <header className="md:hidden bg-[#120A08] border-b border-white/15 p-4 flex justify-between items-center sticky top-0 z-10">
-          <div className="font-mono font-bold text-white text-sm">WHS CONTROL</div>
-          <SignOutButton />
-        </header>
+      <div className="grid gap-8 lg:grid-cols-2">
+        <section aria-labelledby="pendientes">
+          <h2 id="pendientes" className="mb-3 font-fraunces text-xl font-semibold">Pendientes</h2>
+          <ul className="cuaderno-ficha divide-y divide-tinta/12">
+            {pending.map(({ href, Icon, text }) => (
+              <li key={href}>
+                <Link href={href} className="flex items-center gap-3 px-4 py-4 text-sm font-semibold hover:bg-hundido/60">
+                  <Icon className="h-5 w-5 shrink-0 text-morado-tinta" aria-hidden="true" />
+                  <span className="flex-1">{text}</span>
+                  <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
 
-        <div className="p-6 lg:p-10 max-w-7xl mx-auto w-full">
-          {/* Metrics Stats Banner */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-            <div className="p-5 rounded-xl bg-[#160E0A] border border-white/15">
-              <div className="text-[10px] text-[#F2EDE4]/60 font-bold uppercase mb-1">
-                REGISTROS PUBLICADOS
-              </div>
-              <div className="text-3xl font-black text-white">{projects.length}</div>
-            </div>
-            <div className="p-5 rounded-xl bg-[#160E0A] border border-white/15">
-              <div className="text-[10px] text-[#7ED957] font-bold uppercase mb-1">
-                SISTEMA OPERATIVO
-              </div>
-              <div className="text-3xl font-black text-[#7ED957]">100% OK</div>
-            </div>
-            <div className="p-5 rounded-xl bg-[#160E0A] border border-white/15">
-              <div className="text-[10px] text-[#C084FC] font-bold uppercase mb-1">
-                CATEGORÍAS DE OBRA
-              </div>
-              <div className="text-xs font-bold text-[#F2EDE4] mt-2">
-                APPS &bull; ANIMACIONES &bull; VISUAL NOVELS &bull; GAMES
-              </div>
-            </div>
-          </div>
+          <h2 className="mb-3 mt-8 font-fraunces text-xl font-semibold">Atajos</h2>
+          <ul className="space-y-3">
+            {shortcuts.map(({ href, Icon, title, note }) => (
+              <li key={href}>
+                <Link href={href} className="cuaderno-ficha flex items-center gap-3 px-4 py-4 hover:bg-hundido/60">
+                  <Icon className="h-5 w-5 shrink-0 text-morado-tinta" aria-hidden="true" />
+                  <span className="flex-1">
+                    <strong className="block text-sm">{title}</strong>
+                    <span className="block text-xs text-tinta/70">{note}</span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+            <li>
+              <a href="/" target="_blank" rel="noreferrer" className="cuaderno-boton-suave w-full">
+                Ver la web publicada <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </li>
+          </ul>
+        </section>
 
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-10 pb-6 border-b border-white/15">
-            <div>
-              <h1 className="text-3xl font-black text-white uppercase tracking-tight">
-                Panel de Comando &amp; Registro
-              </h1>
-              <p className="text-[#F2EDE4]/70 text-xs mt-1">
-                Administración de la base de datos de publicaciones y prototipos de Wiener Hound Studios.
-              </p>
-            </div>
-            <Link
-              href="/admin/dashboard/nuevo"
-              className="bg-[#8B2FE0] hover:bg-[#C084FC] text-white font-bold px-6 py-3 rounded-xl text-xs uppercase tracking-widest transition-all shadow-lg whitespace-nowrap"
-            >
-              + REGISTRAR OBRA
-            </Link>
-          </div>
-
-          <ProjectList projects={lightweightProjects as any} />
-        </div>
-      </main>
-    </div>
+        <section aria-labelledby="recientes">
+          <h2 id="recientes" className="mb-3 font-fraunces text-xl font-semibold">Últimos mensajes</h2>
+          {messages.length === 0 ? (
+            <p className="cuaderno-vacio">Todavía no ha llegado ningún mensaje por el formulario.</p>
+          ) : (
+            <ul className="space-y-3">
+              {messages.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href="/admin/dashboard/buzon"
+                    className={`cuaderno-ficha block px-4 py-3 hover:bg-hundido/60 ${item.is_read ? '' : 'cuaderno-ficha-pendiente'}`}
+                  >
+                    <span className="flex items-baseline justify-between gap-3">
+                      <strong className="truncate text-sm">{item.name}</strong>
+                      <span className="shrink-0 font-mono text-xs text-tinta/65">{formatRelativeTime(item.created_at)}</span>
+                    </span>
+                    <span className="mt-1 line-clamp-2 block text-sm text-tinta/80">{item.message}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </>
   );
 }

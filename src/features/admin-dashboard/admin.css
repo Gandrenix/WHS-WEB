@@ -1,0 +1,63 @@
+/* Panel «Cuaderno de Estratos»: papel punteado, fichas y cortes de terreno. */
+.cuaderno {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-tinta) 9%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.cuaderno :focus-visible { outline: 3px solid var(--color-purpura-wiener); outline-offset: 2px; }
+.cuaderno aside :focus-visible, .cuaderno-nav :focus-visible { outline-color: var(--color-purpura-glow); }
+
+.cuaderno-nav-lateral { position: relative; z-index: 10; display: flex; flex-direction: column; gap: .25rem; padding: 0 .75rem; }
+.cuaderno-nav-lateral a {
+  display: flex; align-items: center; gap: .75rem; padding: .7rem .75rem; border-radius: .6rem;
+  font: 500 .86rem var(--font-mono); color: color-mix(in srgb, var(--color-hueso) 82%, transparent);
+}
+.cuaderno-nav-lateral a:hover { background: color-mix(in srgb, var(--color-hueso) 9%, transparent); color: var(--color-hueso); }
+.cuaderno-nav-lateral a[aria-current="page"] { background: var(--color-purpura-wiener); color: #fff; }
+.cuaderno-nav-lateral b { margin-left: auto; }
+.cuaderno-nav b {
+  min-width: 1.35rem; padding: .05rem .35rem; border-radius: 99px; text-align: center;
+  font: 600 .68rem var(--font-mono); background: var(--color-hueso); color: var(--color-tinta);
+}
+.cuaderno-nav-inferior { display: grid; grid-template-columns: repeat(5, 1fr); padding: .35rem .35rem calc(.35rem + env(safe-area-inset-bottom)); }
+.cuaderno-nav-inferior a {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .45rem 0;
+  border-radius: .6rem; font: 500 .68rem var(--font-mono); color: color-mix(in srgb, var(--color-hueso) 78%, transparent);
+}
+.cuaderno-nav-inferior a[aria-current="page"] { background: var(--color-purpura-wiener); color: #fff; }
+.cuaderno-nav-inferior b { position: absolute; top: .15rem; right: 14%; }
+
+.cuaderno-corte { position: absolute; inset: auto 0 0; width: 100%; height: 150px; pointer-events: none; }
+.cuaderno-corte path:nth-child(1) { fill: color-mix(in srgb, var(--color-hueso) 7%, var(--color-tierra-profunda)); }
+.cuaderno-corte path:nth-child(2) { fill: color-mix(in srgb, var(--color-purpura-glow) 14%, var(--color-tierra-profunda)); }
+.cuaderno-corte path:nth-child(3) { fill: color-mix(in srgb, var(--color-negro-tierra) 55%, var(--color-tierra-profunda)); }
+
+.cuaderno-ficha {
+  background: var(--color-hoja); border: 1px solid color-mix(in srgb, var(--color-tinta) 18%, transparent);
+  border-radius: 2px 1rem 2px 2px; box-shadow: -3px 3px 0 color-mix(in srgb, var(--color-tinta) 12%, transparent);
+}
+.cuaderno-ficha-pendiente { border-left: 4px solid var(--color-purpura-wiener); }
+.cuaderno-vacio {
+  padding: 2.5rem 1.25rem; text-align: center; font-size: .92rem;
+  border: 1px dashed color-mix(in srgb, var(--color-tinta) 30%, transparent); border-radius: 1rem;
+  background: var(--color-hoja);
+}
+.cuaderno-boton, .cuaderno-boton-suave {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem;
+  padding: .6rem 1.1rem; border-radius: .6rem; font: 600 .8rem var(--font-mono); cursor: pointer;
+}
+.cuaderno-boton { background: var(--color-purpura-wiener); color: #fff; }
+.cuaderno-boton:hover { background: var(--color-morado-tinta); }
+.cuaderno-boton-suave { border: 1px solid color-mix(in srgb, var(--color-tinta) 35%, transparent); background: var(--color-campo); color: var(--color-tinta); }
+.cuaderno-boton-suave:hover { border-color: var(--color-purpura-wiener); }
+.cuaderno-boton-suave:disabled { opacity: .55; cursor: wait; }
+
+/* Corte de terreno del área «Sitio»: de la superficie a la roca madre. */
+.cuaderno-capas { list-style: none; margin: 0; padding: 0; }
+.cuaderno-capas > li {
+  --tierra: 0%;
+  position: relative; margin-top: -.55rem; padding: 1.35rem 1.1rem 1.1rem;
+  background: color-mix(in srgb, var(--color-tierra-profunda) var(--tierra), var(--color-hoja));
+  clip-path: polygon(0 .55rem, 9% 0, 21% .45rem, 36% .1rem, 52% .6rem, 69% .05rem, 84% .5rem, 100% .15rem, 100% 100%, 0 100%);
+}
+.cuaderno-capas > li:first-child { margin-top: 0; }
+.cuaderno-capas > li[data-oscura] { color: var(--color-hueso); }

@@ -50,12 +50,12 @@ export function GalleryUrlRow({ index, url, isFirst, isLast, onUpdate, onRemove,
 
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-center gap-2 p-2 bg-black/60 border border-white/15 rounded-xl">
-        <span className="shrink-0 w-5 text-center text-[10px] font-bold text-[#F2EDE4]/40">{index + 1}</span>
+      <div className="flex items-center gap-2 p-2 bg-campo border border-tinta/18 rounded-xl">
+        <span className="shrink-0 w-5 text-center text-[10px] font-bold text-tinta/60">{index + 1}</span>
 
-        <div className="relative shrink-0 w-12 h-12 rounded-lg overflow-hidden border border-white/15 bg-black/80">
+        <div className="relative shrink-0 w-12 h-12 rounded-lg overflow-hidden border border-tinta/18 bg-hoja">
           {isUploading ? (
-            <div className="w-full h-full flex items-center justify-center text-[#8B2FE0]">
+            <div className="w-full h-full flex items-center justify-center text-morado-tinta">
               <Loader2 className="w-4 h-4 animate-spin" />
             </div>
           ) : url && !showShareLinkWarning ? (
@@ -77,12 +77,12 @@ export function GalleryUrlRow({ index, url, isFirst, isLast, onUpdate, onRemove,
                   (e.target as HTMLImageElement).style.opacity = '0';
                 }}
               />
-              <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-white opacity-0 transition-opacity group-hover/thumb:opacity-100 group-focus-visible/thumb:opacity-100">
+              <span className="absolute inset-0 flex items-center justify-center bg-hoja text-tinta opacity-0 transition-opacity group-hover/thumb:opacity-100 group-focus-visible/thumb:opacity-100">
                 <Maximize2 className="w-4 h-4" />
               </span>
             </button>
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-[#F2EDE4]/20">
+            <div className="w-full h-full flex items-center justify-center text-tinta/20">
               <ImageOff className="w-4 h-4" />
             </div>
           )}
@@ -93,7 +93,7 @@ export function GalleryUrlRow({ index, url, isFirst, isLast, onUpdate, onRemove,
           value={url}
           onChange={(e) => onUpdate(index, e.target.value)}
           placeholder="https://ejemplo.com/imagen.jpg"
-          className="flex-1 min-w-0 p-2 border border-white/15 bg-black/40 text-white rounded-lg text-xs font-mono"
+          className="flex-1 min-w-0 p-2 border border-tinta/18 bg-hundido/60 text-tinta rounded-lg text-xs font-mono"
         />
 
         {/* Input de archivo oculto: el botón solo lo abre, la subida real la dispara el
@@ -110,7 +110,7 @@ export function GalleryUrlRow({ index, url, isFirst, isLast, onUpdate, onRemove,
           onClick={() => fileInputRef.current?.click()}
           disabled={isUploading}
           title="Subir imagen desde el equipo"
-          className="shrink-0 p-1.5 text-[#F2EDE4]/50 hover:text-[#8B2FE0] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="shrink-0 p-1.5 text-tinta/65 hover:text-morado-tinta disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           aria-label="Subir imagen desde el equipo"
         >
           <Upload className="w-3.5 h-3.5" />
@@ -121,7 +121,7 @@ export function GalleryUrlRow({ index, url, isFirst, isLast, onUpdate, onRemove,
             type="button"
             onClick={() => onMove(index, -1)}
             disabled={isFirst}
-            className="p-1.5 text-[#F2EDE4]/50 hover:text-white disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer"
+            className="p-1.5 text-tinta/65 hover:text-tinta disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer"
             aria-label="Mover arriba"
           >
             <ChevronUp className="w-3.5 h-3.5" />
@@ -130,7 +130,7 @@ export function GalleryUrlRow({ index, url, isFirst, isLast, onUpdate, onRemove,
             type="button"
             onClick={() => onMove(index, 1)}
             disabled={isLast}
-            className="p-1.5 text-[#F2EDE4]/50 hover:text-white disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer"
+            className="p-1.5 text-tinta/65 hover:text-tinta disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer"
             aria-label="Mover abajo"
           >
             <ChevronDown className="w-3.5 h-3.5" />
@@ -138,7 +138,7 @@ export function GalleryUrlRow({ index, url, isFirst, isLast, onUpdate, onRemove,
           <button
             type="button"
             onClick={() => onRemove(index)}
-            className="p-1.5 text-[#7A1220] hover:text-[#ff4d5e] cursor-pointer"
+            className="p-1.5 text-rojo-arterial hover:text-rojo-arterial cursor-pointer"
             aria-label="Quitar imagen"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -154,7 +154,7 @@ export function GalleryUrlRow({ index, url, isFirst, isLast, onUpdate, onRemove,
         </p>
       )}
       {isUploading && (
-        <p className="flex items-center gap-2 pl-9 text-xs text-[#C084FC]" role="status">
+        <p className="flex items-center gap-2 pl-9 text-xs text-morado-tinta" role="status">
           <Loader2 className="w-3.5 h-3.5 animate-spin" /> Subiendo imagen…
         </p>
       )}
@@ -164,13 +164,13 @@ export function GalleryUrlRow({ index, url, isFirst, isLast, onUpdate, onRemove,
           id={`${idBase}-error`}
           className="ml-9 flex items-start gap-3 rounded-xl border border-red-500/40 bg-red-950/50 p-3"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rojo-arterial" />
           <div className="min-w-0 flex-1 space-y-1">
-            <p className="text-sm font-semibold leading-snug text-red-100">{error.title}</p>
-            {error.hint && <p className="text-xs leading-relaxed text-red-200/80">{error.hint}</p>}
-            <details className="text-xs text-red-200/60">
-              <summary className="cursor-pointer select-none hover:text-red-100">Detalle técnico</summary>
-              <code className="mt-1 block break-words rounded bg-black/40 p-2 font-mono text-[11px] leading-relaxed text-red-100/90">
+            <p className="text-sm font-semibold leading-snug text-rojo-arterial">{error.title}</p>
+            {error.hint && <p className="text-xs leading-relaxed text-rojo-arterial">{error.hint}</p>}
+            <details className="text-xs text-rojo-arterial">
+              <summary className="cursor-pointer select-none hover:text-rojo-arterial">Detalle técnico</summary>
+              <code className="mt-1 block break-words rounded bg-hundido/60 p-2 font-mono text-[11px] leading-relaxed text-rojo-arterial">
                 {error.detail}
               </code>
             </details>
@@ -179,7 +179,7 @@ export function GalleryUrlRow({ index, url, isFirst, isLast, onUpdate, onRemove,
             type="button"
             onClick={dismissError}
             aria-label="Cerrar aviso"
-            className="shrink-0 rounded-md p-1 text-red-200/70 hover:bg-white/10 hover:text-white cursor-pointer"
+            className="shrink-0 rounded-md p-1 text-rojo-arterial hover:bg-tinta/6 hover:text-tinta cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
           </button>

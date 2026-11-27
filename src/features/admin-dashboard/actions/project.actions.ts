@@ -207,9 +207,9 @@ export async function createProjectAction(
   // 6. Invalidador de rutas afectadas
   revalidatePath('/');
   revalidatePath('/categorias');
-  revalidatePath('/admin/dashboard');
+  revalidatePath('/admin/dashboard', 'layout');
 
-  redirect('/admin/dashboard');
+  redirect('/admin/dashboard/obras');
 }
 
 /** Lee el manuscrito, aplica un cambio sobre su propio texto y guarda solo si el cambio tiene efecto. */
@@ -260,7 +260,7 @@ async function editManuscript(
 
   revalidatePath('/');
   revalidatePath('/categorias');
-  revalidatePath('/admin/dashboard');
+  revalidatePath('/admin/dashboard', 'layout');
 
   return { success: true };
 }
@@ -313,7 +313,7 @@ export async function appendChapterAction(
   );
 
   if (result.error) return result;
-  redirect('/admin/dashboard');
+  redirect('/admin/dashboard/obras');
 }
 
 export async function updateChapterAction(
@@ -409,18 +409,22 @@ export async function updateCoverImageAction(
 
     const imageUrl = publicUrlData.publicUrl;
 
-    const { error: updateError } = await supabase
+    const { data: saved, error: updateError } = await supabase
       .from('projects')
       .update({ image_url: imageUrl })
-      .eq('id', targetProjectId);
+      .eq('id', targetProjectId)
+      .select('id');
 
     if (updateError) {
       return { error: `Error al actualizar portada: ${updateError.message}` };
     }
+    if (!saved?.length) {
+      return { error: 'La base de datos no aplicó el cambio. Revisa tu sesión.' };
+    }
 
     revalidatePath('/');
     revalidatePath('/categorias');
-    revalidatePath('/admin/dashboard');
+    revalidatePath('/admin/dashboard', 'layout');
 
     return { success: true };
   } catch (e) {
@@ -460,7 +464,7 @@ export async function deleteProjectAction(
 
   revalidatePath('/');
   revalidatePath('/categorias');
-  revalidatePath('/admin/dashboard');
+  revalidatePath('/admin/dashboard', 'layout');
 
   return { success: true };
 }
@@ -540,12 +544,20 @@ export async function updateProjectAction(
     return { error: 'ID de obra no especificado para actualizar.' };
   }
 
-  const rawTitle = formData.get('title') as string;
-  const rawDescription = formData.get('description') as string;
-  const rawCategory = formData.get('category') as string;
-  const rawStatus = formData.get('status') as string;
   const rawFileType = (formData.get('file_type') as string) || null;
-  let rawMarkdownContent = (formData.get('markdown_content') as string)?.replace(/\r\n/g, '\n') || null;
+  const rawMarkdownContent = (formData.get('markdown_content') as string)?.replace(/\r\n/g, '\n') || null;
+
+  const parsed = ProjectSchema.safeParse({
+    title: formData.get('title'),
+    description: formData.get('description'),
+    category: formData.get('category'),
+    status: formData.get('status'),
+    file_type: rawFileType === 'pdf' || rawFileType === 'markdown' ? rawFileType : null,
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message || 'Datos del proyecto inválidos' };
+  }
+
   const rawVideoUrl = (formData.get('video_url') as string) || null;
   const rawAudioUrl = (formData.get('audio_url') as string) || null;
   const rawGalleryUrlsStr = (formData.get('gallery_urls') as string) || null;
@@ -565,11 +577,11 @@ export async function updateProjectAction(
   const audioVal = rawAudioUrl ? rawAudioUrl.trim() : null;
 
   const updatePayload: Record<string, unknown> = {
-    title: rawTitle,
-    description: rawDescription,
-    category: rawCategory,
-    status: rawStatus,
-    file_type: rawFileType,
+    title: parsed.data.title,
+    description: parsed.data.description,
+    category: parsed.data.category,
+    status: parsed.data.status,
+    file_type: parsed.data.file_type,
   };
 
   const { data: stored } = await supabase
@@ -657,10 +669,11 @@ export async function updateProjectAction(
     if (Object.keys(pending).length > 0) updatePayload.markdown_content = setFrontmatterValues(base, pending);
   }
 
-  let { error: dbError } = await supabase
+  let { data: saved, error: dbError } = await supabase
     .from('projects')
     .update(updatePayload as any)
-    .eq('id', targetProjectId);
+    .eq('id', targetProjectId)
+    .select('id');
 
   // Fallback for missing columns in DB schema
   const droppedColumns: string[] = [];
@@ -674,7 +687,9 @@ export async function updateProjectAction(
         const retryResult = await supabase
           .from('projects')
           .update(updatePayload as any)
-          .eq('id', targetProjectId);
+          .eq('id', targetProjectId)
+          .select('id');
+        saved = retryResult.data;
         dbError = retryResult.error;
       }
       retries++;
@@ -693,10 +708,14 @@ export async function updateProjectAction(
   if (dbError) {
     return { error: `Error al actualizar la obra: ${dbError.message}` };
   }
+  // Sin permisos, Supabase no devuelve error: simplemente no actualiza ninguna fila.
+  if (!saved?.length) {
+    return { error: 'La base de datos no aplicó el cambio. Revisa tu sesión.' };
+  }
 
   revalidatePath('/');
   revalidatePath('/categorias');
-  revalidatePath('/admin/dashboard');
+  revalidatePath('/admin/dashboard', 'layout');
 
   return { success: true };
 }

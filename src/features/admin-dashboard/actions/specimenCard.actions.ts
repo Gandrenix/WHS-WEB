@@ -52,7 +52,7 @@ export async function createSpecimenCardAction(
   }
 
   revalidatePath('/');
-  revalidatePath('/admin/dashboard/especimenes');
+  revalidatePath('/admin/dashboard', 'layout');
 
   return { success: true };
 }
@@ -87,7 +87,7 @@ export async function updateSpecimenCardAction(
   }
 
   revalidatePath('/');
-  revalidatePath('/admin/dashboard/especimenes');
+  revalidatePath('/admin/dashboard', 'layout');
 
   return { success: true };
 }
@@ -113,7 +113,7 @@ export async function deleteSpecimenCardAction(
   }
 
   revalidatePath('/');
-  revalidatePath('/admin/dashboard/especimenes');
+  revalidatePath('/admin/dashboard', 'layout');
 
   return { success: true };
 }
@@ -154,7 +154,7 @@ export async function updateSpecimenCardImageAction(
     }
 
     revalidatePath('/');
-    revalidatePath('/admin/dashboard/especimenes');
+    revalidatePath('/admin/dashboard', 'layout');
 
     return { success: true };
   } catch {
@@ -183,7 +183,7 @@ export async function removeSpecimenCardImageAction(cardId: string): Promise<Rem
     if (dbError) return { error: dbError.message };
 
     revalidatePath('/');
-    revalidatePath('/admin/dashboard/especimenes');
+    revalidatePath('/admin/dashboard', 'layout');
 
     return {};
   } catch {

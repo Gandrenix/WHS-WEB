@@ -56,12 +56,12 @@ export function CommunityModerationList({ initialComments, initialHasMore }: Com
 
   if (comments.length === 0) {
     return (
-      <div className="text-center py-20 bg-[#160E0A] rounded-2xl border border-dashed border-white/20 flex flex-col items-center font-mono">
-        <div className="w-16 h-16 bg-[#8B2FE0]/20 rounded-full flex items-center justify-center mb-4 border border-[#8B2FE0]/40">
-          <MessageCircle className="w-7 h-7 text-[#C084FC]" />
+      <div className="text-center py-20 bg-hoja rounded-2xl border border-dashed border-tinta/25 flex flex-col items-center font-mono">
+        <div className="w-16 h-16 bg-purpura-wiener/20 rounded-full flex items-center justify-center mb-4 border border-purpura-wiener/40">
+          <MessageCircle className="w-7 h-7 text-morado-tinta" />
         </div>
-        <h3 className="text-white text-xl font-black mb-2 uppercase tracking-tight">SIN COMENTARIOS TODAVÍA</h3>
-        <p className="text-[#F2EDE4]/70 text-xs max-w-sm font-sans">
+        <h3 className="text-tinta text-xl font-black mb-2 uppercase tracking-tight">SIN COMENTARIOS TODAVÍA</h3>
+        <p className="text-tinta/80 text-xs max-w-sm font-sans">
           Cuando los usuarios comenten en las obras, aparecerán acá para que puedas moderarlos.
         </p>
       </div>
@@ -75,8 +75,8 @@ export function CommunityModerationList({ initialComments, initialHasMore }: Com
         const projectTitle = comment.project?.title || 'Obra eliminada';
 
         return (
-          <div key={comment.id} className="bg-[#160E0A] border border-white/15 rounded-2xl p-5 flex gap-4">
-            <div className="relative w-10 h-10 rounded-full overflow-hidden bg-[#8B2FE0]/20 border border-white/15 shrink-0 flex items-center justify-center text-xs font-bold text-[#C084FC]">
+          <div key={comment.id} className="bg-hoja border border-tinta/18 rounded-2xl p-5 flex gap-4">
+            <div className="relative w-10 h-10 rounded-full overflow-hidden bg-purpura-wiener/20 border border-tinta/18 shrink-0 flex items-center justify-center text-xs font-bold text-morado-tinta">
               <AvatarImage
                 src={comment.author?.avatar_url}
                 alt={authorName}
@@ -88,26 +88,26 @@ export function CommunityModerationList({ initialComments, initialHasMore }: Com
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-3 flex-wrap mb-1.5">
                 <div className="flex items-center gap-2 flex-wrap text-xs">
-                  <span className="font-bold text-white">{authorName}</span>
-                  <span className="text-[#F2EDE4]/40">&bull;</span>
-                  <span className="text-[#C084FC] truncate max-w-[220px]" title={projectTitle}>
+                  <span className="font-bold text-tinta">{authorName}</span>
+                  <span className="text-tinta/60">&bull;</span>
+                  <span className="text-morado-tinta truncate max-w-[220px]" title={projectTitle}>
                     {projectTitle}
                   </span>
                   {comment.chapter_number && (
-                    <span className="text-[#F2EDE4]/40">
+                    <span className="text-tinta/60">
                       &bull; Cap. {comment.chapter_number}
                       {comment.chapter_title ? `: ${comment.chapter_title}` : ''}
                     </span>
                   )}
-                  <span className="text-[#F2EDE4]/40">&bull;</span>
-                  <span className="text-[#F2EDE4]/40">{formatRelativeTime(comment.created_at)}</span>
+                  <span className="text-tinta/60">&bull;</span>
+                  <span className="text-tinta/60">{formatRelativeTime(comment.created_at)}</span>
                 </div>
 
                 {!comment.is_deleted && (
                   <button
                     type="button"
                     onClick={() => setDeleteModalComment(comment)}
-                    className="p-2 bg-[#7A1220]/25 hover:bg-[#7A1220] text-[#ff8a95] hover:text-white rounded-lg transition-all border border-[#7A1220]/50 cursor-pointer shrink-0"
+                    className="p-2 bg-rojo-arterial/25 hover:bg-rojo-arterial text-rojo-arterial hover:text-white rounded-lg transition-all border border-rojo-arterial/50 cursor-pointer shrink-0"
                     title="Eliminar comentario"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -116,14 +116,14 @@ export function CommunityModerationList({ initialComments, initialHasMore }: Com
               </div>
 
               {comment.is_deleted && (
-                <span className="inline-block mb-1.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#7A1220]/30 text-[#ff8a95] border border-[#7A1220]/50">
+                <span className="inline-block mb-1.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rojo-arterial/30 text-rojo-arterial border border-rojo-arterial/50">
                   {comment.deleted_by_admin ? 'Eliminado por admin' : 'Eliminado por el autor'}
                 </span>
               )}
 
               <p
                 className={`text-sm font-sans leading-relaxed whitespace-pre-wrap break-words ${
-                  comment.is_deleted ? 'italic text-[#F2EDE4]/40' : 'text-[#F2EDE4]/90'
+                  comment.is_deleted ? 'italic text-tinta/60' : 'text-tinta/90'
                 }`}
               >
                 {comment.body}
@@ -138,7 +138,7 @@ export function CommunityModerationList({ initialComments, initialHasMore }: Com
           type="button"
           onClick={loadMore}
           disabled={isLoadingMore}
-          className="w-full py-3 rounded-xl border border-white/15 bg-black/40 hover:bg-white/5 text-xs font-bold uppercase tracking-wider text-[#F2EDE4]/70 transition-all disabled:opacity-50 cursor-pointer"
+          className="w-full py-3 rounded-xl border border-tinta/18 bg-hundido/60 hover:bg-tinta/5 text-xs font-bold uppercase tracking-wider text-tinta/80 transition-all disabled:opacity-50 cursor-pointer"
         >
           {isLoadingMore ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : 'Cargar más comentarios'}
         </button>
@@ -147,34 +147,34 @@ export function CommunityModerationList({ initialComments, initialHasMore }: Com
       {/* DELETE CONFIRMATION MODAL — el borrado nunca ocurre con un solo clic */}
       {deleteModalComment && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-[#120A08] border border-[#7A1220] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-white/15 pb-3">
-              <span className="font-bold text-[#ff8a95] text-xs uppercase tracking-wider flex items-center gap-2">
+          <div className="bg-hoja border border-rojo-arterial rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-tinta/18 pb-3">
+              <span className="font-bold text-rojo-arterial text-xs uppercase tracking-wider flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4" /> ELIMINAR COMENTARIO
               </span>
               <button
                 type="button"
                 onClick={() => setDeleteModalComment(null)}
-                className="p-1 text-[#F2EDE4]/60 hover:text-white cursor-pointer"
+                className="p-1 text-tinta/70 hover:text-tinta cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {deleteState?.error && (
-              <div className="p-3 bg-[#7A1220]/40 border border-[#7A1220] rounded-xl text-white text-xs font-bold">
+              <div className="p-3 bg-rojo-arterial/40 border border-rojo-arterial rounded-xl text-rojo-arterial text-xs font-bold">
                 {deleteState.error}
               </div>
             )}
 
-            <div className="p-4 bg-[#7A1220]/15 border border-[#7A1220]/40 rounded-xl">
-              <p className="font-sans text-xs text-[#F2EDE4]/90 leading-relaxed">
+            <div className="p-4 bg-rojo-arterial/15 border border-rojo-arterial/40 rounded-xl">
+              <p className="font-sans text-xs text-tinta/90 leading-relaxed">
                 Estás a punto de eliminar el comentario de{' '}
-                <strong className="text-white">{deleteModalComment.author?.display_name || 'Usuario'}</strong> en{' '}
-                <strong className="text-white">
+                <strong className="text-tinta">{deleteModalComment.author?.display_name || 'Usuario'}</strong> en{' '}
+                <strong className="text-tinta">
                   &ldquo;{deleteModalComment.project?.title || 'la obra'}&rdquo;
                 </strong>
-                . Quedará marcado como <strong className="text-[#ff8a95]">eliminado por admin</strong> y ya no se
+                . Quedará marcado como <strong className="text-rojo-arterial">eliminado por admin</strong> y ya no se
                 mostrará públicamente.
               </p>
             </div>
@@ -184,14 +184,14 @@ export function CommunityModerationList({ initialComments, initialHasMore }: Com
               <button
                 type="button"
                 onClick={() => setDeleteModalComment(null)}
-                className="px-4 py-2.5 bg-white/10 text-white rounded-xl text-xs font-bold cursor-pointer"
+                className="px-4 py-2.5 bg-tinta/6 text-tinta rounded-xl text-xs font-bold cursor-pointer"
               >
                 CANCELAR
               </button>
               <button
                 type="submit"
                 disabled={isDeletePending}
-                className="px-6 py-2.5 bg-[#7A1220] hover:bg-[#a01a2b] text-white rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow-lg disabled:opacity-50"
+                className="px-6 py-2.5 bg-rojo-arterial hover:bg-rojo-arterial text-white rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow-lg disabled:opacity-50"
               >
                 {isDeletePending ? <Loader2 className="w-4 h-4 animate-spin" /> : 'SÍ, ELIMINAR'}
               </button>
