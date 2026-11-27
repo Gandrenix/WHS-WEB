@@ -21,8 +21,12 @@ import { ResurfaceSection } from './components/ResurfaceSection';
 import { useLandingAnimations } from './hooks/useLandingAnimations';
 import type { SpecimenCard } from '@/entities/specimen-card';
 import type { FooterSocialLink } from '@/entities/footer-social-link';
+import type { SectionContent } from '@/entities/site-content';
 
 interface HomeClientProps {
+  /** Textos e imágenes editables desde /admin/dashboard/sitio. */
+  surface: SectionContent['superficie'];
+  services: SectionContent['servicios'];
   /** Fichas de STRATA I, editables desde /admin/dashboard/especimenes. */
   specimenCards: SpecimenCard[];
   /** Enlaces de "ENCUÉNTRANOS" del footer, editables desde /admin/dashboard/footer. */
@@ -34,6 +38,8 @@ interface HomeClientProps {
 }
 
 export function HomeClient({
+  surface,
+  services,
   specimenCards,
   socialLinks,
   recentDig,
@@ -47,8 +53,8 @@ export function HomeClient({
     <div ref={containerRef} className="estrato-layout relative bg-[#0D0A08]">
       <DepthIndicator />
       <main>
-        <HeroEstrato />
-        <ServicesSection />
+        <HeroEstrato content={surface} />
+        <ServicesSection content={services} />
         <InstinctSection />
         <StrataOneSection specimenCards={specimenCards} />
         <StrataTwoSection />

@@ -163,6 +163,16 @@ export async function createProjectAction(
 
   const downloadLinks = parseDownloadLinks(rawDownloadLinksStr);
 
+  // Igual que al editar: si la base no tiene las columnas de galería, video o audio, el
+  // reintento de abajo las descarta y la ficha las recupera del encabezado del manuscrito.
+  const media: Record<string, string | string[]> = {};
+  if (rawVideoUrl?.trim()) media.video_url = rawVideoUrl.trim();
+  if (rawAudioUrl?.trim()) media.audio_url = rawAudioUrl.trim();
+  if (galleryUrls && galleryUrls.length > 0) media.gallery_urls = galleryUrls;
+  if (Object.keys(media).length > 0) {
+    rawMarkdownContent = setFrontmatterValues(rawMarkdownContent || '', media);
+  }
+
   // 5. Inserción adaptativa en la base de datos
   const insertPayload: Record<string, unknown> = {
     title: parsed.data.title,
@@ -558,23 +568,13 @@ export async function updateProjectAction(
     return { error: parsed.error.issues[0]?.message || 'Datos del proyecto inválidos' };
   }
 
-  const rawVideoUrl = (formData.get('video_url') as string) || null;
-  const rawAudioUrl = (formData.get('audio_url') as string) || null;
-  const rawGalleryUrlsStr = (formData.get('gallery_urls') as string) || null;
-  const rawDownloadLinksStr = (formData.get('download_links') as string) || null;
+  // Un campo presente pero vacío significa «quitar»; ausente significa «no tocar».
+  const sent = (name: string) => (formData.has(name) ? ((formData.get(name) as string) || '').trim() : null);
+  const videoVal = sent('video_url');
+  const audioVal = sent('audio_url');
+  const galleryUrls = sent('gallery_urls')?.split('\n').map((s) => s.trim()).filter((s) => s.length > 0) ?? null;
 
-  let galleryUrls: string[] | null = null;
-  if (rawGalleryUrlsStr) {
-    galleryUrls = rawGalleryUrlsStr
-      .split('\n')
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-  }
-
-  const downloadLinks = parseDownloadLinks(rawDownloadLinksStr);
-
-  const videoVal = rawVideoUrl ? rawVideoUrl.trim() : null;
-  const audioVal = rawAudioUrl ? rawAudioUrl.trim() : null;
+  const downloadLinks = parseDownloadLinks((formData.get('download_links') as string) || null);
 
   const updatePayload: Record<string, unknown> = {
     title: parsed.data.title,
@@ -657,9 +657,9 @@ export async function updateProjectAction(
   // la base, el reintento de abajo la descarta; projects.repository.ts la recupera de aquí.
   // Solo se tocan esas claves, sobre el manuscrito nuevo o el ya guardado.
   const media: Record<string, string | string[]> = {};
-  if (videoVal) media.video_url = videoVal;
-  if (audioVal) media.audio_url = audioVal;
-  if (galleryUrls && galleryUrls.length > 0) media.gallery_urls = galleryUrls;
+  if (videoVal !== null) media.video_url = videoVal;
+  if (audioVal !== null) media.audio_url = audioVal;
+  if (galleryUrls !== null) media.gallery_urls = galleryUrls;
   if (Object.keys(media).length > 0) {
     const base = (updatePayload.markdown_content as string | undefined) ?? storedMarkdown;
     const known = parseYamlFrontmatter(base).frontmatter;

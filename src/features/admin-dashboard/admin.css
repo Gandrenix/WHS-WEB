@@ -61,3 +61,25 @@
 }
 .cuaderno-capas > li:first-child { margin-top: 0; }
 .cuaderno-capas > li[data-oscura] { color: var(--color-hueso); }
+
+/* Editor de secciones */
+.cuaderno-campo {
+  width: 100%; padding: .7rem .8rem; border-radius: .6rem; font-size: .95rem; line-height: 1.5;
+  background: var(--color-campo); color: var(--color-tinta);
+  border: 1px solid color-mix(in srgb, var(--color-tinta) 30%, transparent);
+}
+.cuaderno-campo:focus-visible { border-color: var(--color-purpura-wiener); }
+.cuaderno-boton:disabled { opacity: .5; cursor: not-allowed; }
+.cuaderno-acciones {
+  position: sticky; bottom: 4.6rem; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;
+  margin-top: 1.5rem; padding: .75rem .9rem; border-radius: .9rem; background: var(--color-hoja);
+  border: 1px solid color-mix(in srgb, var(--color-tinta) 22%, transparent);
+  box-shadow: 0 -6px 18px color-mix(in srgb, var(--color-tinta) 14%, transparent);
+}
+@media (min-width: 768px) { .cuaderno-acciones { bottom: .75rem; } }
+/* En el celular la barra ocupa lo mínimo: estado en una línea y botones en fila. */
+@media (max-width: 767.98px) {
+  .cuaderno-acciones { gap: .4rem; padding: .5rem .6rem; }
+  .cuaderno-acciones > p { flex-basis: 100%; font-size: .78rem; }
+  .cuaderno-acciones > button { flex: 1; min-width: 0; min-height: 2.6rem; gap: .35rem; padding: .35rem .4rem; font-size: .72rem; line-height: 1.15; }
+}

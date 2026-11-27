@@ -138,6 +138,18 @@ export interface Database {
         };
         Relationships: [];
       };
+      site_content: {
+        Row: { section: string; data: Json; published_at: string };
+        Insert: { section: string; data: Json; published_at?: string };
+        Update: { section?: string; data?: Json; published_at?: string };
+        Relationships: [];
+      };
+      site_content_drafts: {
+        Row: { section: string; data: Json; updated_at: string };
+        Insert: { section: string; data: Json; updated_at?: string };
+        Update: { section?: string; data?: Json; updated_at?: string };
+        Relationships: [];
+      };
       contact_messages: {
         Row: {
           id: string;

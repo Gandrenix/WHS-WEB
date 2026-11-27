@@ -3,16 +3,18 @@ import { ChevronRight, ExternalLink, Layers, Mail, MessageCircle, PlusCircle } f
 import { PageHeader } from '@/features/admin-dashboard';
 import { getContactMessages, getUnreadMessagesCount, requireAdmin } from '@/features/admin-dashboard/server';
 import { getTotalCommentsCount } from '@/entities/comment/server';
+import { getDraftSections } from '@/entities/site-content/server';
 import { formatRelativeTime } from '@/shared/lib/formatRelativeTime';
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export default async function TodayPage() {
   await requireAdmin();
-  const [unread, messages, comments] = await Promise.all([
+  const [unread, messages, comments, drafts] = await Promise.all([
     getUnreadMessagesCount(),
     getContactMessages(3),
     getTotalCommentsCount(),
+    getDraftSections(),
   ]);
 
   const pending = [
@@ -25,6 +27,13 @@ export default async function TodayPage() {
       href: '/admin/dashboard/comunidad',
       Icon: MessageCircle,
       text: comments ? count(comments, 'comentario en las obras', 'comentarios en las obras') : 'Sin comentarios todavía',
+    },
+    {
+      href: '/admin/dashboard/sitio',
+      Icon: Layers,
+      text: drafts.length
+        ? count(drafts.length, 'borrador por publicar', 'borradores por publicar')
+        : 'Ningún borrador pendiente',
     },
   ];
 

@@ -115,7 +115,7 @@ export function Navbar({ profile, notificationBell }: NavbarProps) {
   }
 
   // 2. Hide Navbar on admin dashboard routes as they have their own control sidebar/header
-  if (pathname.startsWith('/admin/dashboard')) {
+  if (pathname.startsWith('/admin/dashboard') || pathname.startsWith('/admin/vista-previa')) {
     return null;
   }
 

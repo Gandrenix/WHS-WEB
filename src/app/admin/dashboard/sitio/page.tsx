@@ -2,11 +2,24 @@ import Link from 'next/link';
 import { ExternalLink, Pencil } from 'lucide-react';
 import { PageHeader } from '@/features/admin-dashboard';
 import { requireAdmin } from '@/features/admin-dashboard/server';
+import { getDraftSections } from '@/entities/site-content/server';
 
 /** En el mismo orden en que aparecen en la web; `edit` solo si ya hay editor. */
-const LAYERS: { name: string; note: string; view: string; edit?: { href: string; label: string } }[] = [
-  { name: 'Superficie', note: 'Portada: nombre, lema y línea de servicios', view: '/#superficie' },
-  { name: 'Servicios', note: 'Las nueve tarjetas y el mensaje de WhatsApp', view: '/#servicios' },
+const LAYERS: { name: string; note: string; view: string; section?: string; edit?: { href: string; label: string } }[] = [
+  {
+    name: 'Superficie',
+    note: 'Portada: lema y línea de servicios',
+    view: '/#superficie',
+    section: 'superficie',
+    edit: { href: '/admin/dashboard/sitio/superficie', label: 'Editar' },
+  },
+  {
+    name: 'Servicios',
+    note: 'Las tarjetas, sus imágenes y el mensaje de WhatsApp',
+    view: '/#servicios',
+    section: 'servicios',
+    edit: { href: '/admin/dashboard/sitio/servicios', label: 'Editar' },
+  },
   { name: 'El Instinto', note: 'Manifiesto', view: '/#instinct' },
   {
     name: 'Strata I',
@@ -31,6 +44,7 @@ const DEPTH = ['0%', '6%', '13%', '21%', '30%', '66%', '76%', '86%', '95%'];
 
 export default async function SiteAreaPage() {
   await requireAdmin();
+  const drafts = await getDraftSections();
 
   return (
     <>
@@ -50,6 +64,9 @@ export default async function SiteAreaPage() {
               <div className="min-w-0">
                 <h2 className="font-fraunces text-xl font-semibold">{layer.name}</h2>
                 <p className="text-sm opacity-80">{layer.note}</p>
+                {layer.section && drafts.includes(layer.section) && (
+                  <p className="mt-1 font-mono text-xs font-semibold text-morado-tinta">Borrador sin publicar</p>
+                )}
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <a
