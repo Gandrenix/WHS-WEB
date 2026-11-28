@@ -124,8 +124,12 @@ export function SectionEditor({ section, definition, saved, hasDraft }: {
   const savedJson = JSON.stringify(saved);
   const [base, setBase] = useState(savedJson);
   const [values, setValues] = useState(saved as Values);
-  // Cuando el servidor entrega otro contenido (guardar o descartar), el formulario lo adopta.
-  if (savedJson !== base) {
+  const [appliedAt, setAppliedAt] = useState(state.at);
+  // El formulario adopta lo del servidor cuando cambia el contenido o tras cada guardado o
+  // descarte: al normalizar (quitar espacios) puede volver igual a lo que ya había.
+  const justSaved = state.at !== undefined && state.at !== appliedAt;
+  if (savedJson !== base || justSaved) {
+    if (justSaved) setAppliedAt(state.at);
     setBase(savedJson);
     setValues(saved as Values);
   }

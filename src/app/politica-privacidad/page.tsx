@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     'Cómo Wiener Hound Studios recopila, usa y protege los datos de quienes visitan este sitio.',
 };
 
-const LAST_UPDATED = '2 de agosto de 2026';
+const LAST_UPDATED = '27 de noviembre de 2026';
 
 export default async function PoliticaPrivacidadPage() {
   const { email } = await getStudioContent();
@@ -42,9 +42,8 @@ export default async function PoliticaPrivacidadPage() {
         {/* Body */}
         <div className="space-y-10 font-sans leading-relaxed text-[#2B1B14]">
           <p>
-            En Wiener Hound Studios respetamos la privacidad de quienes visitan este sitio. Este
-            documento explica, de forma clara y concreta, qué información recopilamos, con qué
-            propósito, y qué derechos tienes sobre ella.
+            En Wiener Hound Studios respetamos tu privacidad. Aquí explicamos qué datos tratamos, para
+            qué, con quién se comparten y qué derechos tienes sobre ellos.
           </p>
 
           <section className="space-y-3">
@@ -52,13 +51,10 @@ export default async function PoliticaPrivacidadPage() {
               1. Responsable del tratamiento
             </h2>
             <p>
-              El responsable del tratamiento de los datos recopilados a través de este sitio es{' '}
+              El responsable de los datos que se recogen en este sitio es{' '}
               <strong>Wiener Hound Studios</strong>, con sede en Bucaramanga, Colombia. Puedes
-              contactarnos en cualquier momento escribiendo a{' '}
-              <a
-                href={`mailto:${email}`}
-                className="text-[#8B2FE0] font-bold hover:underline"
-              >
+              escribirnos a{' '}
+              <a href={`mailto:${email}`} className="text-[#8B2FE0] font-bold hover:underline">
                 {email}
               </a>
               .
@@ -67,139 +63,236 @@ export default async function PoliticaPrivacidadPage() {
 
           <section className="space-y-3">
             <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              2. Qué datos recopilamos
+              2. Qué datos tratamos
             </h2>
-            <p>Este sitio recopila datos personales únicamente en los siguientes casos:</p>
             <ul className="list-disc pl-6 space-y-2">
               <li>
-                <strong>Formulario de contacto:</strong> si nos escribes a través del formulario
-                de contacto, recopilamos tu nombre, correo electrónico y el mensaje que nos
-                envías. Este formulario es procesado por{' '}
-                <a
-                  href="https://formspree.io/legal/privacy-policy"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[#8B2FE0] font-bold hover:underline"
-                >
-                  Formspree
-                </a>
-                , un proveedor externo que actúa como encargado del tratamiento y nos entrega tu
-                mensaje por correo. No almacenamos estos datos en nuestra propia base de datos.
+                <strong>Formulario de contacto:</strong> tu nombre, tu correo y tu mensaje. Se guardan
+                en nuestra base de datos y recibimos un aviso con ese contenido en el correo del
+                estudio.
               </li>
               <li>
-                <strong>Cookies técnicas:</strong> el sitio público no utiliza cookies de
-                seguimiento, publicidad ni analítica. Únicamente el panel de administración
-                interno (uso exclusivo del equipo de Wiener Hound Studios) genera una cookie de
-                sesión necesaria para iniciar sesión de forma segura. Esta cookie no recopila
-                información sobre visitantes del sitio público.
+                <strong>Correo o WhatsApp:</strong> si nos escribes directamente, recibimos tu
+                dirección o tu número y lo que nos envíes. WhatsApp tiene además sus propias
+                políticas.
               </li>
               <li>
-                <strong>Contenido embebido de terceros:</strong> algunas publicaciones incluyen
-                reproductores incrustados de YouTube, TikTok o Google Drive. Si interactúas con
-                ese contenido (por ejemplo, reproduces un video), esas plataformas pueden
-                establecer sus propias cookies conforme a sus propias políticas de privacidad,
-                independientes de la nuestra.
+                <strong>Cuenta (opcional):</strong> tu correo y el nombre que quieras mostrar. Tu
+                contraseña se guarda protegida y no podemos leerla. Si entras con Google, recibimos
+                tu nombre, tu correo y tu foto de perfil.
+              </li>
+              <li>
+                <strong>Uso de la cuenta:</strong> la foto que subas, obras favoritas, marcadores,
+                avance de lectura, comentarios, reacciones y avisos.
+              </li>
+              <li>
+                <strong>Datos técnicos:</strong> como en cualquier sitio, el proveedor de alojamiento
+                procesa tu dirección IP, tu navegador y las páginas que pides, para mostrarte el
+                sitio y protegerlo.
               </li>
             </ul>
-            <p>No utilizamos herramientas de analítica, píxeles de rastreo ni publicidad.</p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              3. Finalidad del tratamiento
-            </h2>
-            <p>Los datos que recopilamos se usan exclusivamente para:</p>
-            <ul className="list-disc pl-6 space-y-2">
-              <li>Responder a tus mensajes o solicitudes de contacto.</li>
-              <li>Gestionar propuestas de colaboración o consultas sobre nuestros proyectos.</li>
-            </ul>
-            <p>No usamos tus datos con fines publicitarios ni los vendemos ni cedemos a terceros.</p>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              4. Conservación de los datos
+              3. Qué ven otras personas
             </h2>
             <p>
-              Los mensajes enviados por el formulario de contacto se conservan en nuestra bandeja
-              de correo solo durante el tiempo necesario para atender tu solicitud, o hasta que
-              solicites su eliminación.
+              Tu nombre visible, tu foto, tus comentarios y tus reacciones son públicos. Si no
+              eliges un nombre, se usa el de tu cuenta de Google o la primera parte de tu correo. Tu
+              dirección de correo, tus favoritos, tus marcadores y tu avance de lectura no se
+              muestran a otros usuarios.
+            </p>
+            <p>
+              Si borras un comentario, deja de aparecer en la página, pero queda guardado en
+              nuestros sistemas hasta que nos pidas eliminarlo.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              5. Tus derechos
+              4. Cookies, almacenamiento y medición
             </h2>
-            <p>
-              De acuerdo con la Ley 1581 de 2012 y el Decreto 1377 de 2013 de Colombia (régimen de
-              protección de datos personales — Habeas Data), tienes derecho a:
-            </p>
             <ul className="list-disc pl-6 space-y-2">
-              <li>Conocer, actualizar y rectificar tus datos personales.</li>
-              <li>Solicitar prueba de la autorización otorgada para el tratamiento de tus datos.</li>
-              <li>Ser informado sobre el uso que se ha dado a tus datos.</li>
-              <li>Revocar la autorización y/o solicitar la supresión de tus datos.</li>
               <li>
-                Presentar quejas ante la Superintendencia de Industria y Comercio (SIC) por
-                infracciones a la normativa de protección de datos.
+                Si navegas sin iniciar sesión, no instalamos cookies de publicidad ni de
+                seguimiento.
+              </li>
+              <li>
+                Al iniciar sesión usamos las cookies necesarias para mantenerla.
+              </li>
+              <li>
+                El lector guarda en tu navegador tus preferencias de lectura y el punto en el que
+                ibas.
+              </li>
+              <li>
+                Contamos las visitas con Cloudflare Web Analytics, que muestra cifras agregadas y,
+                según Cloudflare, no usa cookies ni identifica a cada persona.
+              </li>
+              <li>
+                Algunas publicaciones incluyen reproductores de YouTube, TikTok o Google Drive. Esas
+                plataformas pueden usar sus propias cookies.
+              </li>
+            </ul>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
+              5. Para qué usamos los datos
+            </h2>
+            <ul className="list-disc pl-6 space-y-2">
+              <li>
+                Responder tus mensajes y preparar propuestas.
+              </li>
+              <li>
+                Crear y mantener tu cuenta, guardar tu lectura y mostrar tus comentarios.
+              </li>
+              <li>
+                Enviarte los correos propios de la cuenta, como la confirmación del registro, y
+                mostrarte avisos dentro del sitio.
+              </li>
+              <li>
+                Proteger el sitio y saber cuánto se visita.
               </li>
             </ul>
             <p>
-              Para ejercer cualquiera de estos derechos, escríbenos a{' '}
-              <a
-                href={`mailto:${email}`}
-                className="text-[#8B2FE0] font-bold hover:underline"
-              >
+              No vendemos tus datos ni los usamos para publicidad.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
+              6. Tu autorización
+            </h2>
+            <p>
+              Al enviar el formulario, crear una cuenta o escribirnos, autorizas el tratamiento
+              descrito aquí. Puedes revocar esa autorización en cualquier momento, salvo que una ley
+              o un contrato nos obligue a conservar algún dato.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
+              7. Con quién se comparten
+            </h2>
+            <p>
+              Con los proveedores que hacen funcionar el sitio y nuestra atención, para prestar
+              ese servicio:
+            </p>
+            <ul className="list-disc pl-6 space-y-2">
+              <li>
+                <strong>Supabase:</strong> base de datos, cuentas y archivos.
+              </li>
+              <li>
+                <strong>Cloudflare:</strong> alojamiento, protección, dominio y medición de visitas.
+              </li>
+              <li>
+                <strong>Resend:</strong> envío del aviso por correo de cada mensaje del formulario.
+              </li>
+              <li>
+                <strong>Google:</strong> inicio de sesión, si eliges entrar con tu cuenta de Google.
+              </li>
+              <li>
+                Los servicios de correo y mensajería con los que leemos y respondemos lo que nos
+                escribes.
+              </li>
+            </ul>
+            <p>
+              Algunos procesan la información en servidores fuera de Colombia. Fuera de estos
+              casos, solo entregamos datos cuando una autoridad competente lo exige.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
+              8. Cuánto tiempo los conservamos
+            </h2>
+            <p>
+              Los mensajes se conservan mientras atendemos tu solicitud y la relación que surja de
+              ella, o hasta que pidas borrarlos. Los datos de tu cuenta, mientras la cuenta exista.
+              Para eliminar tu cuenta y su contenido, escríbenos.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
+              9. Tus derechos
+            </h2>
+            <p>
+              De acuerdo con la Ley 1581 de 2012 y sus normas reglamentarias (protección de datos
+              personales, Habeas Data), tienes derecho a:
+            </p>
+            <ul className="list-disc pl-6 space-y-2">
+              <li>
+                Conocer, actualizar y rectificar tus datos personales.
+              </li>
+              <li>
+                Pedir prueba de la autorización que diste.
+              </li>
+              <li>
+                Saber qué uso se les ha dado.
+              </li>
+              <li>
+                Revocar la autorización y pedir que se eliminen.
+              </li>
+              <li>
+                Acceder gratis a tus datos.
+              </li>
+              <li>
+                Presentar quejas ante la Superintendencia de Industria y Comercio (SIC), después de
+                haber hecho el reclamo ante nosotros.
+              </li>
+            </ul>
+            <p>
+              Para ejercerlos, escribe a{' '}
+              <a href={`mailto:${email}`} className="text-[#8B2FE0] font-bold hover:underline">
                 {email}
-              </a>
-              .
+              </a>{' '}
+              con tu nombre, cómo responderte y lo que pides. Respondemos las consultas en máximo 10
+              días hábiles y los reclamos en máximo 15. Si necesitamos más tiempo, te avisamos antes
+              y explicamos por qué; la ampliación no pasa de 5 y 8 días hábiles, respectivamente.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              6. Seguridad
+              10. Seguridad
             </h2>
             <p>
-              Adoptamos medidas razonables para proteger la información que procesamos, incluyendo
-              el uso de conexiones cifradas (HTTPS) y proveedores externos (Formspree, Supabase)
-              que mantienen sus propios estándares de seguridad para los datos que gestionan en
-              nuestro nombre.
+              Usamos conexiones cifradas (HTTPS) y limitamos quién puede consultar los datos
+              privados. Aun así, ningún sistema es infalible: si un incidente afecta tus datos, lo
+              atenderemos y lo reportaremos como exige la ley.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              7. Menores de edad
+              11. Menores de edad
             </h2>
             <p>
-              Este sitio no está dirigido a menores de edad y no recopilamos conscientemente datos
-              personales de menores de 18 años.
+              El sitio no está dirigido a menores de 18 años y no recogemos sus datos a sabiendas.
+              Si eres menor, no crees una cuenta ni nos envíes datos sin autorización de tu
+              representante legal.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              8. Cambios a esta política
+              12. Cambios a esta política
             </h2>
             <p>
-              Podemos actualizar esta política ocasionalmente para reflejar cambios en el sitio o
-              en la normativa aplicable. La fecha de la última actualización siempre aparecerá en
-              la parte superior de este documento.
+              Podemos actualizar esta política para reflejar cambios en el sitio o en la
+              normativa. La fecha de la última actualización aparece en la parte superior.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              9. Contacto
+              13. Contacto
             </h2>
             <p>
-              Si tienes preguntas sobre esta política de privacidad, escríbenos a{' '}
-              <a
-                href={`mailto:${email}`}
-                className="text-[#8B2FE0] font-bold hover:underline"
-              >
+              Si tienes preguntas sobre esta política, escríbenos a{' '}
+              <a href={`mailto:${email}`} className="text-[#8B2FE0] font-bold hover:underline">
                 {email}
               </a>
               .

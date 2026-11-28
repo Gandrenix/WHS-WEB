@@ -95,8 +95,8 @@ function ContactForm({ draft, onChange, onClose }: ContactFormProps) {
       </div>
 
       <div>
-        <label htmlFor={`${id}-message`} className={labelClass}>Contanos sobre tu proyecto</label>
-        <textarea rows={5} placeholder="¿Qué tenés en mente?" className={`${fieldClass} resize-none font-sans`} {...field('message')} />
+        <label htmlFor={`${id}-message`} className={labelClass}>Cuéntanos sobre tu proyecto</label>
+        <textarea rows={5} placeholder="¿Qué tienes en mente?" className={`${fieldClass} resize-none font-sans`} {...field('message')} />
       </div>
 
       <button type="submit" disabled={isPending}

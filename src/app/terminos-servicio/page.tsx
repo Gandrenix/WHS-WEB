@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     'Condiciones de uso del sitio web y los contenidos publicados por Wiener Hound Studios.',
 };
 
-const LAST_UPDATED = '2 de agosto de 2026';
+const LAST_UPDATED = '27 de noviembre de 2026';
 
 export default async function TerminosServicioPage() {
   const { email } = await getStudioContent();
@@ -42,8 +42,8 @@ export default async function TerminosServicioPage() {
         {/* Body */}
         <div className="space-y-10 font-sans leading-relaxed text-[#2B1B14]">
           <p>
-            Estos Términos de Servicio regulan el acceso y uso del sitio web de Wiener Hound
-            Studios. Al navegar por este sitio aceptas las condiciones descritas a continuación.
+            Estos Términos de Servicio regulan el acceso y uso del sitio web de Wiener Hound Studios. Al
+            navegar por este sitio aceptas las condiciones descritas a continuación.
           </p>
 
           <section className="space-y-3">
@@ -51,120 +51,158 @@ export default async function TerminosServicioPage() {
               1. Sobre este sitio
             </h2>
             <p>
-              Este sitio es un portafolio y catálogo digital del estudio creativo{' '}
-              <strong>Wiener Hound Studios</strong>, con sede en Bucaramanga, Colombia. A través de
-              él presentamos proyectos, publicaciones, manuscritos, ilustraciones, audio y video
-              propios, organizados bajo el sistema de exploración que llamamos &ldquo;ESTRATO&rdquo;.
+              Este es el sitio del estudio creativo <strong>Wiener Hound Studios</strong>, con
+              sede en Bucaramanga, Colombia. En él presentamos nuestros servicios y publicamos
+              proyectos, juegos, narrativas, ilustraciones, audio y video, organizados bajo el
+              sistema de exploración que llamamos &ldquo;ESTRATO&rdquo;.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              2. Propiedad intelectual
+              2. Servicios y cotizaciones
             </h2>
             <p>
-              Salvo que se indique lo contrario, todo el contenido publicado en este sitio —
-              textos, manuscritos, ilustraciones, música, video, nombres, logotipos y el diseño del
-              sitio— es propiedad de Wiener Hound Studios o de sus respectivos autores, y está
-              protegido por la legislación de derechos de autor aplicable en Colombia y los
-              tratados internacionales de los que Colombia hace parte.
+              La información sobre nuestros servicios es orientativa y no es una oferta en firme.
+              El alcance, el precio, los plazos y las demás condiciones de cada proyecto se acuerdan
+              por escrito con cada cliente.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
+              3. Cuentas
+            </h2>
+            <p>
+              Crear una cuenta es opcional y sirve para guardar tu lectura y comentar. Debes dar
+              datos veraces, cuidar tu contraseña y responder por lo que se haga con tu cuenta.
+              Podemos suspender o eliminar las cuentas que incumplan estos términos. Puedes pedirnos
+              que eliminemos la tuya cuando quieras.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
+              4. Comentarios
+            </h2>
+            <p>
+              Lo que escribes sigue siendo tuyo, y nos autorizas a mostrarlo en el sitio. No
+              publiques contenido ilegal u ofensivo, publicidad no solicitada ni datos personales de
+              otras personas. Podemos ocultar o eliminar los comentarios que incumplan esto.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
+              5. Propiedad intelectual
+            </h2>
+            <p>
+              Salvo que se indique lo contrario, el contenido publicado en este sitio (textos,
+              manuscritos, ilustraciones, música, video, nombres, logotipos y el diseño del sitio)
+              es propiedad de Wiener Hound Studios o de sus respectivos autores, y está protegido
+              por la legislación de derechos de autor aplicable en Colombia y los tratados
+              internacionales de los que Colombia hace parte.
             </p>
             <p>
               No está permitido reproducir, distribuir, modificar o explotar comercialmente este
-              contenido sin autorización previa y escrita de Wiener Hound Studios.
+              contenido sin autorización previa y escrita.
+            </p>
+            <p>
+              Las obras marcadas como <strong>obra de fan</strong> se inspiran en creaciones
+              ajenas. No son oficiales ni están afiliadas ni respaldadas por sus titulares; los
+              personajes y universos originales pertenecen a sus dueños. Estas obras se comparten
+              sin fines de lucro.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              3. Uso permitido
+              6. Uso permitido
             </h2>
-            <p>Al usar este sitio te comprometes a no:</p>
+            <p>
+              Al usar este sitio te comprometes a no:
+            </p>
             <ul className="list-disc pl-6 space-y-2">
-              <li>Extraer contenido de forma masiva o automatizada (scraping) sin autorización.</li>
               <li>
-                Intentar vulnerar la seguridad del sitio, del panel administrativo o de la
-                infraestructura que lo soporta.
+                Extraer contenido de forma masiva o automatizada (scraping) sin autorización.
               </li>
-              <li>Usar el sitio con fines fraudulentos, difamatorios o ilícitos.</li>
               <li>
-                Suplantar la identidad de Wiener Hound Studios o de terceros al utilizar el
-                formulario de contacto.
+                Intentar vulnerar la seguridad del sitio, de las cuentas, del panel administrativo o
+                de la infraestructura que lo soporta.
+              </li>
+              <li>
+                Usar el sitio con fines fraudulentos, difamatorios o ilícitos.
+              </li>
+              <li>
+                Suplantar a Wiener Hound Studios o a terceros en el formulario, las cuentas o los
+                comentarios.
               </li>
             </ul>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              4. Contenido y enlaces de terceros
+              7. Contenido y enlaces de terceros
             </h2>
             <p>
-              Este sitio incluye enlaces a plataformas externas (GitHub, LinkedIn, YouTube,
-              SoundCloud, Itch.io, entre otras) y, en algunas publicaciones, contenido incrustado
-              proveniente de YouTube, TikTok o Google Drive. No somos responsables del contenido,
-              disponibilidad, políticas de privacidad ni prácticas de dichas plataformas externas.
-              El acceso a esos servicios queda sujeto a los términos y condiciones propios de cada
-              plataforma.
+              Este sitio incluye enlaces a plataformas externas (como GitHub, YouTube, TikTok,
+              SoundCloud, Itch.io o WhatsApp) y, en algunas publicaciones, contenido incrustado de
+              YouTube, TikTok o Google Drive. No somos responsables de su contenido, disponibilidad
+              ni prácticas: cada servicio se rige por sus propios términos y políticas.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              5. Formulario de contacto
+              8. Formulario de contacto
             </h2>
             <p>
-              El formulario de contacto de este sitio es procesado por el servicio externo{' '}
-              <a
-                href="https://formspree.io/legal/terms-of-service"
-                target="_blank"
-                rel="noreferrer"
-                className="text-[#8B2FE0] font-bold hover:underline"
-              >
-                Formspree
-              </a>
-              . Al enviar el formulario, tu información también queda sujeta a los términos de ese
-              proveedor.
+              Lo que envías por el formulario se guarda y nos llega por correo. Cómo tratamos esos
+              datos está en la{' '}
+              <Link href="/politica-privacidad" className="text-[#8B2FE0] font-bold hover:underline">
+                Política de Privacidad
+              </Link>
+              .
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              6. Disponibilidad del servicio
+              9. Disponibilidad del servicio
             </h2>
             <p>
               Nos esforzamos por mantener el sitio disponible y funcionando correctamente, pero no
-              garantizamos un acceso ininterrumpido o libre de errores. Podemos modificar,
-              suspender o discontinuar partes del sitio en cualquier momento, sin previo aviso.
+              garantizamos un acceso ininterrumpido o libre de errores. Podemos modificar, suspender
+              o discontinuar partes del sitio en cualquier momento, sin previo aviso.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              7. Limitación de responsabilidad
+              10. Limitación de responsabilidad
             </h2>
             <p>
               El sitio y su contenido se ofrecen &ldquo;tal cual&rdquo;, sin garantías de ningún
               tipo. En la medida permitida por la ley, Wiener Hound Studios no será responsable por
-              daños directos o indirectos derivados del uso o la imposibilidad de uso de este
-              sitio.
+              daños directos o indirectos derivados del uso o la imposibilidad de uso de este sitio.
+              Nada de esto limita los derechos que la ley reconoce a los consumidores.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              8. Modificaciones a estos términos
+              11. Modificaciones a estos términos
             </h2>
             <p>
-              Podemos actualizar estos Términos de Servicio ocasionalmente. La fecha de la última
-              actualización siempre aparecerá en la parte superior de este documento. El uso
-              continuado del sitio después de una modificación implica la aceptación de los nuevos
-              términos.
+              Podemos actualizar estos términos. La fecha de la última actualización aparece en la
+              parte superior. El uso continuado del sitio después de un cambio implica la aceptación
+              de los nuevos términos.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              9. Ley aplicable y jurisdicción
+              12. Ley aplicable y jurisdicción
             </h2>
             <p>
               Estos términos se rigen por las leyes de la República de Colombia. Cualquier
@@ -175,14 +213,11 @@ export default async function TerminosServicioPage() {
 
           <section className="space-y-3">
             <h2 className="font-fraunces text-2xl font-bold text-[#0D0A08]">
-              10. Contacto
+              13. Contacto
             </h2>
             <p>
               Si tienes preguntas sobre estos Términos de Servicio, escríbenos a{' '}
-              <a
-                href={`mailto:${email}`}
-                className="text-[#8B2FE0] font-bold hover:underline"
-              >
+              <a href={`mailto:${email}`} className="text-[#8B2FE0] font-bold hover:underline">
                 {email}
               </a>
               .
