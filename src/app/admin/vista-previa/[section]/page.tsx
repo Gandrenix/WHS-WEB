@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/features/admin-dashboard/server';
 import { SectionPreview } from '@/features/landing';
-import { getSiteDraft, isSectionId } from '@/entities/site-content/server';
+import { getAllSiteContent, getSiteDraft, isSectionId } from '@/entities/site-content/server';
+import { getSpecimenCards } from '@/entities/specimen-card/server';
+import { getFooterSocialLinks } from '@/entities/footer-social-link/server';
 
 export const metadata: Metadata = {
   title: 'Vista previa',
@@ -15,11 +17,19 @@ export default async function PreviewPage({ params }: { params: Promise<{ sectio
   const { section } = await params;
   if (!isSectionId(section)) notFound();
 
-  if (section === 'superficie') {
-    const { content } = await getSiteDraft('superficie');
-    return <SectionPreview section="superficie" content={content} />;
-  }
+  const [published, draft, specimenCards, socialLinks] = await Promise.all([
+    getAllSiteContent(),
+    getSiteDraft(section),
+    getSpecimenCards(),
+    getFooterSocialLinks(),
+  ]);
 
-  const { content } = await getSiteDraft('servicios');
-  return <SectionPreview section="servicios" content={content} />;
+  return (
+    <SectionPreview
+      section={section}
+      content={{ ...published, [section]: draft.content }}
+      specimenCards={specimenCards}
+      socialLinks={socialLinks}
+    />
+  );
 }

@@ -66,7 +66,8 @@ export async function saveSectionAction(
   if (intent === 'publish') {
     const { error } = await supabase.from('site_content_drafts').delete().eq('section', section);
     if (error) return { error: `Se publicó, pero quedó el borrador: ${error.message}` };
-    revalidatePath('/');
+    // Todo el sitio: los datos del estudio salen también en los metadatos y en las páginas legales.
+    revalidatePath('/', 'layout');
   }
 
   revalidatePath('/admin/dashboard', 'layout');

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
+import { getStudioContent } from '@/entities/site-content/server';
 
 export const metadata: Metadata = {
   title: 'Términos de Servicio — Wiener Hound Studios',
@@ -10,7 +11,9 @@ export const metadata: Metadata = {
 
 const LAST_UPDATED = '2 de agosto de 2026';
 
-export default function TerminosServicioPage() {
+export default async function TerminosServicioPage() {
+  const { email } = await getStudioContent();
+
   return (
     <main className="min-h-screen bg-[#F2EDE4] text-[#0D0A08] font-sans">
       <div className="max-w-3xl mx-auto px-6 md:px-8 py-16 sm:py-20">
@@ -177,10 +180,10 @@ export default function TerminosServicioPage() {
             <p>
               Si tienes preguntas sobre estos Términos de Servicio, escríbenos a{' '}
               <a
-                href="mailto:contacto@wienerhound.com"
+                href={`mailto:${email}`}
                 className="text-[#8B2FE0] font-bold hover:underline"
               >
-                contacto@wienerhound.com
+                {email}
               </a>
               .
             </p>

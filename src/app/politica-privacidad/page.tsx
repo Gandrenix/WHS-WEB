@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
+import { getStudioContent } from '@/entities/site-content/server';
 
 export const metadata: Metadata = {
   title: 'Política de Privacidad — Wiener Hound Studios',
@@ -10,7 +11,9 @@ export const metadata: Metadata = {
 
 const LAST_UPDATED = '2 de agosto de 2026';
 
-export default function PoliticaPrivacidadPage() {
+export default async function PoliticaPrivacidadPage() {
+  const { email } = await getStudioContent();
+
   return (
     <main className="min-h-screen bg-[#F2EDE4] text-[#0D0A08] font-sans">
       <div className="max-w-3xl mx-auto px-6 md:px-8 py-16 sm:py-20">
@@ -53,10 +56,10 @@ export default function PoliticaPrivacidadPage() {
               <strong>Wiener Hound Studios</strong>, con sede en Bucaramanga, Colombia. Puedes
               contactarnos en cualquier momento escribiendo a{' '}
               <a
-                href="mailto:contacto@wienerhound.com"
+                href={`mailto:${email}`}
                 className="text-[#8B2FE0] font-bold hover:underline"
               >
-                contacto@wienerhound.com
+                {email}
               </a>
               .
             </p>
@@ -145,10 +148,10 @@ export default function PoliticaPrivacidadPage() {
             <p>
               Para ejercer cualquiera de estos derechos, escríbenos a{' '}
               <a
-                href="mailto:contacto@wienerhound.com"
+                href={`mailto:${email}`}
                 className="text-[#8B2FE0] font-bold hover:underline"
               >
-                contacto@wienerhound.com
+                {email}
               </a>
               .
             </p>
@@ -194,10 +197,10 @@ export default function PoliticaPrivacidadPage() {
             <p>
               Si tienes preguntas sobre esta política de privacidad, escríbenos a{' '}
               <a
-                href="mailto:contacto@wienerhound.com"
+                href={`mailto:${email}`}
                 className="text-[#8B2FE0] font-bold hover:underline"
               >
-                contacto@wienerhound.com
+                {email}
               </a>
               .
             </p>

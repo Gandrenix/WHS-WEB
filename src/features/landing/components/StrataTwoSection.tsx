@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { WorksShelf } from './WorksShelf';
-import { APP_WORKS, GAME_WORKS } from '../data/obras';
+import type { StrataTwoContent } from '@/entities/site-content';
 import { ReelDeck } from './ReelDeck';
 import '../talleres.css';
 import { Volume2, VolumeX, Play, Pause } from 'lucide-react';
@@ -21,7 +21,7 @@ function formatDuration(seconds: number | null): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export function StrataTwoSection() {
+export function StrataTwoSection({ content }: { content: StrataTwoContent }) {
   const barRefs = useRef<Array<HTMLElement | null>>([]);
   // Mismo reproductor que el botón del header (ver AudioPlayerProvider en app/layout.tsx):
   // tocar play acá también lo refleja allá, y viceversa — nunca hay dos canciones sonando
@@ -56,26 +56,26 @@ export function StrataTwoSection() {
             </span>
           </div>
           <h2 className="font-bricolage text-4xl md:text-6xl font-black uppercase text-[#F2EDE4] mb-4 tracking-tight">
-            Ingeniería Creativa
+            {content.title}
           </h2>
           <p className="font-sans text-base text-[#F2EDE4]/80 max-w-3xl leading-relaxed">
-            Videojuegos, mundos en 3D, aplicaciones y sonido hechos en el taller. <br />
-            <span className="text-[#C084FC] font-mono font-bold">{"// taller. iteración. expresión."}</span>
+            {content.description} <br />
+            <span className="text-[#C084FC] font-mono font-bold">{content.tagline}</span>
           </p>
         </div>
 
         <WorksShelf
           id="game-works"
-          title="Juegos y mundos"
-          note="Una visual novel publicada y los mundos que se están construyendo."
-          works={GAME_WORKS}
+          title={content.games_title}
+          note={content.games_note}
+          works={content.games}
           layout="wide"
         />
         <WorksShelf
           id="app-works"
-          title="Apps y clientes"
-          note="Herramientas propias y trabajo para otros."
-          works={APP_WORKS}
+          title={content.apps_title}
+          note={content.apps_note}
+          works={content.apps}
         />
 
         <div className="sound-desk fade-up mb-12">
@@ -86,14 +86,14 @@ export function StrataTwoSection() {
             </div>
             <div className="p-6 md:p-8">
               <div className="flex justify-between items-center font-mono text-xs text-[#C084FC] font-bold mb-4">
-                <span>DISEÑO SONORO</span>
+                <span>{content.sound_label}</span>
                 <Volume2 size={18} strokeWidth={2.25} />
               </div>
               <h3 className="font-bricolage text-2xl font-bold mb-3 text-white">
-                Banda sonora del estudio
+                {content.sound_title}
               </h3>
               <p className="font-sans text-sm text-[#F2EDE4]/80 leading-relaxed mb-4">
-                Lo que suena mientras el taller trabaja.
+                {content.sound_text}
               </p>
 
               {/* Audio Player Box — mismo reproductor que el botón del header, ver arriba */}

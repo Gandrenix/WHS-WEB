@@ -35,7 +35,7 @@ function TextField({ field, value, id, onChange }: {
       <label htmlFor={id} className="mb-1 block font-mono text-xs font-semibold">{field.label}</label>
       {field.kind === 'line'
         ? <input {...props} type="text" onChange={(e) => onChange(e.target.value)} />
-        : <textarea {...props} rows={3} onChange={(e) => onChange(e.target.value)} />}
+        : <textarea {...props} rows={field.rows ?? 3} onChange={(e) => onChange(e.target.value)} />}
       {field.hint && <p id={`${id}-ayuda`} className="mt-1 text-xs text-tinta/70">{field.hint}</p>}
     </div>
   );
@@ -60,9 +60,10 @@ function CardsField({ field, cards, onChange }: {
       {cards.map((card, index) => {
         const name = String(card.title ?? `tarjeta ${index + 1}`);
         return (
-          <div key={String(card.id)} className={`cuaderno-ficha p-4 ${card.visible ? '' : 'opacity-75'}`}>
+          <div key={String(card.id)} className={`cuaderno-ficha p-4 ${field.fixed || card.visible ? '' : 'opacity-75'}`}>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-xs font-semibold">{String(index + 1).padStart(2, '0')}</span>
+              {!field.fixed && (
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" className="cuaderno-boton-suave" aria-pressed={Boolean(card.visible)}
                   onClick={() => update(index, 'visible', !card.visible)}>
@@ -82,10 +83,13 @@ function CardsField({ field, cards, onChange }: {
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
+              )}
             </div>
             <div className="flex flex-wrap items-start gap-4">
-              <SectionImageField value={String(card.image)} label={name}
-                onChange={(url) => update(index, 'image', url)} />
+              {field.images && (
+                <SectionImageField value={String(card.image)} label={name}
+                  onChange={(url) => update(index, 'image', url)} />
+              )}
               <div className="min-w-56 flex-1 space-y-3">
                 {field.itemFields.map((item) => (
                   <TextField key={item.name} field={item} id={`${String(card.id)}-${item.name}`}
@@ -96,10 +100,12 @@ function CardsField({ field, cards, onChange }: {
           </div>
         );
       })}
-      <button type="button" className="cuaderno-boton-suave"
-        onClick={() => onChange([...cards, { ...field.newItem, id: `nueva-${Date.now().toString(36)}` }])}>
-        <Plus className="h-4 w-4" aria-hidden="true" /> Añadir tarjeta
-      </button>
+      {field.newItem && !field.fixed && (
+        <button type="button" className="cuaderno-boton-suave"
+          onClick={() => onChange([...cards, { ...field.newItem, id: `nueva-${Date.now().toString(36)}` }])}>
+          <Plus className="h-4 w-4" aria-hidden="true" /> Añadir tarjeta
+        </button>
+      )}
     </fieldset>
   );
 }
@@ -148,15 +154,28 @@ export function SectionEditor({ section, definition, saved, hasDraft }: {
 
       <div className="gap-8 xl:grid xl:grid-cols-[minmax(0,1fr)_25rem]">
         <div className={`space-y-5 ${view === 'vista' ? 'hidden xl:block' : ''}`}>
-          {definition.fields.map((field) =>
-            field.kind === 'cards' ? (
-              <CardsField key={field.name} field={field} cards={(values[field.name] ?? []) as Card[]}
-                onChange={(cards) => set(field.name, cards)} />
-            ) : (
+          {definition.fields.map((field) => {
+            if (field.kind === 'cards') {
+              return (
+                <CardsField key={field.name} field={field} cards={(values[field.name] ?? []) as Card[]}
+                  onChange={(cards) => set(field.name, cards)} />
+              );
+            }
+            if (field.kind === 'image') {
+              return (
+                <div key={field.name}>
+                  <p className="mb-1 font-mono text-xs font-semibold">{field.label}</p>
+                  <SectionImageField value={String(values[field.name])} label={field.label} accept={field.accept} wide
+                    onChange={(url) => set(field.name, url)} />
+                  {field.hint && <p className="mt-1 text-xs text-tinta/70">{field.hint}</p>}
+                </div>
+              );
+            }
+            return (
               <TextField key={field.name} field={field} id={`campo-${field.name}`}
                 value={String(values[field.name] ?? '')} onChange={(value) => set(field.name, value)} />
-            )
-          )}
+            );
+          })}
         </div>
 
         <div className={view === 'vista' ? '' : 'hidden xl:block'}>

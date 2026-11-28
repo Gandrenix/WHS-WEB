@@ -1,10 +1,9 @@
 import Image from 'next/image';
-import { siteConfig } from '@/shared/config/site';
-import type { ServicesContent } from '@/entities/site-content';
+import type { ServicesContent, StudioContent } from '@/entities/site-content';
 import '../services.css';
 
-export function ServicesSection({ content }: { content: ServicesContent }) {
-  const whatsappUrl = `https://wa.me/${siteConfig.contact.whatsapp}?text=${encodeURIComponent(content.whatsapp_message)}`;
+export function ServicesSection({ content, studio }: { content: ServicesContent; studio: StudioContent }) {
+  const whatsappUrl = `https://wa.me/${studio.whatsapp}?text=${encodeURIComponent(content.whatsapp_message)}`;
 
   return (
     <section id="servicios" aria-labelledby="services-title" tabIndex={-1} className="services">
@@ -35,8 +34,8 @@ export function ServicesSection({ content }: { content: ServicesContent }) {
           <a className="services-primary" href={whatsappUrl} target="_blank" rel="noreferrer">
             {content.button} <span aria-hidden="true">→</span>
           </a>
-          <a className="services-secondary" href={`mailto:${siteConfig.contact.email}`}>
-            {siteConfig.contact.email}
+          <a className="services-secondary" href={`mailto:${studio.email}`}>
+            {studio.email}
           </a>
         </div>
       </div>

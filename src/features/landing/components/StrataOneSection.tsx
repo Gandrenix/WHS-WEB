@@ -1,16 +1,18 @@
 import { EstratoScenery } from '@/shared/ui/EstratoScenery';
 import { SpecimenObservatory } from './SpecimenObservatory';
 import { WorksShelf } from './WorksShelf';
-import { HEALTH_WORKS } from '../data/obras';
+import type { StrataOneContent } from '@/entities/site-content';
 import type { SpecimenCard } from '@/entities/specimen-card';
 import { SectionStrataBackdrop } from '@/shared/ui/SectionStrataBackdrop';
 
 export interface StrataOneSectionProps {
   /** Fichas editables desde /admin/dashboard/especimenes (ver app/page.tsx). */
   specimenCards: SpecimenCard[];
+  /** Textos y obras editables desde /admin/dashboard/sitio. */
+  content: StrataOneContent;
 }
 
-export function StrataOneSection({ specimenCards }: StrataOneSectionProps) {
+export function StrataOneSection({ specimenCards, content }: StrataOneSectionProps) {
   return (
     <section
       id="strata-1"
@@ -30,11 +32,11 @@ export function StrataOneSection({ specimenCards }: StrataOneSectionProps) {
             </span>
           </div>
           <h2 className="font-mono text-4xl md:text-6xl font-black uppercase text-[#F2EDE4] mb-4 tracking-tight">
-            HealthTech &amp; Bioinformática
+            {content.title}
           </h2>
           <p className="font-mono text-sm md:text-base text-[#F2EDE4]/75 max-w-3xl leading-relaxed">
-            Desarrollo de herramientas clínicas y algorítmicas avanzadas para el procesamiento de datos biomédicos. <br />
-            <span className="text-[#7ED957] font-bold">{"// precisión. datos. evidencia."}</span>
+            {content.description} <br />
+            <span className="text-[#7ED957] font-bold">{content.tagline}</span>
           </p>
         </div>
 
@@ -42,9 +44,9 @@ export function StrataOneSection({ specimenCards }: StrataOneSectionProps) {
 
         <WorksShelf
           id="health-works"
-          title="Salud y datos"
-          note="Lo publicado, lo que está en producción y lo que viene."
-          works={HEALTH_WORKS}
+          title={content.works_title}
+          note={content.works_note}
+          works={content.works}
           tone="green"
         />
       </div>

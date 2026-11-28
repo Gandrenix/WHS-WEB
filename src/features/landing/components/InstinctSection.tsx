@@ -7,8 +7,9 @@ import Image from 'next/image';
 import { Play, Pause } from 'lucide-react';
 import logoImg from '@/shared/assets/whs-marca.webp';
 import { MrnaAsciiAnimation } from '@/shared/ui/MrnaAsciiAnimation';
+import type { InstinctContent } from '@/entities/site-content';
 
-export function InstinctSection() {
+export function InstinctSection({ content }: { content: InstinctContent }) {
   const reducedMotion = useReducedMotion();
   // Sin elección propia manda la preferencia del sistema; el botón siempre puede cambiarlo.
   const [userPaused, setUserPaused] = useState<boolean | null>(null);
@@ -28,54 +29,26 @@ export function InstinctSection() {
                   00
                 </span>
                 <h2 className="atlas-title font-fraunces">
-                  El Instinto
+                  {content.title}
                 </h2>
               </div>
-              <span className="text-[11px] text-[#8B2FE0] font-bold tracking-wider">WIENER HOUND</span>
+              <span className="text-[11px] text-[#8B2FE0] font-bold tracking-wider">{content.brand}</span>
             </div>
 
             {/* Card Body & Text Layout */}
             <div className="flex-1 flex flex-col justify-between my-auto space-y-4">
               <div className="font-fraunces text-sm sm:text-base italic leading-relaxed text-negro-tierra font-medium pr-1 sm:columns-2 sm:gap-8">
-                <p className="break-inside-avoid mb-3">
-                  Arriba, <br />
-                  la superficie se embriaga de luz <br />
-                  para olvidar que está cayendo. <br />
-                  Se conforma con el eco. <br />
-                  Con la mentira pulcra de lo visible.
-                </p>
-                <p className="break-inside-avoid mb-3">Nosotros vamos al fondo.</p>
-                <p className="break-inside-avoid mb-3">
-                  Allí donde la tierra se compacta <br />
-                  hasta sofocar cualquier palabra. <br />
-                  Allí donde las cosas pesan de verdad.
-                </p>
-                <p className="break-inside-avoid mb-3">
-                  No nos interesa el llanto que pide un testigo. <br />
-                  Buscamos el óxido silencioso. <br />
-                  La fatiga del metal que nadie inspecciona. <br />
-                  El punto exacto donde la piedra <br />
-                  aprende a romperse.
-                </p>
-                <p className="break-inside-avoid mb-3">
-                  Porque el silencio nunca ha sido paz: <br />
-                  es la estructura resistiendo. <br />
-                  Es la carne del cimiento <br />
-                  sosteniendo un peso <br />
-                  que ni siquiera sabe que existe.
-                </p>
-                <p className="break-inside-avoid mb-3">
-                  Sin aplausos. <br />
-                  Sin nombres. <br />
-                  Solo la roca, la fisura y la gravedad.
-                </p>
+                {/* Una línea vacía separa estrofas; cada salto de línea se respeta. */}
+                {content.poem.split(/\n\s*\n/).map((stanza, index) => (
+                  <p key={index} className="break-inside-avoid mb-3 whitespace-pre-line">{stanza.trim()}</p>
+                ))}
               </div>
 
               {/* Bottom Card Row: Dachshund Image + Tunnel Motto */}
               <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3 mt-auto">
                 <div className="font-mono text-xs font-bold text-purpura-wiener tracking-wide leading-tight">
-                  No buscamos caminos abiertos. <br />
-                  <span className="text-negro-tierra">Seguimos el túnel.</span>
+                  {content.motto} <br />
+                  <span className="text-negro-tierra">{content.motto_end}</span>
                 </div>
 
                 <div className="relative w-14 h-14 sm:w-16 sm:h-16 shrink-0 transform hover:scale-105 transition-transform duration-300">

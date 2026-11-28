@@ -1,21 +1,19 @@
 import Image from 'next/image';
-import { STORIES } from '../data/obras';
+import type { StoriesContent } from '@/entities/site-content';
 import '../obras.css';
 
 /** El estante de las narrativas: un libro por historia con una línea propia. */
-export function StoryShelf() {
+export function StoryShelf({ content }: { content: StoriesContent }) {
   return (
     <section className="story-shelf fade-up" aria-labelledby="stories-title">
       <header>
-        <h3 id="stories-title" className="font-fraunces">Las historias</h3>
-        <p className="font-fraunces">
-          Algunas empiezan con lluvia. Todas preguntan lo mismo: qué queda de alguien cuando decide quedarse.
-        </p>
+        <h3 id="stories-title" className="font-fraunces">{content.title}</h3>
+        <p className="font-fraunces">{content.intro}</p>
       </header>
       {/* Enfocable: en pantallas estrechas el estante se recorre de lado, también con teclado. */}
       <ul tabIndex={0} aria-label="Libros del estudio">
-        {STORIES.map((story) => (
-          <li key={story.title}>
+        {content.books.filter((story) => story.visible).map((story) => (
+          <li key={story.id}>
             <div className="story-cover">
               <Image src={story.image} alt={`Portada de ${story.title}`} fill
                 sizes="(min-width: 768px) 210px, 62vw" />

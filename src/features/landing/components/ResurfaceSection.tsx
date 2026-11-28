@@ -6,10 +6,15 @@ import Link from 'next/link';
 import studioMark from '@/shared/assets/whs-marca.webp';
 import { VisitorLocalTime } from '@/shared';
 import type { FooterSocialLink } from '@/entities/footer-social-link';
+import type { FooterContent } from '@/entities/site-content';
 import { SaiyanMascot } from '@/shared/ui/mascot/SaiyanMascot';
 import { ResurfaceSky } from './ResurfaceSky';
 
 export interface ResurfaceSectionProps {
+  /** Textos editables desde /admin/dashboard/sitio. */
+  content: FooterContent;
+  /** Correo público, editable desde "Datos del estudio". */
+  email: string;
   /** Botón "Hablemos de tu proyecto" ya resuelto por la página (composición vía
    * app, no import cruzado de features — mismo patrón que favoriteButton en
    * DocumentReaderContainer). Si no se pasa, cae al mailto: de siempre. */
@@ -38,7 +43,7 @@ const DEFAULT_SOCIAL_LINKS: Pick<FooterSocialLink, 'label' | 'url'>[] = [
   { label: 'Itch.io', url: 'https://itch.io' },
 ];
 
-export function ResurfaceSection({ contactButton, socialLinks, recentDig }: ResurfaceSectionProps = {}) {
+export function ResurfaceSection({ content, email, contactButton, socialLinks, recentDig }: ResurfaceSectionProps) {
   // Si la tabla footer_social_links todavía no tiene filas (ej. no se corrió
   // el SQL de semilla), cae a los mismos 5 enlaces que antes estaban
   // hardcodeados, para que el footer nunca se vea vacío.
@@ -72,21 +77,21 @@ export function ResurfaceSection({ contactButton, socialLinks, recentDig }: Resu
               />
             </SaiyanMascot>
             <p className="font-fraunces italic text-xl font-semibold text-[#0D0A08]">
-              &ldquo;Siempre volvemos a la luz.&rdquo;
+              &ldquo;{content.motto}&rdquo;
             </p>
           </div>
 
           {/* Column 2: Contact Info */}
           <div className="atlas-contact relative md:col-span-6 lg:col-span-4 space-y-3 font-mono text-sm">
             <Image src="/images/estrato/telefono.webp" alt="" width={560} height={438} sizes="136px" className="contact-phone" />
-            <h3 className="font-bold text-[#0D0A08] uppercase tracking-wider mb-2 text-base">CONTACTO</h3>
-            <p className="text-[#0D0A08] font-bold">contacto@wienerhound.com</p>
+            <h3 className="font-bold text-[#0D0A08] uppercase tracking-wider mb-2 text-base">{content.contact_title}</h3>
+            <p className="text-[#0D0A08] font-bold">{email}</p>
             <p className="text-[#2B1B14] font-medium">
               <VisitorLocalTime />
             </p>
             {contactButton ?? (
               <a
-                href="mailto:contacto@wienerhound.com"
+                href={`mailto:${email}`}
                 className="inline-block mt-3 px-4 py-2 rounded-lg bg-[#8B2FE0] text-white font-bold hover:bg-[#8B2FE0]/90 transition-all shadow-sm"
               >
                 HABLEMOS DE TU PROYECTO &rarr;
@@ -131,7 +136,7 @@ export function ResurfaceSection({ contactButton, socialLinks, recentDig }: Resu
 
         {/* Bottom copyright & Legal buttons */}
         <div className="pt-6 flex flex-wrap justify-between items-center text-xs font-mono font-bold text-[#0D0A08] uppercase tracking-wider gap-4">
-          <div>&copy; 2026 Wiener Hound Studios &middot; Est. 2024. Todos los derechos excavados.</div>
+          <div>{content.rights}</div>
           
           {/* Legal Privacy & Terms links */}
           <div className="flex gap-6 items-center">

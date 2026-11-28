@@ -25,8 +25,7 @@ import type { SectionContent } from '@/entities/site-content';
 
 interface HomeClientProps {
   /** Textos e imágenes editables desde /admin/dashboard/sitio. */
-  surface: SectionContent['superficie'];
-  services: SectionContent['servicios'];
+  content: SectionContent;
   /** Fichas de STRATA I, editables desde /admin/dashboard/especimenes. */
   specimenCards: SpecimenCard[];
   /** Enlaces de "ENCUÉNTRANOS" del footer, editables desde /admin/dashboard/footer. */
@@ -38,8 +37,7 @@ interface HomeClientProps {
 }
 
 export function HomeClient({
-  surface,
-  services,
+  content,
   specimenCards,
   socialLinks,
   recentDig,
@@ -53,14 +51,14 @@ export function HomeClient({
     <div ref={containerRef} className="estrato-layout relative bg-[#0D0A08]">
       <DepthIndicator />
       <main>
-        <HeroEstrato content={surface} />
-        <ServicesSection content={services} />
-        <InstinctSection />
-        <StrataOneSection specimenCards={specimenCards} />
-        <StrataTwoSection />
-        <BedrockSection />
+        <HeroEstrato content={content.superficie} />
+        <ServicesSection content={content.servicios} studio={content.estudio} />
+        <InstinctSection content={content.instinto} />
+        <StrataOneSection specimenCards={specimenCards} content={content.strata1} />
+        <StrataTwoSection content={content.strata2} />
+        <BedrockSection content={content.bedrock} stories={content.historias} />
       </main>
-      <ResurfaceSection contactButton={contactButton} socialLinks={socialLinks} recentDig={recentDig} />
+      <ResurfaceSection content={content.pie} email={content.estudio.email} contactButton={contactButton} socialLinks={socialLinks} recentDig={recentDig} />
     </div>
   );
 }

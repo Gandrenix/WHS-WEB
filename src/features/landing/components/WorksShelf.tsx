@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Work } from '../data/obras';
+import type { Work } from '@/entities/site-content';
 import '../obras.css';
 
 interface WorksShelfProps {
@@ -14,7 +14,7 @@ interface WorksShelfProps {
   tone?: 'violet' | 'green';
 }
 
-function WorkLink({ href, label }: NonNullable<Work['link']>) {
+function WorkLink({ href, label }: { href: string; label: string }) {
   const content = (
     <>
       {label} <span aria-hidden="true">{href.startsWith('/') ? '→' : '↗'}</span>
@@ -36,8 +36,8 @@ export function WorksShelf({ id, title, note, works, layout = 'compact', tone = 
         <p>{note}</p>
       </header>
       <ul data-layout={layout}>
-        {works.map((work) => (
-          <li key={work.title} className="work-card">
+        {works.filter((work) => work.visible).map((work) => (
+          <li key={work.id} className="work-card">
             <div className="work-cover">
               <Image
                 src={work.image}
@@ -53,7 +53,7 @@ export function WorksShelf({ id, title, note, works, layout = 'compact', tone = 
               </p>
               <h4 className="font-bricolage">{work.title}</h4>
               <p className="work-line">{work.line}</p>
-              {work.link && <WorkLink {...work.link} />}
+              {work.href && <WorkLink href={work.href} label={work.link_label || 'Ver'} />}
             </div>
           </li>
         ))}

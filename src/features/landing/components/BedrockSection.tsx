@@ -6,35 +6,28 @@ import { usePauseWhenOffscreen } from '@/shared/hooks/usePauseWhenOffscreen';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Image from 'next/image';
 import { StoryShelf } from './StoryShelf';
+import type { BedrockContent, StoriesContent } from '@/entities/site-content';
 import '../velo.css';
 
 /** `light` y `point` van en % de la ilustración: dónde alumbra la linterna y dónde está el botón. */
-const FINDINGS = [
-  {
-    id: 'aguja',
-    name: 'La aguja',
-    light: { x: 79.5, y: 31 },
-    point: { x: 66, y: 22 },
-    transcript: 'Un medidor viejo de latón, sin marca. Si la aguja salta, la línea lleva carga, diga lo que diga la pantalla.',
-  },
-  {
-    id: 'herencia',
-    name: 'La herencia',
-    light: { x: 62, y: 62 },
-    point: { x: 45, y: 76 },
-    transcript: 'Su padre se lo lanza antes del primer turno: «Confía en la aguja».',
-  },
+const SPOTS = [
+  { id: 'aguja', light: { x: 79.5, y: 31 }, point: { x: 66, y: 22 } },
+  { id: 'herencia', light: { x: 62, y: 62 }, point: { x: 45, y: 76 } },
 ] as const;
 
-type Finding = (typeof FINDINGS)[number];
+type Finding = (typeof SPOTS)[number] & { name: string; transcript: string };
 
-export function BedrockSection() {
+export function BedrockSection({ content, stories }: { content: BedrockContent; stories: StoriesContent }) {
+  const findings: Finding[] = SPOTS.map((spot, index) => {
+    const text = content.findings.find((item) => item.id === spot.id) ?? content.findings[index];
+    return { ...spot, name: text.title, transcript: text.body };
+  });
   const containerRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const frame = useRef<number | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [findingId, setFindingId] = useState<Finding['id'] | null>(null);
-  const finding = FINDINGS.find((item) => item.id === findingId);
+  const finding = findings.find((item) => item.id === findingId);
 
   usePauseWhenOffscreen(containerRef);
   useEffect(() => () => {
@@ -99,8 +92,8 @@ export function BedrockSection() {
   }
 
   function nextFinding() {
-    const current = FINDINGS.findIndex((item) => item.id === findingId);
-    choose(FINDINGS[(current + 1) % FINDINGS.length]);
+    const current = findings.findIndex((item) => item.id === findingId);
+    choose(findings[(current + 1) % findings.length]);
   }
 
   function toggleCurtain() {
@@ -143,14 +136,14 @@ export function BedrockSection() {
               </span>
             </div>
             <h2 className="font-fraunces text-4xl md:text-6xl font-black tracking-tight text-[#F2EDE4] uppercase leading-none">
-              Pale Veil
+              {content.title}
             </h2>
             <p className="font-mono text-xs text-[#C084FC] font-bold tracking-wider uppercase bg-[#8B2FE0]/20 px-3 py-1.5 rounded-lg border border-[#8B2FE0]/40 inline-block">
-              NARRATIVA &bull; HORROR INDUSTRIAL
+              {content.tag}
             </p>
             <p className="font-sans text-sm text-[#F2EDE4]/85 leading-relaxed">
-              Arriba, cien mil personas cuentan con un desayuno tranquilo. Abajo, a seiscientos metros, algo sin ojos escucha el metal. <br />
-              <span className="text-[#C084FC] font-mono font-bold">{"// la única salida es hacia arriba."}</span>
+              {content.story} <br />
+              <span className="text-[#C084FC] font-mono font-bold">{content.hook}</span>
             </p>
             <div className="flex flex-wrap gap-3">
               <button type="button" className="stage-switch" aria-controls="veil-window" aria-pressed={revealed} onClick={toggleCurtain}>
@@ -174,8 +167,8 @@ export function BedrockSection() {
                       <Image src="/images/estrato/pale-veil-esfera.webp" alt="" fill sizes="240px" loading="eager" />
                     </div>
                   )}
-                  <p className="veil-inscription" aria-hidden="true">Confía en<span>la aguja</span></p>
-                  {revealed && FINDINGS.map((item, index) => (
+                  <p className="veil-inscription" aria-hidden="true">{content.inscription}<span>{content.inscription_end}</span></p>
+                  {revealed && findings.map((item, index) => (
                     <button key={item.id} type="button" className="veil-point"
                       style={{ left: `${item.point.x}%`, top: `${item.point.y}%` }}
                       aria-label={`Hallazgo ${index + 1}: ${item.name}`} aria-pressed={findingId === item.id}
@@ -187,11 +180,11 @@ export function BedrockSection() {
               </div>
               <div className="veil-wing veil-wing-left" aria-hidden="true" />
               <div className="veil-wing veil-wing-right" aria-hidden="true" />
-              <h3 className="veil-question font-fraunces">Cuando las pantallas mientan, confía en <em>la aguja</em>.</h3>
+              <h3 className="veil-question font-fraunces">{content.question} <em>{content.question_end}</em>.</h3>
             </div>
             <div className="veil-caption font-mono text-xs text-[#F2EDE4]">
               <p className="italic text-[#C084FC] font-bold">
-                C.R.U.Z. &bull; Sector 04
+                {content.location}
               </p>
               <p className="veil-transcript font-bold" role="status">
                 {finding
@@ -201,7 +194,7 @@ export function BedrockSection() {
             </div>
           </div>
         </div>
-        <StoryShelf />
+        <StoryShelf content={stories} />
       </div>
     </section>
   );
