@@ -14,8 +14,7 @@ import {
   Info,
   Eye,
   Trash2,
-  AlertTriangle,
-  FolderOpen
+  AlertTriangle
 } from 'lucide-react';
 import type { Project } from '@/entities/project';
 import { MediaBadges } from '@/entities/project/components/MediaBadges';
@@ -62,10 +61,8 @@ export function ProjectList({ projects }: ProjectListProps) {
 
   if (!projects || projects.length === 0) {
     return (
-      <div className="text-center py-20 bg-hoja rounded-2xl border border-dashed border-tinta/25 flex flex-col items-center font-mono">
-        <div className="w-16 h-16 bg-purpura-wiener/20 rounded-full flex items-center justify-center mb-4 border border-purpura-wiener/40">
-          <FolderOpen className="h-7 w-7 text-morado-tinta" aria-hidden="true" />
-        </div>
+      <div className="text-center py-20 bg-cielo-ficha rounded-2xl border border-dashed border-tinta/25 flex flex-col items-center font-mono">
+        <Image src="/images/panel/obras.webp" alt="" width={400} height={400} sizes="208px" className="mb-4 w-52 rounded-xl" />
         <h3 className="text-tinta text-xl font-black mb-2 uppercase tracking-tight">
           TODAVÍA NO HAY OBRAS
         </h3>

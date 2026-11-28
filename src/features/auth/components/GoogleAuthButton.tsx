@@ -27,7 +27,7 @@ export function GoogleAuthButton() {
       type="button"
       onClick={handleClick}
       disabled={isPending}
-      className="w-full flex items-center justify-center gap-3 py-3.5 rounded-xl bg-white hover:bg-white/90 text-[#1F1F1F] font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-60 cursor-pointer shadow-sm"
+      className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-tinta/30 bg-campo py-3 font-mono text-sm font-semibold text-tinta transition-colors hover:border-purpura-wiener focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purpura-wiener disabled:opacity-60"
     >
       <svg className="w-4 h-4" viewBox="0 0 48 48" aria-hidden="true">
         <path

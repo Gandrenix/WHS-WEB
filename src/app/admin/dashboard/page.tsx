@@ -1,6 +1,7 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronRight, ExternalLink, Layers, Mail, MessageCircle, PlusCircle } from 'lucide-react';
-import { PageHeader } from '@/features/admin-dashboard';
+import { PANEL_ART, PageHeader } from '@/features/admin-dashboard';
 import { getContactMessages, getUnreadMessagesCount, requireAdmin } from '@/features/admin-dashboard/server';
 import { getTotalCommentsCount } from '@/entities/comment/server';
 import { getDraftSections } from '@/entities/site-content/server';
@@ -44,7 +45,7 @@ export default async function TodayPage() {
 
   return (
     <>
-      <PageHeader title="Hoy" description="Lo que espera respuesta y los atajos del taller." />
+      <PageHeader banner title="Hoy" description="Lo que espera respuesta y los atajos del taller." />
 
       <div className="grid gap-8 lg:grid-cols-2">
         <section aria-labelledby="pendientes">
@@ -86,7 +87,10 @@ export default async function TodayPage() {
         <section aria-labelledby="recientes">
           <h2 id="recientes" className="mb-3 font-fraunces text-xl font-semibold">Últimos mensajes</h2>
           {messages.length === 0 ? (
-            <p className="cuaderno-vacio">Todavía no ha llegado ningún mensaje por el formulario.</p>
+            <div className="cuaderno-vacio">
+              <Image src={PANEL_ART.buzon} alt="" width={400} height={400} sizes="176px" className="mx-auto mb-3 w-44 rounded-xl" />
+              Todavía no ha llegado ningún mensaje por el formulario.
+            </div>
           ) : (
             <ul className="space-y-3">
               {messages.map((item) => (

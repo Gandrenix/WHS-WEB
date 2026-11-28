@@ -3,6 +3,7 @@
 
 import { useActionState, useState } from 'react';
 import Link from 'next/link';
+import { AlertTriangle, ArrowLeft, CheckCircle2, Loader2, X } from 'lucide-react';
 import { loginAction, signUpAction, type AuthState } from '../actions/auth.actions';
 import { GoogleAuthButton } from './GoogleAuthButton';
 
@@ -15,175 +16,120 @@ export interface AuthFormProps {
   initialError?: string;
 }
 
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'login', label: 'Iniciar sesión' },
+  { id: 'signup', label: 'Crear cuenta' },
+];
+
+function Field({ label, ...input }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block font-mono text-xs font-semibold text-tinta">{label}</span>
+      <input
+        {...input}
+        className="w-full rounded-xl border border-tinta/30 bg-campo px-4 py-3 text-base text-tinta placeholder:text-tinta/45 focus:border-purpura-wiener focus:outline-none focus:ring-2 focus:ring-purpura-wiener/35"
+      />
+    </label>
+  );
+}
+
 export function AuthForm({ initialError }: AuthFormProps) {
   const [tab, setTab] = useState<Tab>('login');
   const [dismissedInitialError, setDismissedInitialError] = useState(false);
   const [loginState, loginFormAction, isLoginPending] = useActionState(loginAction, initialState);
   const [signUpState, signUpFormAction, isSignUpPending] = useActionState(signUpAction, initialState);
 
-  const state = tab === 'login' ? loginState : signUpState;
+  const isLogin = tab === 'login';
+  const state = isLogin ? loginState : signUpState;
+  const isPending = isLogin ? isLoginPending : isSignUpPending;
 
   return (
-    <div className="w-full max-w-[440px] bg-[#120A08]/95 backdrop-blur-2xl p-8 sm:p-10 rounded-3xl border border-white/10 shadow-[0_25px_70px_rgba(0,0,0,0.5)] relative z-10 font-mono">
-      {/* Tabs */}
-      <div className="grid grid-cols-2 gap-2 p-1 mb-7 bg-black/40 rounded-2xl border border-white/10">
-        <button
-          type="button"
-          onClick={() => setTab('login')}
-          className={`py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
-            tab === 'login'
-              ? 'bg-[#8B2FE0] text-white shadow-lg'
-              : 'text-[#F2EDE4]/60 hover:text-white'
-          }`}
-        >
-          Iniciar sesión
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('signup')}
-          className={`py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
-            tab === 'signup'
-              ? 'bg-[#7ED957] text-[#0D0A08] shadow-lg'
-              : 'text-[#F2EDE4]/60 hover:text-white'
-          }`}
-        >
-          Crear cuenta
-        </button>
+    <div className="relative z-10 w-full max-w-md rounded-[2px_1.5rem_2px_2px] border border-tinta/20 bg-hoja p-6 shadow-[-6px_6px_0_rgb(43_27_20/0.14)] sm:p-9">
+      <div role="group" aria-label="Entrar o crear cuenta" className="mb-7 grid grid-cols-2 gap-1 rounded-xl bg-hundido p-1">
+        {TABS.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={tab === id}
+            onClick={() => setTab(id)}
+            className={`min-h-11 cursor-pointer rounded-lg font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purpura-wiener ${
+              tab === id ? 'bg-purpura-wiener text-white' : 'text-tinta/80 hover:bg-hoja'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
-      <h2 className="text-2xl font-black text-white uppercase tracking-tight mb-1">
-        {tab === 'login' ? 'Bienvenido de vuelta' : 'Únete a la excavación'}
-      </h2>
-      <p className="text-xs text-[#F2EDE4]/60 mb-6">
-        {tab === 'login'
+      <h1 className="font-fraunces text-3xl font-semibold leading-tight text-tinta">
+        {isLogin ? 'Bienvenido de vuelta' : 'Únete a la excavación'}
+      </h1>
+      <p className="mb-6 mt-2 text-sm leading-relaxed text-tinta/75">
+        {isLogin
           ? 'Continúa explorando los estratos donde los dejaste.'
           : 'Crea tu cuenta para guardar tu progreso y tus obras favoritas.'}
       </p>
 
       <GoogleAuthButton />
 
-      <div className="flex items-center gap-3 my-6">
-        <span className="h-px flex-1 bg-white/10" />
-        <span className="text-[10px] text-[#F2EDE4]/40 uppercase tracking-widest">
-          o con tu correo
-        </span>
-        <span className="h-px flex-1 bg-white/10" />
+      <div className="my-5 flex items-center gap-3">
+        <span className="h-px flex-1 bg-tinta/18" />
+        <span className="font-mono text-xs text-tinta/65">o con tu correo</span>
+        <span className="h-px flex-1 bg-tinta/18" />
       </div>
 
       {initialError && !dismissedInitialError && (
-        <div className="mb-5 p-4 bg-[#7A1220]/30 border border-[#7A1220] rounded-xl text-[#F2EDE4] text-xs font-bold leading-relaxed flex items-start justify-between gap-3">
-          <span>⚠️ {initialError}</span>
-          <button
-            type="button"
-            onClick={() => setDismissedInitialError(true)}
-            className="text-[#F2EDE4]/60 hover:text-white shrink-0 cursor-pointer"
-            aria-label="Cerrar"
-          >
-            ✕
+        <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-rojo-arterial/50 bg-rojo-arterial/10 p-3 text-sm font-semibold text-rojo-arterial">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="flex-1">{initialError}</span>
+          <button type="button" onClick={() => setDismissedInitialError(true)} className="shrink-0 cursor-pointer" aria-label="Cerrar">
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       )}
 
       {state?.error && (
-        <div className="mb-5 p-4 bg-[#7A1220]/30 border border-[#7A1220] rounded-xl text-[#F2EDE4] text-xs font-bold leading-relaxed">
-          ⚠️ {state.error}
+        <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-rojo-arterial/50 bg-rojo-arterial/10 p-3 text-sm font-semibold text-rojo-arterial">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{state.error}</span>
         </div>
       )}
       {state?.success && state?.message && (
-        <div className="mb-5 p-4 bg-[#7ED957]/15 border border-[#7ED957]/50 rounded-xl text-[#7ED957] text-xs font-bold leading-relaxed">
-          ✓ {state.message}
+        <div role="status" className="mb-4 flex items-start gap-2 rounded-xl border border-musgo/50 bg-musgo/10 p-3 text-sm font-semibold text-musgo">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{state.message}</span>
         </div>
       )}
 
-      {tab === 'login' ? (
-        <form key="login" action={loginFormAction} className="flex flex-col gap-4">
-          <div>
-            <label className="block mb-1.5 text-[10px] text-[#F2EDE4]/70 font-bold uppercase tracking-wider">
-              Correo electrónico
-            </label>
-            <input
-              type="email"
-              name="email"
-              placeholder="tu@correo.com"
-              required
-              className="w-full p-3.5 border border-white/15 bg-black/50 text-white rounded-xl focus:border-[#8B2FE0] focus:bg-black focus:outline-none focus:ring-2 focus:ring-[#8B2FE0]/40 transition-all text-xs font-mono"
-            />
-          </div>
-          <div>
-            <label className="block mb-1.5 text-[10px] text-[#F2EDE4]/70 font-bold uppercase tracking-wider">
-              Contraseña
-            </label>
-            <input
-              type="password"
-              name="password"
-              placeholder="••••••••"
-              required
-              className="w-full p-3.5 border border-white/15 bg-black/50 text-white rounded-xl focus:border-[#8B2FE0] focus:bg-black focus:outline-none focus:ring-2 focus:ring-[#8B2FE0]/40 transition-all text-xs font-mono"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={isLoginPending}
-            className="w-full mt-2 bg-[#8B2FE0] hover:bg-[#C084FC] text-white font-bold py-4 rounded-xl shadow-lg transition-all duration-300 disabled:opacity-50 text-xs uppercase tracking-widest cursor-pointer"
-          >
-            {isLoginPending ? 'Verificando…' : 'Entrar'}
-          </button>
-        </form>
-      ) : (
-        <form key="signup" action={signUpFormAction} className="flex flex-col gap-4">
-          <div>
-            <label className="block mb-1.5 text-[10px] text-[#F2EDE4]/70 font-bold uppercase tracking-wider">
-              Nombre
-            </label>
-            <input
-              type="text"
-              name="displayName"
-              placeholder="¿Cómo quieres que te llamemos?"
-              required
-              className="w-full p-3.5 border border-white/15 bg-black/50 text-white rounded-xl focus:border-[#7ED957] focus:bg-black focus:outline-none focus:ring-2 focus:ring-[#7ED957]/40 transition-all text-xs font-mono"
-            />
-          </div>
-          <div>
-            <label className="block mb-1.5 text-[10px] text-[#F2EDE4]/70 font-bold uppercase tracking-wider">
-              Correo electrónico
-            </label>
-            <input
-              type="email"
-              name="email"
-              placeholder="tu@correo.com"
-              required
-              className="w-full p-3.5 border border-white/15 bg-black/50 text-white rounded-xl focus:border-[#7ED957] focus:bg-black focus:outline-none focus:ring-2 focus:ring-[#7ED957]/40 transition-all text-xs font-mono"
-            />
-          </div>
-          <div>
-            <label className="block mb-1.5 text-[10px] text-[#F2EDE4]/70 font-bold uppercase tracking-wider">
-              Contraseña
-            </label>
-            <input
-              type="password"
-              name="password"
-              placeholder="Mínimo 6 caracteres"
-              required
-              minLength={6}
-              className="w-full p-3.5 border border-white/15 bg-black/50 text-white rounded-xl focus:border-[#7ED957] focus:bg-black focus:outline-none focus:ring-2 focus:ring-[#7ED957]/40 transition-all text-xs font-mono"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={isSignUpPending}
-            className="w-full mt-2 bg-[#7ED957] hover:bg-[#9AE873] text-[#0D0A08] font-bold py-4 rounded-xl shadow-lg transition-all duration-300 disabled:opacity-50 text-xs uppercase tracking-widest cursor-pointer"
-          >
-            {isSignUpPending ? 'Creando cuenta…' : 'Crear mi cuenta'}
-          </button>
-        </form>
-      )}
-
-      <div className="mt-8 text-center pt-5 border-t border-white/10">
-        <Link
-          href="/"
-          className="text-xs text-[#F2EDE4]/60 hover:text-[#C084FC] transition-colors font-bold"
+      <form key={tab} action={isLogin ? loginFormAction : signUpFormAction} className="flex flex-col gap-4">
+        {!isLogin && (
+          <Field label="Nombre" type="text" name="displayName" autoComplete="name"
+            placeholder="¿Cómo quieres que te llamemos?" required />
+        )}
+        <Field label="Correo electrónico" type="email" name="email" autoComplete="email" placeholder="tu@correo.com" required />
+        <Field
+          label="Contraseña"
+          type="password"
+          name="password"
+          autoComplete={isLogin ? 'current-password' : 'new-password'}
+          placeholder={isLogin ? '••••••••' : 'Mínimo 6 caracteres'}
+          minLength={isLogin ? undefined : 6}
+          required
+        />
+        <button
+          type="submit"
+          disabled={isPending}
+          className="mt-1 flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-xl bg-purpura-wiener py-3.5 font-mono text-sm font-semibold text-white transition-colors hover:bg-morado-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purpura-wiener disabled:opacity-60"
         >
-          &larr; Volver al sitio principal
+          {isPending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+          {isLogin ? (isPending ? 'Verificando…' : 'Entrar') : isPending ? 'Creando cuenta…' : 'Crear mi cuenta'}
+        </button>
+      </form>
+
+      <div className="mt-6 border-t border-tinta/15 pt-4 text-center">
+        <Link href="/" className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-tinta/75 underline-offset-4 hover:text-morado-tinta hover:underline">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Volver al sitio principal
         </Link>
       </div>
     </div>

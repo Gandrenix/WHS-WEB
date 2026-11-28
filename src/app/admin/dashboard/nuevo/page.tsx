@@ -11,6 +11,7 @@ export default async function WorkEditorPage() {
   return (
     <>
       <PageHeader
+        art="obras"
         title="Obra"
         description="Registra una obra, edítala o trabaja sus capítulos."
         action={

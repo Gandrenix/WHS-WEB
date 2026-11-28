@@ -10,6 +10,7 @@ export default async function InboxPage() {
   return (
     <>
       <PageHeader
+        art="buzon"
         title="Buzón"
         description="Lo que escriben desde el formulario de contacto."
         action={

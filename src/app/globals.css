@@ -24,6 +24,10 @@
   --color-morado-tinta: #5B2496;
   --color-musgo: #3F6B22;
   --color-ocre: #7A5200;
+  /* Cielos de las ilustraciones, para fundirlas con su fondo. */
+  --color-cielo-entrada: #E8D6C6;
+  --color-cielo-hoy: #F3EBE2;
+  --color-cielo-ficha: #FCF6EF;
 
   /* Fallbacks para mantener compatibilidad */
   --color-primary: #8B2FE0;

@@ -13,6 +13,7 @@ export default async function WorksPage() {
   return (
     <>
       <PageHeader
+        art="obras"
         title="Obras"
         description="Lo que se muestra en el catálogo: fichas, portadas, documentos y capítulos."
         action={

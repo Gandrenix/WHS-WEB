@@ -49,6 +49,7 @@ export default async function SiteAreaPage() {
   return (
     <>
       <PageHeader
+        art="entrada"
         title="Sitio"
         description="La web de la superficie al fondo. Las capas sin botón de editar llegan en el siguiente paso."
       />

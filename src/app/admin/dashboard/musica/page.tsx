@@ -9,6 +9,7 @@ export default async function MusicAdminPage() {
   return (
     <>
       <PageHeader
+        art="obras"
         title="Archivo · Música"
         description="Las canciones del reproductor: súbelas, ordénalas y elige la principal."
       />

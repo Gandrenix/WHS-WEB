@@ -1,7 +1,7 @@
 export { ProjectForm } from './components/ProjectForm';
 export { ProjectList } from './components/ProjectList';
 export { AdminShell } from './components/AdminShell';
-export { PageHeader } from './components/PageHeader';
+export { PageHeader, PANEL_ART } from './components/PageHeader';
 export { MessagesList } from './components/MessagesList';
 export { SectionEditor } from './components/SectionEditor';
 export { CommunityModerationList } from './components/CommunityModerationList';

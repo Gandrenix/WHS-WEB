@@ -11,6 +11,7 @@ export default async function CommunityPage() {
   return (
     <>
       <PageHeader
+        art="buzon"
         title="Comentarios"
         description="Lo que dejan en las obras, del más reciente al más antiguo."
         action={
