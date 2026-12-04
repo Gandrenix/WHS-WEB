@@ -39,4 +39,9 @@ ul[data-layout="wide"] .work-body h4 { font-size: 1.5rem; }
 .story-shelf h4 { margin-top: .8rem; font-size: 1.05rem; line-height: 1.25; color: var(--color-hueso); }
 .story-line { margin-top: .3rem; font-size: .9rem; font-style: italic; line-height: 1.5; color: #d9c8ea; }
 .story-meta { margin-top: .45rem; font: .64rem/1.5 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: #f2ede480; }
+.story-library { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; margin-top: 1rem; padding: .55rem 1rem; border: 1px solid var(--color-purpura-glow); font: 700 .78rem var(--font-mono); letter-spacing: .06em; color: var(--color-hueso); transition: background-color .2s; }
+.story-library:hover { background: #8b2fe033; }
+.story-read { display: inline-block; margin-top: .35rem; padding: .5rem 0; font: 700 .76rem var(--font-mono); color: var(--color-purpura-glow); }
+.story-read:hover { text-decoration: underline; }
+.story-library:focus-visible, .story-read:focus-visible { outline: 3px solid var(--color-purpura-glow); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .work-card, .story-cover { transition: none; } .work-card:hover, .work-card:focus-within, .story-shelf li:hover .story-cover { translate: none; } }

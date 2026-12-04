@@ -107,6 +107,9 @@ export const BedrockSchema = z.object({
 export const StoriesSchema = z.object({
   title: text(60),
   intro: text(240),
+  /** Botón hacia la biblioteca completa; vacío, no se muestra. */
+  library_label: z.string().trim().max(40).default('Leer en la biblioteca'),
+  library_href: optionalLink.default('https://libros.wienerhound.com'),
   books: z
     .array(
       z.object({
@@ -116,6 +119,8 @@ export const StoriesSchema = z.object({
         language: text(40),
         line: text(160),
         image: imageSrc,
+        /** Enlace para leer este libro; vacío, no se muestra. */
+        href: optionalLink.default(''),
         visible: z.boolean(),
       })
     )
@@ -184,8 +189,10 @@ const work = (
   id: string, title: string, kind: string, status: string, line: string, href = '', link_label = ''
 ) => ({ id, title, kind, status, line, image: `/images/obras/${id}.webp`, href, link_label, visible: true });
 
-const story = (id: string, title: string, kind: string, language: string, line: string) => ({
-  id, title, kind, language, line, image: `/images/obras/${id}.webp`, visible: true,
+/** `reading`: id del libro en la biblioteca; sin él, la tarjeta no lleva enlace de lectura. */
+const story = (id: string, title: string, kind: string, language: string, line: string, reading = '') => ({
+  id, title, kind, language, line, image: `/images/obras/${id}.webp`,
+  href: reading ? `https://libros.wienerhound.com/#/libro/${reading}` : '', visible: true,
 });
 
 export const SECTION_DEFAULTS: SectionContent = {
@@ -275,16 +282,19 @@ export const SECTION_DEFAULTS: SectionContent = {
   historias: {
     title: 'Las historias',
     intro: 'Algunas empiezan con lluvia. Todas preguntan lo mismo: qué queda de alguien cuando decide quedarse.',
+    library_label: 'Leer en la biblioteca',
+    library_href: 'https://libros.wienerhound.com',
     books: [
-      story('historia-fate-after-night', 'Fate After Night', 'Obra de fan', 'En inglés', 'Todavía queda cielo. Todavía queremos vivir.'),
+      story('historia-fate-after-night', 'Fate After Night', 'Obra de fan', 'En inglés', 'Todavía queda cielo. Todavía queremos vivir.', 'fate-after-night'),
+      // Avalon y A Winter Tale son +18: sin enlace propio hasta que el estudio decida cómo mostrarlos.
       story('historia-avalon', 'Avalon', 'Obra de fan', 'En inglés', 'Antes de ser rey fue un llanto.'),
       story('historia-winter-tale', 'A Winter Tale', 'Obra de fan', 'En inglés', 'Lo difícil es acercar las manos.'),
-      story('historia-rainy-tale', 'A Rainy Tale', 'Obra de fan', 'En inglés', 'Y alguien que no pensaba irse.'),
-      story('historia-born-a-star', 'Born a Star', 'Obra de fan', 'En inglés', 'Hay estrellas que no caen. Nacen.'),
-      story('historia-sorokoviny', 'Сороковины · Forty Snows', 'Original', 'En español', 'Alguien que escuche hasta el final.'),
-      story('historia-pale-veil', 'Pale Veil', 'Original', 'En español y en inglés', 'Cuando las pantallas mientan, confía en la aguja.'),
-      story('historia-umbral', 'Umbral', 'Original', 'En inglés', 'Un cuaderno suplica: no olvides.'),
-      story('historia-portal', 'Portal', 'Obra de fan', 'En inglés', 'Para eso no hay protocolo.'),
+      story('historia-rainy-tale', 'A Rainy Tale', 'Obra de fan', 'En inglés', 'Y alguien que no pensaba irse.', 'a-rainy-tale'),
+      story('historia-born-a-star', 'Born a Star', 'Obra de fan', 'En inglés', 'Hay estrellas que no caen. Nacen.', 'born-a-star'),
+      story('historia-sorokoviny', 'Сороковины · Forty Snows', 'Original', 'En español', 'Alguien que escuche hasta el final.', 'forty-snows'),
+      story('historia-pale-veil', 'Pale Veil', 'Original', 'En español y en inglés', 'Cuando las pantallas mientan, confía en la aguja.', 'pale-veil'),
+      story('historia-umbral', 'Umbral', 'Original', 'En inglés', 'Un cuaderno suplica: no olvides.', 'umbral'),
+      story('historia-portal', 'Portal', 'Obra de fan', 'En inglés', 'Para eso no hay protocolo.', 'portal'),
     ],
   },
   pie: {
@@ -474,6 +484,8 @@ export const SECTION_DEFINITIONS: Record<SectionId, SectionDefinition> = {
     fields: [
       line('title', 'Título'),
       paragraph('intro', 'Introducción'),
+      line('library_label', 'Texto del botón de la biblioteca', 'Si lo dejas sin enlace, el botón no aparece.'),
+      line('library_href', 'Enlace de la biblioteca', 'Empieza por https://'),
       {
         name: 'books',
         label: 'Libros',
@@ -484,8 +496,9 @@ export const SECTION_DEFINITIONS: Record<SectionId, SectionDefinition> = {
           line('kind', 'Origen', 'Original u Obra de fan.'),
           line('language', 'Idioma'),
           paragraph('line', 'Frase'),
+          line('href', 'Enlace para leerlo (opcional)', 'Empieza por https:// o por /'),
         ],
-        newItem: { title: 'Historia nueva', kind: 'Original', language: 'En español', line: 'Una frase de la historia.', image: '/images/WIP.png', visible: false },
+        newItem: { title: 'Historia nueva', kind: 'Original', language: 'En español', line: 'Una frase de la historia.', image: '/images/WIP.png', href: '', visible: false },
       },
     ],
   },
